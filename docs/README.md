@@ -31,7 +31,8 @@ d:\NET-Tutos\docs\
 ├── 07_docker_and_database_setup.md     # PostgreSQL 17, Npgsql EF Core 10 & Docker Compose Architecture
 ├── 08_testing_strategy_and_test_cases.md # Automated Testing Strategy, Test Matrix & Exception Specs
 ├── 09_microservices_architecture_and_migration.md # Microservices Architecture, Service Decomposition & Strangler Fig Migration
-├── 10_project_roadmap_and_ai_memory.md # Master Roadmap, Phase 1–28 History & AI Context Memory (SSOT)
+├── 10_project_roadmap_and_ai_memory.md # Master Roadmap, Phase 1–30 + 31–35 & AI Context Memory (SSOT)
+├── 11_process_history.md               # Chronological Process History (219 commits, Sep–Dec 2026)
 ├── 99_project_freeze_and_resumption_playbook.md # Master Project Freeze, Turnkey Control Kit & Resumption Playbook
 └── DESIGN.md                           # Frontend Design System & Anti-AI-Slop Quality Constitution
 ```
@@ -107,14 +108,17 @@ d:\NET-Tutos\docs\
    - 255/255 automated test execution across 8 `.NET` test projects plus the VS Code Extension test suite.
 
 10. [**10. Master Project Roadmap & AI Context Memory**](file:///d:/NET-Tutos/docs/10_project_roadmap_and_ai_memory.md)
-   - Persistent AI Context Memory and Single Source of Truth (SSOT) for all 28 completed phases (Phase 1 through Phase 28): Hybrid L1/L2 Redis 7 Caching, Catalog Microservice, OpenTelemetry OTLP & Grafana Tempo Tracing, Distributed Redis Gateway Rate Limiting & Sandbox Guardrails, Persistent SignalR Coding Arena, Apache Kafka Streams & Neural TTS, Live Coding Whiteboard, Hybrid Neural Embeddings with PostgreSQL `pgvector`, Interactive SQL Playground, `.NET Aspire` AppHost, Production Cert-Manager TLS Helm Chart, `.NET MAUI 10` Mobile Client + `NET-Tutos.Mobile.Core`, and Master Project Freeze, Standalone Release Packaging (`dist/`) & Turnkey Handover Playbook.
-   - Standing engineering rules (Pure .NET 10 / C# 14, Auto-Commit workflow, English-Only Code Comments, Zero Secret/Demo Leakage, Geo-IP Region Detection `VN` -> `vi` / Outside `VN` -> `en`, Continuous SEO, and Clean Freeze Discipline).
+   - Persistent AI Context Memory and Single Source of Truth (SSOT) for all 30 completed phases (Phase 1–30, including AI rules, `unslop` UI/UX overhaul, NuGet CVE remediation, and Critical/High security hardening) plus prioritized Forward Roadmap (Phase 31–35).
+   - Standing engineering rules (Pure .NET 10 / C# 14, Auto-Commit & Auto-Push workflow, English-Only Code Comments, Zero Secret/Demo Leakage, Geo-IP Region Detection `VN` -> `vi` / Outside `VN` -> `en`, Continuous SEO, and Clean Freeze Discipline).
 
-11. [**99. Project Freeze & Resumption Playbook**](file:///d:/NET-Tutos/docs/99_project_freeze_and_resumption_playbook.md)
+11. [**11. Process History & Engineering Changelog**](file:///d:/NET-Tutos/docs/11_process_history.md)
+   - Chronological wave-by-wave engineering log covering all 219 commits (`2026-09-29` → `2026-12-25`), architectural inflection points, verified live snapshot (`31` projects, `13` containers, `49` DB tutorials, `250/250` `.NET` tests), and key lessons learned.
+
+12. [**99. Project Freeze & Resumption Playbook**](file:///d:/NET-Tutos/docs/99_project_freeze_and_resumption_playbook.md)
    - Comprehensive turnkey guide to resume the project in 3 minutes after any period of cold storage.
    - Component port matrix, database snapshot restoration, standalone release artifacts catalog (`dist/`), and universal control CLI (`./scripts/nettutos.ps1`).
 
-12. [**DESIGN. Design System & Anti-AI-Slop Constitution**](file:///d:/NET-Tutos/docs/DESIGN.md)
+13. [**DESIGN. Design System & Anti-AI-Slop Constitution**](file:///d:/NET-Tutos/docs/DESIGN.md)
    - Developer Tool standard inspired by Linear, Raycast, Stripe, and GitHub Primer.
    - Anti-Slop banned patterns (no neon gradients, no cartoonish hover transforms, no card nesting).
    - Grounded Zinc/Slate neutral palettes, disciplined 6px–8px radii, and 1px hairline borders.

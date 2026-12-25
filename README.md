@@ -106,7 +106,7 @@ The repository is organized into 5 explicit architectural folders inside `NET-Tu
 
 ```text
 d:\NET-Tutos\
-├── NET-Tutos.slnx                              # .NET 10 XML Solution (28 Projects across 5 Layers)
+├── NET-Tutos.slnx                              # .NET 10 XML Solution (31 Projects across 6 Layers)
 ├── docker-compose.yml                          # 13-Container Orchestration (+ Kafka, Tempo, Prometheus, Grafana)
 ├── observability/                              # Prometheus, Grafana Tempo (OTLP) & pre-provisioned Grafana dashboards
 ├── extensions/vscode-atus/                     # TypeScript VS Code Extension ("Atus .NET Pair Programmer")
@@ -426,6 +426,7 @@ Detailed architectural blueprints, sequence diagrams, ERDs, and requirements spe
 - [**08. Automated Testing Strategy & Exception Matrix**](docs/08_testing_strategy_and_test_cases.md)
 - [**09. Microservices Architecture, 4-Layer DDD & Strangler Fig Migration**](docs/09_microservices_architecture_and_migration.md)
 - [**10. Master Project Roadmap & AI Context Memory (SSOT)**](docs/10_project_roadmap_and_ai_memory.md)
+- [**11. Process History & Engineering Changelog**](docs/11_process_history.md)
 - [**DESIGN. Frontend Design System & Anti-AI-Slop Constitution**](docs/DESIGN.md)
 
 ---

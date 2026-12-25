@@ -3,7 +3,8 @@
 Document Type: Master Roadmap, Phase History & AI Context Memory  
 System: **NET-Tutos** — Enterprise Distributed .NET 10 & C# 14 Learning Ecosystem  
 License: [MIT License](../LICENSE) (`Copyright (c) 2026 Khải Võ (NET-Tutos)`)  
-Current Topology: **28 Projects in `NET-Tutos.slnx` + VS Code Extension (`extensions/vscode-atus`) | 13 Docker Containers (`pgvector/pgvector:pg17` & Grafana Tempo) + `.NET Aspire` AppHost & Kubernetes Helm | Automated Test Suite (255 Tests: 250 .NET + 5 VS Code Node Tests)**  
+Current Topology: **31 Projects in `NET-Tutos.slnx` (6 Solution Folders) + VS Code Extension (`extensions/vscode-atus`) | 13 Docker Containers (`pgvector/pgvector:pg17` & Grafana Tempo) + `.NET Aspire` AppHost & Kubernetes Helm | Verified Live DB: 8 Categories, 49 Tutorials, 35 Quiz Questions, 5 Coding Challenges (20 Test Cases), 20 Flashcards, 3 Capstone Projects, 1,000 Users | Automated Test Suite: 255 Tests (250 `.NET` executed across 8 projects + 5 VS Code `node:test`)**  
+Last Updated: **2026-12-25** (HEAD `6766828`, 219 commits — see [**11. Process History & Engineering Changelog**](file:///d:/NET-Tutos/docs/11_process_history.md))
 
 ---
 
@@ -11,9 +12,11 @@ Current Topology: **28 Projects in `NET-Tutos.slnx` + VS Code Extension (`extens
 
 This document serves as the persistent **AI Context Memory & Roadmap Single Source of Truth (SSOT)** for the **NET-Tutos** repository. Any AI coding agent or engineer inspecting the repository must read this file first to understand:
 1. **Standing Engineering Rules & Constraints**
-2. **Completed Roadmap History (Phase 1 – Phase 28)** and their exact files/endpoints
+2. **Completed Roadmap History (Phase 1 – Phase 30)** and their exact files/endpoints
 3. **13-Container Distributed Topology, `.NET Aspire` Orchestration, Kubernetes Helm & 255/255 Test Suite Matrix**
-4. **Master Project Freeze, Standalone Release Packaging (`dist/`) & Turnkey Handover Playbook (`docs/99_project_freeze_and_resumption_playbook.md`)**
+4. **Forward Roadmap (Phase 31 – Phase 35)** prioritized from the verified audit backlog
+5. **Master Project Freeze, Standalone Release Packaging (`dist/`) & Turnkey Handover Playbook (`docs/99_project_freeze_and_resumption_playbook.md`)**
+6. **Chronological Process History (`docs/11_process_history.md`)** covering all 219 commits from `2026-09-29` through `2026-12-25`
 
 ---
 
@@ -25,7 +28,7 @@ This document serves as the persistent **AI Context Memory & Roadmap Single Sour
 2. **Auto-Commit & Auto-Push Rule**:
    - Automatically run `git add` (explicit paths — never commit agent folders, `.env`, or local DB artifacts), `git commit` (using Conventional Commits), and `git push` immediately after completing and verifying every code or documentation task that changes files.
 3. **Continuous Roadmap Synchronization**:
-   - Whenever a phase or feature is completed, always synchronize this roadmap (`docs/10_project_roadmap_and_ai_memory.md`), `docs/README.md`, and `README.md` so AI memory retains 100% accurate project context.
+   - Whenever a phase or feature is completed, always synchronize this roadmap (`docs/10_project_roadmap_and_ai_memory.md`), `docs/11_process_history.md`, `docs/README.md`, and `README.md` so AI memory retains 100% accurate project context.
 4. **Continuous SEO & Geo-IP Standard**:
    - Visitors from **Vietnam (`VN`)** default to **Vietnamese (`vi`, `vi-VN`)**.
    - Visitors from **outside Vietnam (`INTL`, `US`, `SG`, `JP`, etc.)** default to **English (`en`, `en-US`)**.
@@ -39,11 +42,13 @@ This document serves as the persistent **AI Context Memory & Roadmap Single Sour
 
 ---
 
-## 3. Completed Roadmap History (Phase 1 – Phase 19)
+## 3. Completed Roadmap History (Phase 1 – Phase 30)
+
+> Note on catalog count: `CurriculumService` displays syllabus metadata targeting 101 topics across 7–8 stages, while the live SQLite database currently seeds **49 Tutorials across 8 Categories** (reconciliation tracked in **Phase 32**). Note on `MassTransit`: Phase 18 standardized on `8.3.7` (Apache 2.0), and Dependabot PRs `#35`/`#36` later bumped `MassTransit` & `MassTransit.RabbitMQ` to **`9.2.6`** (all 250 `.NET` tests pass; production licensing review tracked in **Phase 33**).
 
 | Phase | Milestone Name | Status | Key Deliverables & Architecture Components |
 | :--- | :--- | :---: | :--- |
-| **Phase 1** | **Core LMS, 101+ Bilingual Tutorials & PostgreSQL 17** | ✅ Completed | `src/Presentation/Web`, 101+ VI/EN C# & .NET tutorials, 18-module Curriculum, Capstone Projects, Exams, Certificates, SignalR Hubs, PostgreSQL 17 with automatic SQLite fallback, persistent DataProtection key ring (`/app/.keys`). |
+| **Phase 1** | **Core LMS, Bilingual Tutorials & PostgreSQL 17** | ✅ Completed | `src/Presentation/Web`, bilingual C# & .NET tutorials (currently 49 DB-seeded tutorials across 8 categories; 101-topic syllabus metadata in `CurriculumService`), Capstone Projects (3), Exams (35 quiz questions), Certificates, SignalR Hubs, PostgreSQL 17 with automatic SQLite fallback, persistent DataProtection key ring (`/app/.keys`). |
 | **Phase 2** | **Shared BuildingBlocks & Event-Driven Bus** | ✅ Completed | `src/Infrastructure/Common` (`NET-Tutos.BuildingBlocks.Common`) and `src/Infrastructure/EventBus` (`NET-Tutos.BuildingBlocks.EventBus`) with MassTransit + RabbitMQ integration events (`ChallengeSolvedIntegrationEvent`, `LessonCompletedIntegrationEvent`, `ExamPassedIntegrationEvent`). |
 | **Phase 3** | **CodeRunner Microservice (4-Layer Clean Architecture)** | ✅ Completed | `src/Services/CodeRunner/NET-Tutos.CodeRunner.{Domain,Application,Infrastructure,API}` (Port `5002`). Isolated Roslyn C# 14 script compiler, security guard, and multi-test-case judge with Strangler Fig fallback in `CodeExecutionService.cs`. |
 | **Phase 4** | **Gamification Microservice & YARP API Gateway** | ✅ Completed | `src/Services/Gamification/NET-Tutos.Gamification.{Domain,Application,Infrastructure,API}` (Port `5004`) with MassTransit consumers & dedicated PostgreSQL DB (`nettutos_gamification_db`). `src/Gateways/Gateway` (`NET-Tutos.YarpGateway`, Port `5000`) with `CorrelationIdMiddleware` & Rate Limiting. |
@@ -71,7 +76,9 @@ This document serves as the persistent **AI Context Memory & Roadmap Single Sour
 | **Phase 25** | **Distributed Gateway Quotas & Sandbox Hardening** | ✅ Completed | `DistributedQuotaLimiterExtensions.cs` enforcing Redis-backed / partitioned sliding-window client quotas (`runner-policy`, `aitutor-policy`, `Retry-After` + `X-RateLimit-*` headers, `/api/v1/gateway/ratelimits`) plus shared `SandboxGuardrails` & `BoundedStringWriter` (`32 KB` / `500 lines` / `16 KB` stdout cap, clamped timeouts, expanded blacklist) across `CodeRunner` and `Web`. |
 | **Phase 26** | **Interactive SQL Playground & Cert-Manager TLS Helm** | ✅ Completed | `SqlPlaygroundService.cs` & `Views/Playground/Sql.cshtml` (`/sql-playground`, `/thuc-hanh-sql`, `/api/sql/{schema,challenges,execute}`) providing read-only ephemeral in-memory SQLite relational queries and 5 bilingual SQL challenges, plus production Helm `cert-manager.yaml` (`ClusterIssuer`), HSTS, and NGINX SSL redirect annotations. |
 | **Phase 27** | **`.NET MAUI 10` Mobile Atus Streaming, Offline Leitner & Voice Training** | ✅ Completed | Added Web BFF `/api/mobile/atus/*` (SSE `chat/stream`, `chat`, `conversations`, `voice-evaluate`) & `/api/mobile/flashcards?dueOnly=true` + `/review/batch` idempotent sync; fixed `AppDbContext.cs` `AiChatMessage.Conversation` shadow FK; created pure `net10.0` `NET-Tutos.Mobile.Core` (Leitner engine, offline JSON store, SSE parser, voice rubric & Neural TTS cache) + `NET-Tutos.Mobile.Tests` (`12/12`); upgraded `src/Presentation/Mobile` (`AtusChatPage`, `VoiceTrainingPage`, enhanced `FlashcardsPage`/`HomePage`, Android `SpeechRecognizer` + `MediaPlayer` + `RECORD_AUDIO`). Note: Android native APK compilation requires local Android Java SDK (`XA5300`). |
-| **Phase 28** | **Master Project Freeze, Standalone Packaging & Turnkey Handover** | ✅ Completed | Implemented universal lifecycle CLI `scripts/nettutos.ps1` (`status`, `up`, `down`, `mobile`, `test`, `backup`, `restore`, `pack`, `freeze`), generated offline release artifacts in `dist/` (signed Android APK `NET-Tutos-v1.0.0-Signed.apk`, VS Code extension `vscode-atus-0.1.0.vsix`, production Helm chart `nettutos-1.0.0.tgz`), created database freeze snapshot in `data/snapshots/dotnet_tutorials_freeze.db` (37 tables), created Web admin portal `/Admin/FreezeOverview` & `/api/admin/system/health-matrix`, and authored Master Handover Playbook in `docs/99_project_freeze_and_resumption_playbook.md`. Sealed at 255/255 passing tests. |
+| **Phase 28** | **Master Project Freeze, Standalone Packaging & Turnkey Handover** | ✅ Completed | Implemented universal lifecycle CLI `scripts/nettutos.ps1` (`status`, `up`, `down`, `mobile`, `test`, `backup`, `restore`, `pack`, `freeze`), generated offline release artifacts in `dist/` (signed Android APK `NET-Tutos-v1.0.0-Signed.apk`, VS Code extension `vscode-atus-0.1.0.vsix`, production Helm chart `nettutos-1.0.0.tgz` — `.apk`/`.vsix`/`.db` are gitignored; `dist/helm/nettutos-1.0.0.tgz` is committed), created database freeze snapshot in `data/snapshots/dotnet_tutorials_freeze.db` (37 tables), created Web admin portal `/Admin/FreezeOverview` & `/api/admin/system/health-matrix`, and authored Master Handover Playbook in `docs/99_project_freeze_and_resumption_playbook.md`. Sealed at 255/255 passing tests. |
+| **Phase 29** | **AI Engineering Governance, `unslop` UI/UX Overhaul & Accessibility (`cd420c3`)** | ✅ Completed | Added root `AI_skills.md` documenting curated skills/rules for cross-machine onboarding while gitignoring agent folders (`.agents/`, `.claude/`, `.codex/`, `.cursor/`, `.gemini/`, `skills/`, etc.) to preserve GitHub C# Linguist stats. Added Auto-Commit & Auto-Push rule. Fixed `jQuery is not defined` on `/Account/Login`, `1200–1399px` navbar clipping, dark-mode contrast, `<select>` double arrows, `.skip-link`, `aria-label`s, `prefers-reduced-motion`, nested `<main>` on `/AiTutor`, `offline.html` rewrite, and `Mock.cshtml` / `site.css` cleanup (`impeccable detect --json --changed` → `[]`). |
+| **Phase 30** | **Security Hardening, NuGet CVE Remediation & Seed/Localization Fixes (`6766828`)** | ✅ Completed | Aligned `web.csproj` and `NET-Tutos.YarpGateway.csproj` Microsoft packages to `10.0.16` (pinned `Microsoft.Bcl.Cryptography 10.0.16`, aligned `CodeAnalysis` Workspaces/MSBuild to `5.9.0`; **0 warnings, 0 errors, 0 vulnerable packages**). Removed bogus prefix-matching fallback in `LocalizationHelper.cs` (`49/49` distinct titles on `/Tutorials?culture=en`, `0` duplicates). Fixed `DbInitializer.cs` fresh-DB ordering, duplicate `AdditionalTutorialSeeder` call, and stale category slugs. Closed Account Takeover (`ForgotPassword`), enabled `lockoutOnFailure: true` on Web/API/Mobile logins, hardened XSS (`MarkdownService.DisableHtml()`, `AiTutor/Index.cshtml` safe markdown/URLs, `SeoMetadataService` `JavaScriptEncoder.Default`), removed hardcoded `MobileAuthService` secret, added `[Authorize]` to `NotificationHub`, restricted `/api/search/embeddings/sync`, `/api/admin/seed-tutorials` (`POST`), and `/api/admin/system/health-matrix` to `Admin`, fixed `AdminController` `repoRoot`, and gated Mobile TLS bypass behind `#if DEBUG`. Re-verified **250/250** `.NET` tests + live browser QA. |
 
 ---
 
@@ -111,7 +118,20 @@ This document serves as the persistent **AI Context Memory & Roadmap Single Sour
 
 ---
 
-## 6. Project Cold-Storage & Resumption Index
+## 6. Forward Roadmap (Phase 31 – Phase 35)
 
-The platform has entered its official LTS Freeze state (Phase 28). For full technical inventory, resumption commands, database backup restoration, and future roadmap phases (Mobile store publishing, cloud migration, live audio streaming), refer directly to [**99. Project Freeze & Resumption Playbook**](file:///d:/NET-Tutos/docs/99_project_freeze_and_resumption_playbook.md).
-- **Multi-Region Read Replicas & Edge CDN Caching**: Scale PostgreSQL `pgvector` HNSW read replicas and push curriculum static bundles behind Cloudflare edge workers.
+Prioritized from verified findings in the 2026-12-25 full-repository audit and live QA pass.
+
+| Phase | Milestone Name | Priority | Scope & Acceptance Targets |
+| :--- | :--- | :---: | :--- |
+| **Phase 31** | **Security & Anti-Cheat Closure** | P0 (High) | Isolate Roslyn execution in a dedicated non-privileged OS/container worker (replace in-process compilation, eliminate stdout corruption & `tc.InputParameters` injection); add CSRF + auth protection across CodeRunner/AI/Arena/SQL mutating endpoints; move Quiz/Exam answer grading and Arena/Flashcard XP awards strictly server-side (prevent replayable XP/ELO farming); lock down `ForwardedHeaders` (`KnownNetworks`/`KnownProxies`), validate `X-Forwarded-Host` in `SeoMetadataService`, and harden Gateway rate-limit client-ID trust. |
+| **Phase 32** | **Bilingual Content Parity & Residual UI Polish** | P1 (Medium) | Add English title/summary/content translations for the remaining **38/49** tutorials in `LocalizationHelper.cs` & `TutorialContentTranslations`; reconcile `CurriculumService` `101`-topic metadata with the **49** DB tutorials (or author remaining lessons); fix `Mock.cshtml` `Jump to:` stepper wrapping at `1440px`, raw backticks on `/sql-playground` & `/Interview/Mock`, `Playground` default C# template i18n, `Home` admin display name localization, guest state on `/AiTutor`, WebView2 `<select>` arrow fallback, and author `PRODUCT.md` via `/impeccable`. |
+| **Phase 33** | **Orchestration, Observability & Client Bugfixes** | P1 (Medium) | Fix `.NET Aspire` `AppHost` wiring for `Gamification` & `Gateway`; add `--web.enable-remote-write-receiver` for `tempo.yml` remote_write; upgrade root Dockerfiles off `10.0-preview` to GA `10.0`; add Helm PVCs, dedicated `/healthz` probes (replacing `/robots.txt`), and Grafana dashboard provisioning; make `scripts/nettutos.ps1` manage PIDs safely instead of regex-killing `"web"`; fix `OfflineFlashcardStore` outbox wipe bug, `vscode-atus` selection refactor overwrite, and Mobile dead Back button/quiz/ClearCache stubs; fix `GeminiAgentService` unused `ragContext` and `content[0]` bounds guard; verify `MassTransit 9.2.6` license compliance (or pin back to Apache 2.0 `8.3.7`). |
+| **Phase 34** | **Automated QA & CI Depth** | P2 (Normal) | Add authenticated Admin/Student `WebApplicationFactory` fixtures so protected routes are tested end-to-end; add Playwright E2E smoke tests covering `vi`/`en`, Light/Dark contrast, `1000–1440px` navbars, and auth flows; add Roslyn abuse/escape regression tests; add CI verification for `src/Presentation/Mobile` (`net10.0-android` / workload) and `extensions/vscode-atus` (`npm test`). |
+| **Phase 35** | **Production Cloud Rollout & Scale** | P3 (Future) | Configure real out-of-band `IEmailSender` for password reset tokens and email confirmation; configure production secrets (`MobileAuth:SecretKey`, OAuth, Gemini, Redis, Postgres) via Key Vault / Kubernetes External Secrets; deploy PostgreSQL `pgvector` HNSW read replicas and edge CDN caching; publish signed mobile app and VS Code extension releases. |
+
+---
+
+## 7. Project Cold-Storage & Resumption Index
+
+The platform reached its LTS Freeze milestone at Phase 28 and resumed active hardening in Phases 29–30. For full technical inventory, resumption commands, database backup restoration, and turnkey operations, refer to [**99. Project Freeze & Resumption Playbook**](file:///d:/NET-Tutos/docs/99_project_freeze_and_resumption_playbook.md). For the full chronological commit-by-commit evolution across all 219 commits (`2026-09-29` → `2026-12-25`), refer to [**11. Process History & Engineering Changelog**](file:///d:/NET-Tutos/docs/11_process_history.md).

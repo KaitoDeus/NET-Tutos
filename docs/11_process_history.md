@@ -1,0 +1,111 @@
+# 11. Process History & Engineering Changelog
+
+Document Type: Chronological Development History, Wave Log & Verified Snapshot  
+System: **NET-Tutos** — Enterprise Distributed .NET 10 & C# 14 Learning Ecosystem  
+Repository Span: **`2026-09-29` → `2026-12-25` (`219` commits on `main`, HEAD `6766828`)**  
+Companion SSOT: [**10. Project Roadmap, Completed Phases & AI Context Memory**](file:///d:/NET-Tutos/docs/10_project_roadmap_and_ai_memory.md)
+
+---
+
+## 1. Purpose
+
+This document captures **how** NET-Tutos evolved from its initial monolith into a distributed `.NET 10` platform, then through freeze packaging, dependency drift, UI polish, and security hardening. All dates, commit counts, hashes, and inventory numbers are verified directly against Git history, `NET-Tutos.slnx`, `docker-compose.yml`, the local SQLite database, and automated test runs.
+
+---
+
+## 2. Evolution Timeline (Visual Overview)
+
+```mermaid
+flowchart LR
+    W1["Wave 1 (Sep 29–Oct 3)\n32 commits\nCore LMS Monolith"] --> W2["Wave 2 (Oct 4–16)\n38 commits\nAI, Interview & MAUI"]
+    W2 --> W3["Wave 3 (Oct 30–Nov 1)\n34 commits\nPure .NET 10, Postgres,\nDESIGN.md & CI"]
+    W3 --> W4["Wave 4 (Nov 2–3)\n39 commits\nMicroservices, YARP,\nRedis, SEO & DevSecOps"]
+    W4 --> W5["Wave 5 (Nov 4–8)\n27 commits\nOAuth, Kafka, Arena,\nRAG & Helm"]
+    W5 --> W6["Wave 6 (Nov 9–10)\n22 commits\nTTS, Whiteboard,\nPrometheus & VS Code"]
+    W6 --> W7["Wave 7 (Nov 12–14)\n15 commits\nPhases 20–28:\npgvector, Aspire, Freeze"]
+    W7 --> W8["Wave 8 (Nov 16–17)\n8 commits\nDependabot Drift Wave"]
+    W8 --> W9["Wave 9 (Dec 25)\n2 commits\nPhases 29–30:\nAI Rules, unslop & Security"]
+```
+
+*(Wave counts include all non-merge and merge commits between dates; exact per-date breakdown from `git log` sums to **219** commits.)*
+
+---
+
+## 3. Detailed Wave-by-Wave Process History
+
+### Wave 1 — Core LMS Monolith Foundation (`2026-09-29` → `2026-10-03`, `32` commits)
+- **Initial Launch**: Created the `.NET 10` ASP.NET Core MVC educational platform (`1372a83`), Identity authentication, student dashboard, and lesson progress tracking (`d82ddda`).
+- **Assessment & CMS**: Added timed exam engine with `QuestPDF` + `QRCoder` verifiable certificates (`0f56bed`), Admin CMS Markdown editor and question bank (`7c182e4`).
+- **Interactive Learning & Community**: Shipped Monaco C# Playground + LeetCode-style judge (`4b06302`), SignalR Q&A discussions & leaderboard (`41de16f`), daily streaks (`d62fa26`), notifications & activity feed (`554b800`), Capstone Projects (`6a9242a`), and 1,000 mock users (`65308de`).
+- **Repo & UI Foundations**: Added `.gitattributes` C# Linguist tracking (`7a84f35`, `7b69e11`), compact categorized header dropdowns (`97c3941`), responsive navbar/badge contrast fixes (`a5ef9b5`, `e7aa04a`).
+
+### Wave 2 — AI Tutor v1, Mock Interviews, Mobile & Specs (`2026-10-04` → `2026-10-16`, `38` commits)
+- **Learning Expansion**: Added spaced-repetition interview flashcards (`8066f5c`), 101-topic syllabus metadata (`d1f1544`, later replaced with Microsoft .NET syllabus branding in `452f88b`), Study Planner (`ca5a8b7`), Developer Portfolio `/u/{username}` (`4052d97`), PWA offline mode & Command Palette `Ctrl+K` (`4c4422d`).
+- **AI & Voice**: Shipped AI `.NET` Tutor v1 (`6ff820b`), Big-O complexity & failure diagnostics (`efa26ee`), AI Mock Technical Interview with speech dictation (`1ffc8bd`), and 1-on-1 voice call mode (`b44dc2f`).
+- **Cross-Platform Mobile**: Introduced `.NET MAUI` client + mobile REST APIs (`3e87116`), dark theme & vector tab icons (`03f7ee1`, `9daaceb`), system settings (`ebc2bec`), and Leitner flashcards (`1f6ebcf`).
+- **Initial Documentation Suite**: Created BRD/NFR/ERD/architecture specs (`f920d98`), standardized English documentation (`e39b046`), and added initial minimalist offline page (`3f7c6e8`).
+
+### Wave 3 — Pure `.NET 10` Decision, PostgreSQL 17 & `DESIGN.md` (`2026-10-30` → `2026-11-01`, `34` commits)
+- **Architectural Inflection Point (`2026-10-30`)**: Experimented with extracting a standalone Next.js 15 frontend (`24555f5`, `39f5d0b`), then reverted it the same day (`ea90803`) to keep a unified pure **`.NET 10`** presentation tier (`fc7f544` renamed to `web/`). This decision became Standing Rule #1.
+- **Database & Tooling**: Adopted PostgreSQL 17 + Docker Compose orchestration (`e3b7fbe`, `2f456ec`), Swagger/CORS APIs (`bb41802`), and standardized English docs (`17276d3`).
+- **Design System**: Introduced `docs/DESIGN.md` anti-AI-slop constitution (`6baf41c`), Montserrat typographic scale (`2c2ff69`, `5560fbd`, `819fdc0`), anti-slop view audit (`f1eeab5`), and expanded seeded tutorials from 11 → 25 (`4c75f1e`).
+- **Automated QA Baseline**: Created `UnitTests`, `IntegrationTests`, GitHub Actions CI, and testing docs (`791f7ab`).
+
+### Wave 4 — Microservices Decomposition, YARP, Redis & DevSecOps (`2026-11-02` → `2026-11-03`, `39` commits)
+- **Clean Architecture Microservices**: Extracted `BuildingBlocks` (`Common`, `EventBus`), `CodeRunner.API` (`c2c5c75`), `Gamification.API` (`de01356`), `AiTutor.API` (`0ba1c59`), and `Catalog.API` (`875d662`), splitting each into 4 DDD layers (`Domain`, `Application`, `Infrastructure`, `API` — `7507fc1`, `749a107`).
+- **Gateway & AI Agent**: Added Microsoft YARP API Gateway (`06bdc36`), Gemini 2.0 Flash agent with tool use & fallback (`5d8672b`), "Atus" branding + persistent chat history (`634473a`), and log/secret hardening (`ba3f1b9`).
+- **Scale, SEO & Compliance**: Built Geo-IP (`VN`→`vi`, else `en`) + SEO metadata/sitemap/dynamic OG SVGs (`e753544`, `417a813`), Hybrid L1/L2 Redis 7 cache (`2195cf0`), in-lesson executable Code Lab (`058570e`), persistent DataProtection keys (`0016a54`), `10_project_roadmap_and_ai_memory.md` (`e89008f`), MIT License (`fc5c2f3`, `c840e76`), GitHub Auto-PR/Auto-Merge/Release/CVE/GHCR workflows (`d151301`, `b614a14`), and English-only code comments (`90bbaa3`).
+
+### Wave 5 — OAuth SSO, Kafka, Arena, RAG & Helm (`2026-11-04` → `2026-11-08`, `27` commits)
+- **Auth Hardening**: Enabled live GitHub & Google OAuth 2.0 SSO and removed demo accounts/UI (`fdb1145`).
+- **Phases 12–15**: Wired live `Catalog.API` delegation (`0074755`), `ObservabilityService` + HTTP circuit-breaker resilience (`f290ad6`), SignalR 1v1 Coding Arena (`0b151bc`), TF-IDF semantic RAG + initial Kubernetes Helm chart (`089e289`).
+- **Licensing & Curriculum**: Temporarily downgraded `MassTransit` to Apache 2.0 `8.3.7` (`ac4cd3f`); reorganized curriculum into 8 specialized catalogs (`f14b552`); added Monaco AI ghost-text completion (`019b3cd`).
+- **AiTutor & Kafka**: Shipped streaming AI chat + inline Roslyn runner (`ff8c5ec`), mock interview code review/xUnit generation (`ed5303c`), mojibake auto-healing (`49fc188`), and Apache Kafka KRaft event streaming (`dae1384`).
+
+### Wave 6 — Neural TTS, Whiteboard, Observability & VS Code (`2026-11-09` → `2026-11-10`, `22` commits)
+- **Dependabot Wave 1** (`921274d` → `752e3f0`): Updated `Markdig`, `MassTransit`, `EF Core`, `CodeAnalysis.CSharp.Scripting 5.9.0`, `QRCoder`, `xunit.runner.visualstudio`, and `actions/setup-dotnet`.
+- **Phases 16–19**: Added Kafka stream analytics & adaptive learning (`456bb43`), cached Neural TTS `/api/tts/speak` (`16e6a63`), `/Admin/Telemetry` (`725acdc`), Live Coding Whiteboard + 4-source Hybrid RAG (`8d0761a`), Prometheus + Grafana stack + `extensions/vscode-atus` (`f586944`), sequential stage lock/unlock (`401b211`), full responsive Web overhaul (`66c9401`, `654d72c`), and English docs pass (`e85077f`).
+
+### Wave 7 — Productionization & Master Freeze (`2026-11-12` → `2026-11-14`, `15` commits)
+- **Phases 20–26**: Persistent PostgreSQL Coding Arena (`85058e9`), `pgvector` HNSW + Gemini neural embeddings (`9953ce2`, `4066805`), `.NET Aspire` AppHost & Helm CI (`4dec352`), Redis DataProtection/SignalR scale-out (`6747c9b`), OpenTelemetry OTLP & Grafana Tempo (`646481e`, `c777fa2` Tempo v3.0.0 fix), Gateway sliding-window quotas & `SandboxGuardrails` (`c17ecf1`), read-only SQL Playground & Cert-Manager TLS (`02764fc`).
+- **Phase 27–28**: `.NET MAUI 10` streaming Atus chat, `NET-Tutos.Mobile.Core` Leitner offline store, and bilingual voice training (`c782808`); Master Project Freeze, `scripts/nettutos.ps1`, `dist/` packaging, DB snapshot, `/Admin/FreezeOverview`, and `99_project_freeze_and_resumption_playbook.md` (`d9c595c`, `3221313`).
+
+### Wave 8 — Automated Dependency Wave & Drift (`2026-11-16` → `2026-11-17`, `8` commits)
+- Dependabot merged `coverlet.collector 10.1.1`, `MassTransit` / `MassTransit.RabbitMQ 9.2.6` (`808329d`, `4158d9c`), `JwtBearer 10.0.15`, `Mvc.Testing 10.0.15`, `EF Core Sqlite 10.0.15`, `azure/setup-helm 5` (`3249b9a`), and **`Microsoft.Extensions.Caching.StackExchangeRedis 11.0.0`** (`162397a`) — introducing major-version skew on `net10.0` (corrected in Wave 9).
+
+### Wave 9 — Audit, AI Governance, `unslop` UI & Security Hardening (`2026-12-25`, `2` commits)
+- **Phase 29 (`cd420c3`) — AI Rules & UI/UX/A11y Pass**:
+  - Audited entire repository (`549` files) and live-inspected 9 routes at `http://127.0.0.1:5262`.
+  - Created `AI_skills.md` and gitignored local agent folders to preserve GitHub C# Linguist stats; switched Standing Rule #2 to **Auto-Commit & Auto-Push**.
+  - Fixed `ReferenceError: jQuery is not defined` on `/Account/Login`, `1200–1399px` navbar overflow, dark-mode contrast, `<select>` double arrows, `.skip-link`, `aria-label`s, `prefers-reduced-motion`, nested `<main>` on `/AiTutor`, `offline.html` rewrite, `Mock.cshtml` and `site.css` cleanup (`impeccable detect --json --changed` → `[]`).
+- **Phase 30 (`6766828`) — NuGet CVEs, Duplicate Titles, Seeding & Security**:
+  - Aligned `web.csproj` & `YarpGateway.csproj` to `10.0.16` + `Microsoft.Bcl.Cryptography 10.0.16` + `CodeAnalysis` Workspaces/MSBuild `5.9.0` (**0 warnings, 0 errors, 0 vulnerable packages**).
+  - Removed bogus prefix fallback in `LocalizationHelper.cs` — verified live `6/6` distinct featured cards on `/?culture=en` and `49/49` distinct tutorials on `/Tutorials?culture=en` (`0` duplicates).
+  - Fixed `DbInitializer.cs` fresh-DB seeding order, duplicate `AdditionalTutorialSeeder` call, and stale category slugs.
+  - Closed Account Takeover (`ForgotPassword`), enabled `lockoutOnFailure: true` (Web/API/Mobile), fixed XSS (`MarkdownService`, `AiTutor/Index.cshtml`, `SeoMetadataService`), removed hardcoded `MobileAuthService` secret, added `[Authorize]` to `NotificationHub`, locked `/api/search/embeddings/sync`, `/api/admin/seed-tutorials` (`POST`), and `/api/admin/system/health-matrix` to `Admin`, fixed `AdminController` `repoRoot`, and wrapped Mobile TLS bypass in `#if DEBUG`.
+  - Updated `Phase21`/`Phase28` integration tests; **250/250** `.NET` tests passing across all 8 test projects.
+
+---
+
+## 4. Verified Project Snapshot (as of `2026-12-25`, HEAD `6766828`)
+
+| Metric | Verified Value | Source |
+| :--- | :--- | :--- |
+| Total Git Commits | **219** (`2026-09-29` → `2026-12-25`) | `git rev-list --count HEAD` |
+| Solution Projects | **31** across 6 folders (`00..05`) | `NET-Tutos.slnx` |
+| Docker Compose Services | **13** (`postgres`, `redis`, `rabbitmq`, `kafka`, `coderunner`, `gamification`, `aitutor`, `catalog`, `web`, `gateway`, `prometheus`, `grafana`, `tempo`) | `docker-compose.yml` |
+| Helm Templates | **5** (`_helpers.tpl`, `infrastructure.yaml`, `microservices.yaml`, `observability.yaml`, `cert-manager.yaml`) | `deploy/helm/nettutos/templates/` |
+| Live SQLite Catalog | **8** Categories, **49** Tutorials, **35** Quiz Questions, **5** Coding Challenges (**20** Test Cases), **20** Flashcards, **3** Capstone Projects, **1,000** Users | `src/Presentation/Web/dotnet_tutorials.db` |
+| Automated `.NET` Tests | **250/250** passing (AiTutor `16`, Catalog `17`, CodeRunner `13`, Gamification `16`, Gateway `11`, Integration `42`, Mobile `12`, Unit `123`) | `dotnet test` (Phase 30) |
+| NuGet CVEs (`web`, `Gateway`) | **0** vulnerable packages, **0** warnings | `dotnet list ... --vulnerable --include-transitive` |
+| `impeccable detect --changed` | **`[]`** (0 violations) | Phase 29 & 30 |
+
+---
+
+## 5. Key Engineering Lessons Recorded
+
+1. **Always verify claims against live code & DB**: Documentation drifted behind reality (`28` vs `31` projects, `101` syllabus vs `49` seeded tutorials, `MassTransit 8.3.7` vs `9.2.6`). Periodic audits prevent stale assumptions.
+2. **Guard Dependabot auto-merges**: Blind major-version bumps caused `Caching.StackExchangeRedis 11.0.0` drift on `net10.0` and silently re-upgraded `MassTransit` from Apache 2.0 `8.3.7` to `9.2.6` (commercial license check needed in Phase 33).
+3. **Never fall back to non-unique prefixes**: Matching `"Bài N"` across categories where numbering restarts at `Bài 1:` overwrote 38/49 tutorials on `/Tutorials?culture=en`. Exact slug/title lookup + live browser checks caught the real root cause immediately.
+4. **Keep the repo clean of AI harness artifacts**: Local agent folders and skill caches live in `.gitignore` and are documented via `AI_skills.md` so GitHub's C# language breakdown stays accurate.
+5. **Pair security fixes with auth-boundary tests**: Updating `Phase21`/`Phase28` ensured unauthenticated access stays blocked while preserving service-level verification.
