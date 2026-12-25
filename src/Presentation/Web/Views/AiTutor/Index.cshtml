@@ -69,13 +69,13 @@
                                     <span class="conv-title text-truncate small">@c.Title</span>
                                 </div>
                                 <div class="conv-actions d-flex align-items-center gap-1 flex-shrink-0">
-                                    <button type="button" class="btn btn-icon btn-sm p-0 text-muted hover-icon" title="@(isEn ? "Rename" : "Đổi tên")" onclick="event.stopPropagation(); renameConversationPrompt(this)">
+                                    <button type="button" class="btn btn-icon btn-sm p-0 text-muted hover-icon" aria-label="@(isEn ? "Rename conversation" : "Đổi tên đoạn chat")" title="@(isEn ? "Rename" : "Đổi tên")" onclick="event.stopPropagation(); renameConversationPrompt(this)">
                                         <i class="bi bi-pencil" style="font-size: 0.75rem;"></i>
                                     </button>
-                                    <button type="button" class="btn btn-icon btn-sm p-0 text-muted hover-icon" title="@(c.IsPinned ? (isEn ? "Unpin" : "Bỏ ghim") : (isEn ? "Pin" : "Ghim"))" onclick="event.stopPropagation(); togglePinConversation(this)">
+                                    <button type="button" class="btn btn-icon btn-sm p-0 text-muted hover-icon" aria-label="@(c.IsPinned ? (isEn ? "Unpin conversation" : "Bỏ ghim đoạn chat") : (isEn ? "Pin conversation" : "Ghim đoạn chat"))" title="@(c.IsPinned ? (isEn ? "Unpin" : "Bỏ ghim") : (isEn ? "Pin" : "Ghim"))" onclick="event.stopPropagation(); togglePinConversation(this)">
                                         <i class="bi @(c.IsPinned ? "bi-pin-angle-fill text-warning" : "bi-pin-angle")" style="font-size: 0.75rem;"></i>
                                     </button>
-                                    <button type="button" class="btn btn-icon btn-sm p-0 text-muted hover-icon text-hover-danger" title="@(isEn ? "Delete" : "Xóa")" onclick="event.stopPropagation(); deleteConversationConfirm(this)">
+                                    <button type="button" class="btn btn-icon btn-sm p-0 text-muted hover-icon text-hover-danger" aria-label="@(isEn ? "Delete conversation" : "Xóa đoạn chat")" title="@(isEn ? "Delete" : "Xóa")" onclick="event.stopPropagation(); deleteConversationConfirm(this)">
                                         <i class="bi bi-trash3" style="font-size: 0.75rem;"></i>
                                     </button>
                                 </div>
@@ -127,11 +127,11 @@
     </aside>
 
     <!-- RIGHT WORKSPACE: MAIN CHAT AREA (ChatGPT-Style) -->
-    <main class="aitutor-main d-flex flex-column flex-grow-1 position-relative overflow-hidden bg-body">
-        <!-- Top Navbar in Chat -->
-        <header class="aitutor-navbar d-flex align-items-center justify-content-between gap-2 px-2 px-sm-3 py-2 border-bottom bg-body z-2">
+    <div class="aitutor-main d-flex flex-column flex-grow-1 position-relative overflow-hidden bg-body">
+        <!-- Top Bar in Chat -->
+        <div class="aitutor-navbar d-flex align-items-center justify-content-between gap-2 px-2 px-sm-3 py-2 border-bottom bg-body z-2">
             <div class="d-flex align-items-center gap-2 overflow-hidden min-w-0 flex-grow-1">
-                <button type="button" class="btn btn-sm btn-outline-secondary border-0 p-1.5 rounded-3 flex-shrink-0" id="toggleSidebarBtn" onclick="toggleSidebar()" title="@(isEn ? "Toggle sidebar" : "Ẩn/hiện thanh bên")">
+                <button type="button" class="btn btn-sm btn-outline-secondary border-0 p-1.5 rounded-3 flex-shrink-0" id="toggleSidebarBtn" onclick="toggleSidebar()" aria-label="@(isEn ? "Toggle sidebar" : "Ẩn/hiện thanh bên")" title="@(isEn ? "Toggle sidebar" : "Ẩn/hiện thanh bên")">
                     <i class="bi bi-layout-sidebar-inset fs-5"></i>
                 </button>
                 <div class="d-flex align-items-center gap-2 overflow-hidden min-w-0">
@@ -152,11 +152,11 @@
                     <i class="bi bi-terminal-fill"></i>
                     <span>@(isEn ? "C# Sandbox" : "C# Sandbox")</span>
                 </a>
-                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 py-1 d-inline-flex align-items-center justify-content-center" onclick="startNewChat()" title="@(isEn ? "New conversation" : "Tạo đoạn chat mới")" style="font-size: 0.78rem;">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 px-2.5 py-1 d-inline-flex align-items-center justify-content-center" onclick="startNewChat()" aria-label="@(isEn ? "New conversation" : "Tạo đoạn chat mới")" title="@(isEn ? "New conversation" : "Tạo đoạn chat mới")" style="font-size: 0.78rem;">
                     <i class="bi bi-plus-lg me-sm-1"></i><span class="d-none d-sm-inline">@(isEn ? "New Chat" : "Mới")</span>
                 </button>
             </div>
-        </header>
+        </div>
 
         <!-- Messages Feed (Scrollable) -->
         <div class="aitutor-messages-feed flex-grow-1 overflow-y-auto px-2 px-sm-3 py-3 py-sm-4" id="messagesContainer">
@@ -167,7 +167,7 @@
                         <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center p-2.5 p-sm-3 mb-2 mb-sm-3 shadow-xs hero-atus-avatar" style="width: 60px; height: 60px;">
                             <i class="bi bi-robot fs-2"></i>
                         </div>
-                        <h4 class="fw-bold mb-2">@(isEn ? "Meet Atus — Your .NET AI Mentor" : "Gặp gỡ Atus — Trợ Lý AI Gia Sư .NET")</h4>
+                        <h1 class="h4 fw-bold mb-2">@(isEn ? "Meet Atus — Your .NET AI Mentor" : "Gặp gỡ Atus — Trợ Lý AI Gia Sư .NET")</h1>
                         <p class="text-muted small mx-auto" style="max-width: 580px;">
                             @(isEn
                                 ? "Ask architectural concepts, paste compiler error codes to diagnose, review Clean Code, or brainstorm .NET 10 solutions with Atus (Agent + Tutos)."
@@ -178,48 +178,48 @@
                     <!-- Prompt Starter Cards -->
                     <div class="row g-2 g-sm-3 mb-3 mb-sm-4">
                         <div class="col-md-6">
-                            <div class="starter-card p-3 rounded-4 border bg-body-tertiary h-100 cursor-pointer hover-card shadow-xs" onclick="useStarterPrompt('Làm thế nào để tối ưu hóa truy vấn Entity Framework Core bằng AsNoTracking và AsSplitQuery?')">
+                            <button type="button" class="starter-card w-100 text-start p-3 rounded-3 border bg-body-tertiary h-100" onclick="useStarterPrompt('Làm thế nào để tối ưu hóa truy vấn Entity Framework Core bằng AsNoTracking và AsSplitQuery?')">
                                 <div class="d-flex align-items-center gap-2 mb-1.5 text-primary">
                                     <i class="bi bi-funnel-fill"></i>
-                                    <span class="fw-bold small">@(isEn ? "LINQ & EF Core Performance" : "Làm chủ LINQ & EF Core")</span>
+                                    <span class="fw-semibold small">@(isEn ? "LINQ & EF Core Performance" : "Làm chủ LINQ & EF Core")</span>
                                 </div>
                                 <div class="text-muted small lh-base" style="font-size: 0.8rem;">
                                     @(isEn ? "How to optimize queries using AsNoTracking and AsSplitQuery?" : "Làm thế nào để tối ưu truy vấn EF Core bằng AsNoTracking và AsSplitQuery?")
                                 </div>
-                            </div>
+                            </button>
                         </div>
                         <div class="col-md-6">
-                            <div class="starter-card p-3 rounded-4 border bg-body-tertiary h-100 cursor-pointer hover-card shadow-xs" onclick="useStarterPrompt('Giải thích cơ chế giải phóng thread của Async/Await và ThreadPool trong .NET 10')">
+                            <button type="button" class="starter-card w-100 text-start p-3 rounded-3 border bg-body-tertiary h-100" onclick="useStarterPrompt('Giải thích cơ chế giải phóng thread của Async/Await và ThreadPool trong .NET 10')">
                                 <div class="d-flex align-items-center gap-2 mb-1.5 text-success">
                                     <i class="bi bi-cpu-fill"></i>
-                                    <span class="fw-bold small">@(isEn ? "Async/Await & Concurrency" : "Bất đồng bộ Async/Await & ThreadPool")</span>
+                                    <span class="fw-semibold small">@(isEn ? "Async/Await & Concurrency" : "Bất đồng bộ Async/Await & ThreadPool")</span>
                                 </div>
                                 <div class="text-muted small lh-base" style="font-size: 0.8rem;">
                                     @(isEn ? "Deep dive into thread release and state machines in modern .NET." : "Cơ chế giải phóng luồng non-blocking và State Machine bên dưới Task.")
                                 </div>
-                            </div>
+                            </button>
                         </div>
                         <div class="col-md-6">
-                            <div class="starter-card p-3 rounded-4 border bg-body-tertiary h-100 cursor-pointer hover-card shadow-xs" onclick="useStarterPrompt('Phân biệt AddScoped, AddTransient, AddSingleton và giải thích lỗi Captive Dependency')">
+                            <button type="button" class="starter-card w-100 text-start p-3 rounded-3 border bg-body-tertiary h-100" onclick="useStarterPrompt('Phân biệt AddScoped, AddTransient, AddSingleton và giải thích lỗi Captive Dependency')">
                                 <div class="d-flex align-items-center gap-2 mb-1.5 text-info">
                                     <i class="bi bi-diagram-3-fill"></i>
-                                    <span class="fw-bold small">@(isEn ? "Dependency Injection Lifetimes" : "3 Vòng đời Dependency Injection")</span>
+                                    <span class="fw-semibold small">@(isEn ? "Dependency Injection Lifetimes" : "3 Vòng đời Dependency Injection")</span>
                                 </div>
                                 <div class="text-muted small lh-base" style="font-size: 0.8rem;">
                                     @(isEn ? "Scoped vs Transient vs Singleton and the Captive Dependency anti-pattern." : "Phân biệt Scoped, Transient, Singleton và cách né bẫy Captive Dependency.")
                                 </div>
-                            </div>
+                            </button>
                         </div>
                         <div class="col-md-6">
-                            <div class="starter-card p-3 rounded-4 border bg-body-tertiary h-100 cursor-pointer hover-card shadow-xs" onclick="useStarterPrompt('Tôi đang gặp lỗi CS0103 The name does not exist in current context, hãy giải thích cách sửa.')">
+                            <button type="button" class="starter-card w-100 text-start p-3 rounded-3 border bg-body-tertiary h-100" onclick="useStarterPrompt('Tôi đang gặp lỗi CS0103 The name does not exist in current context, hãy giải thích cách sửa.')">
                                 <div class="d-flex align-items-center gap-2 mb-1.5 text-danger">
                                     <i class="bi bi-shield-x"></i>
-                                    <span class="fw-bold small">@(isEn ? "Compiler Diagnostic Assistant" : "Khắc phục Lỗi Biên Dịch C#")</span>
+                                    <span class="fw-semibold small">@(isEn ? "Compiler Diagnostic Assistant" : "Khắc phục Lỗi Biên Dịch C#")</span>
                                 </div>
                                 <div class="text-muted small lh-base" style="font-size: 0.8rem;">
                                     @(isEn ? "Diagnose CS0103, CS0029, or NullReferenceException instantly." : "Chẩn đoán nguyên nhân và đề xuất phương án sửa lỗi CS0103, CS0029, NullReference.")
                                 </div>
-                            </div>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -346,14 +346,14 @@
                                   placeholder="@(isEn ? "Message Atus (Press Enter to send, Shift + Enter for new line)..." : "Nhắn tin cho Atus (Enter để gửi, Shift + Enter để xuống dòng)...")"
                                   oninput="autoResizeTextarea(this)" onkeydown="handleInputKeydown(event)"></textarea>
                         
-                        <button type="button" class="btn btn-primary rounded-circle p-0 d-flex align-items-center justify-content-center flex-shrink-0 send-btn" id="sendMessageBtn" onclick="sendMessage()" title="@(isEn ? "Send message" : "Gửi tin nhắn")">
+                        <button type="button" class="btn btn-primary rounded-2 p-0 d-flex align-items-center justify-content-center flex-shrink-0 send-btn" id="sendMessageBtn" onclick="sendMessage()" aria-label="@(isEn ? "Send message" : "Gửi tin nhắn")" title="@(isEn ? "Send message" : "Gửi tin nhắn")">
                             <i class="bi bi-arrow-up fs-5"></i>
                         </button>
                     </div>
                 }
             </div>
         </div>
-    </main>
+    </div>
 </div>
 
 <!-- Rename Conversation Modal -->
@@ -1345,8 +1345,7 @@
     .aitutor-sidebar-backdrop {
         position: absolute;
         inset: 0;
-        background: rgba(0, 0, 0, 0.45);
-        backdrop-filter: blur(2px);
+        background: rgba(0, 0, 0, 0.5);
         z-index: 1035;
     }
     @@media (max-width: 991.98px) {
@@ -1389,7 +1388,7 @@
 
     .conv-item {
         cursor: pointer;
-        transition: all 0.15s ease;
+        transition: background-color 0.15s ease, color 0.15s ease;
     }
     .conv-item:hover {
         background-color: var(--bs-tertiary-bg);
@@ -1418,12 +1417,12 @@
     }
 
     .starter-card {
-        transition: all 0.2s ease;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
     }
     .starter-card:hover {
-        border-color: var(--bs-primary) !important;
-        transform: translateY(-2px);
-        box-shadow: 0 0.25rem 0.75rem rgba(13, 110, 253, 0.08);
+        border-color: var(--dotnet-primary) !important;
+        background-color: var(--bs-body-bg) !important;
     }
 
     /* Chat Bubbles */
@@ -1444,7 +1443,7 @@
         }
     }
     .user-bubble {
-        background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+        background-color: var(--dotnet-primary);
         border-bottom-right-radius: 4px !important;
         max-width: 100%;
         overflow-wrap: anywhere;
@@ -1477,25 +1476,16 @@
     .send-btn {
         width: 38px;
         height: 38px;
-        transition: transform 0.15s ease;
-    }
-    .send-btn:hover {
-        transform: scale(1.06);
+        transition: background-color 0.15s ease;
     }
 
-    /* Pulse dot */
+    /* Static live status dot (no infinite pulse) */
     .status-dot-pulse {
         width: 6px;
         height: 6px;
-        background-color: #198754;
+        background-color: #10b981;
         border-radius: 50%;
         display: inline-block;
-        animation: pulse-green 2s infinite;
-    }
-    @@keyframes pulse-green {
-        0% { box-shadow: 0 0 0 0 rgba(25, 135, 84, 0.7); }
-        70% { box-shadow: 0 0 0 5px rgba(25, 135, 84, 0); }
-        100% { box-shadow: 0 0 0 0 rgba(25, 135, 84, 0); }
     }
 
     /* Real-Time Typewriter Cursor Effect */

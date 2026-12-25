@@ -243,8 +243,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0, 0, 0, 0.45);
-            backdrop-filter: blur(2px);
+            background: rgba(0, 0, 0, 0.5);
             z-index: 1040;
         }
 
@@ -275,9 +274,9 @@
                     </span>
                 }
             </div>
-            <h3 class="fw-bold mb-0">
+            <h1 class="h3 fw-bold mb-0">
                 @(Model.ActiveChallenge != null ? Model.ActiveChallenge.GetChallengeTitle(isEn) : (isEn ? "Online C# Code Playground" : "Trình Thực Hành Code C# Trực Tuyến"))
-            </h3>
+            </h1>
         </div>
 
         <div class="d-flex flex-wrap align-items-center gap-2">
@@ -349,8 +348,8 @@
                                 @if (Model.ActiveChallenge == null)
                                 {
                                     <div class="d-flex align-items-center gap-1.5 min-w-0">
-                                        <label class="small text-body-secondary fw-semibold text-nowrap d-none d-sm-inline" style="font-size: var(--text-xs);">@(isEn ? "Template:" : "Mẫu code:")</label>
-                                        <select id="templateSelector" class="form-select form-select-sm rounded-2 font-monospace" style="max-width: min(100%, 210px); font-size: var(--text-xs);">
+                                        <label for="templateSelector" class="small text-body-secondary fw-semibold text-nowrap d-none d-sm-inline" style="font-size: var(--text-xs);">@(isEn ? "Template:" : "Mẫu code:")</label>
+                                        <select id="templateSelector" aria-label="@(isEn ? "Select code template" : "Chọn mẫu code")" class="form-select form-select-sm rounded-2 font-monospace" style="max-width: min(100%, 210px); font-size: var(--text-xs);">
                                             @foreach (var t in Model.Templates)
                                             {
                                                 <option value="@t.Id">@t.Title</option>
@@ -642,7 +641,7 @@
                 <div class="pt-2 border-top mt-auto">
                     <div class="input-group input-group-sm rounded-2 overflow-hidden bg-body border">
                         <input type="text" id="drawerAiInput" class="form-control border-0 px-2.5" style="font-size: var(--text-xs);" placeholder="@(isEn ? "Ask a question about this code..." : "Hỏi về đoạn code C# này...")" onkeydown="if(event.key==='Enter') sendDrawerAiChat()">
-                        <button type="button" class="btn btn-primary px-3" onclick="sendDrawerAiChat()"><i class="bi bi-send-fill"></i></button>
+                        <button type="button" class="btn btn-primary px-3" onclick="sendDrawerAiChat()" aria-label="@(isEn ? "Send message to AI Mentor" : "Gửi câu hỏi tới AI Mentor")"><i class="bi bi-send-fill"></i></button>
                     </div>
                 </div>
             </div>

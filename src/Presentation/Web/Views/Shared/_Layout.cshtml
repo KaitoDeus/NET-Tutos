@@ -17,7 +17,7 @@
 
     bool isHomeActive = currentController == "Home" && currentAction == "Index";
     bool isCoursesActive = currentController == "Tutorials" || currentController == "Roadmap" || currentController == "CheatSheet" || currentController == "Curriculum" || currentController == "Planner";
-    bool isPracticeActive = currentController == "Playground" || currentController == "Quiz" || currentController == "Exam" || currentController == "Project" || currentController == "Interview" || currentController == "AiTutor";
+    bool isPracticeActive = currentController == "Playground" || currentController == "Quiz" || currentController == "Exam" || currentController == "Project" || currentController == "Interview" || currentController == "AiTutor" || currentController == "Arena";
     bool isCommunityActive = currentController == "Leaderboard" || currentController == "Activity";
 }
 <!DOCTYPE html>
@@ -25,7 +25,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#6366f1" />
+    <meta name="theme-color" content="#512bd4" />
     <title>@seo.Title</title>
     <meta name="description" content="@seo.Description" />
     <meta name="keywords" content="@seo.Keywords" />
@@ -86,12 +86,15 @@
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="d-flex flex-column min-vh-100">
+    <!-- Accessible Skip Navigation Link -->
+    <a href="#main-content" class="skip-link">@(isEn ? "Skip to main content" : "Chuyển đến nội dung chính")</a>
+
     <!-- Top Reading Progress Indicator -->
     <div id="readingProgressBar" class="progress-bar-top"></div>
 
     <!-- Navigation Header -->
     <header class="sticky-top">
-        <nav class="navbar navbar-expand-lg border-bottom shadow-sm bg-body">
+        <nav class="navbar navbar-expand-xl border-bottom shadow-sm bg-body">
             <div class="container-fluid px-2.5 px-sm-3 px-xl-4">
                 <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-decoration-none py-1 me-2 me-sm-3 text-nowrap flex-shrink-0" asp-controller="Home" asp-action="Index">
                     <img src="~/images/csharp-logo.png" alt="C# Logo" width="30" height="34" class="csharp-nav-logo" />
@@ -99,10 +102,10 @@
                 </a>
 
                 <!-- Mobile Quick Actions Bar (Single-row header down to 320px; extra controls live in drawer on <576px) -->
-                <div class="d-flex align-items-center gap-1.5 gap-sm-2 d-lg-none ms-auto flex-nowrap flex-shrink-0 mobile-quick-actions">
+                <div class="d-flex align-items-center gap-1.5 gap-sm-2 d-xl-none ms-auto flex-nowrap flex-shrink-0 mobile-quick-actions">
                     <!-- Mobile Language Switcher Dropdown (>= 576px bar, mirrored in drawer on < 576px) -->
                     <div class="dropdown lang-dropdown-container d-none d-sm-inline-flex">
-                        <button class="btn btn-sm lang-switcher-btn mobile-nav-icon-btn rounded-circle p-0" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" title="@(isEn ? "Language" : "Ngôn ngữ")" style="width: 32px; height: 32px;">
+                        <button class="btn btn-sm lang-switcher-btn mobile-nav-icon-btn rounded-2 p-0" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-label="@(isEn ? "Language" : "Ngôn ngữ")" title="@(isEn ? "Language" : "Ngôn ngữ")" style="width: 34px; height: 34px;">
                             <img src="@currentFlagPath" alt="@currentLangText" class="lang-flag-current" style="width: 22px; height: 22px;" />
                         </button>
                         <ul class="dropdown-menu shadow border-0 lang-dropdown-menu py-1.5 px-1 mt-1">
@@ -124,30 +127,30 @@
                             </li>
                         </ul>
                     </div>
-                    <button class="btn btn-sm btn-outline-secondary rounded-circle theme-btn mobile-nav-icon-btn p-1.5 d-none d-sm-inline-flex align-items-center justify-content-center" type="button" onclick="document.getElementById('themeToggleBtn').click()" title="@(isEn ? "Toggle theme" : "Chuyển chế độ Sáng / Tối")" style="width: 32px; height: 32px;">
+                    <button class="btn btn-sm btn-outline-secondary rounded-2 theme-btn mobile-nav-icon-btn p-1.5 d-none d-sm-inline-flex align-items-center justify-content-center" type="button" onclick="document.getElementById('themeToggleBtn').click()" aria-label="@(isEn ? "Toggle theme" : "Chuyển chế độ Sáng / Tối")" title="@(isEn ? "Toggle theme" : "Chuyển chế độ Sáng / Tối")" style="width: 34px; height: 34px;">
                         <i class="bi bi-moon-stars-fill mobile-theme-icon"></i>
                     </button>
-                    <button class="btn btn-sm btn-outline-secondary rounded-circle mobile-nav-icon-btn p-1 d-inline-flex align-items-center justify-content-center" type="button" onclick="openCommandPaletteModal()" title="@(isEn ? "Search & Commands (Ctrl+K)" : "Tìm kiếm & Bảng lệnh (Ctrl+K)")" style="width: 32px; height: 32px;">
+                    <button class="btn btn-sm btn-outline-secondary rounded-2 mobile-nav-icon-btn p-1 d-inline-flex align-items-center justify-content-center" type="button" onclick="openCommandPaletteModal()" aria-label="@(isEn ? "Search & Commands (Ctrl+K)" : "Tìm kiếm & Bảng lệnh (Ctrl+K)")" title="@(isEn ? "Search & Commands (Ctrl+K)" : "Tìm kiếm & Bảng lệnh (Ctrl+K)")" style="width: 34px; height: 34px;">
                         <i class="bi bi-search"></i>
                     </button>
                     @if (User.Identity?.IsAuthenticated == true)
                     {
-                        <button class="btn btn-sm btn-outline-warning rounded-circle mobile-nav-icon-btn p-1 d-none d-sm-flex align-items-center justify-content-center mobile-streak-btn"
-                                style="width: 32px; height: 32px;" type="button" data-bs-toggle="modal" data-bs-target="#streakModal" title="@(isEn ? "Daily Learning Streak" : "Chuỗi học tập hàng ngày")">
+                        <button class="btn btn-sm btn-outline-warning rounded-2 mobile-nav-icon-btn p-1 d-none d-sm-flex align-items-center justify-content-center mobile-streak-btn"
+                                style="width: 34px; height: 34px;" type="button" data-bs-toggle="modal" data-bs-target="#streakModal" aria-label="@(isEn ? "Daily Learning Streak" : "Chuỗi học tập hàng ngày")" title="@(isEn ? "Daily Learning Streak" : "Chuỗi học tập hàng ngày")">
                             <i class="bi bi-fire text-danger"></i>
                         </button>
-                        <button class="btn btn-sm btn-outline-secondary rounded-circle mobile-nav-icon-btn p-1 position-relative d-flex align-items-center justify-content-center"
-                                style="width: 32px; height: 32px;" type="button" onclick="openMobileNotifications()" title="@(isEn ? "Notifications" : "Thông báo")">
+                        <button class="btn btn-sm btn-outline-secondary rounded-2 mobile-nav-icon-btn p-1 position-relative d-flex align-items-center justify-content-center"
+                                style="width: 34px; height: 34px;" type="button" onclick="openMobileNotifications()" aria-label="@(isEn ? "Notifications" : "Thông báo")" title="@(isEn ? "Notifications" : "Thông báo")">
                             <i class="bi bi-bell-fill"></i>
                             <span id="mobileNotificationBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" style="font-size: 0.6rem;">0</span>
                         </button>
-                        <a asp-controller="Account" asp-action="Profile" class="btn btn-sm btn-outline-primary rounded-circle mobile-nav-icon-btn p-1 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" title="@(isEn ? "Learning Dashboard" : "Góc học tập")">
+                        <a asp-controller="Account" asp-action="Profile" class="btn btn-sm btn-outline-primary rounded-2 mobile-nav-icon-btn p-1 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px;" aria-label="@(isEn ? "Learning Dashboard" : "Góc học tập")" title="@(isEn ? "Learning Dashboard" : "Góc học tập")">
                             <i class="bi bi-person-fill"></i>
                         </a>
                     }
                     else
                     {
-                        <a asp-controller="Account" asp-action="Login" class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-1 small fw-semibold" title="@(isEn ? "Login" : "Đăng nhập")">
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-sm btn-outline-primary rounded-2 px-2.5 py-1 small fw-semibold" title="@(isEn ? "Login" : "Đăng nhập")">
                             @(isEn ? "Login" : "Đăng nhập")
                         </a>
                     }
@@ -185,7 +188,7 @@
                             </button>
                         </div>
                     </div>
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-2 gap-1 gap-xl-1 align-items-lg-center">
+                    <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-2 gap-1 gap-xl-1 align-items-xl-center">
                         <!-- 1. Home -->
                         <li class="nav-item">
                             <a class="nav-link text-nowrap @(isHomeActive ? "active fw-semibold" : "")"
@@ -454,27 +457,27 @@
                     </ul>
 
                     <!-- Search Box & Command Palette Trigger -->
-                    <div class="d-flex align-items-center my-2 my-lg-0 me-lg-2 w-100 w-lg-auto">
+                    <div class="d-flex align-items-center my-2 my-xl-0 me-xl-2 w-100 w-xl-auto">
                         <form class="d-flex w-100" asp-controller="Tutorials" asp-action="Index" method="get">
                             <div class="input-group input-group-sm search-group w-100">
                                 <input class="form-control" type="search" name="search" placeholder="@(isEn ? "Search lessons..." : "Tìm bài học...")" aria-label="Search" value="@Context.Request.Query["search"]" data-lang-placeholder="search_placeholder">
-                                <button class="btn btn-outline-primary" type="submit" title="@(isEn ? "Search" : "Tìm kiếm")">
+                                <button class="btn btn-outline-primary" type="submit" aria-label="@(isEn ? "Search" : "Tìm kiếm")" title="@(isEn ? "Search" : "Tìm kiếm")">
                                     <i class="bi bi-search"></i>
                                 </button>
                             </div>
                         </form>
-                        <button type="button" class="btn btn-sm btn-outline-secondary d-none d-xl-inline-flex align-items-center gap-1 rounded-pill px-2.5 py-1 ms-1.5 text-muted text-nowrap shadow-none" onclick="openCommandPaletteModal()" title="@(isEn ? "Quick Search & Command (Ctrl+K)" : "Tìm nhanh & Bảng lệnh (Ctrl+K)")" style="font-size: 0.75rem; height: 31px;">
+                        <button type="button" class="btn btn-sm btn-outline-secondary d-none d-xxl-inline-flex align-items-center gap-1 rounded-2 px-2.5 py-1 ms-1.5 text-muted text-nowrap shadow-none" onclick="openCommandPaletteModal()" aria-label="@(isEn ? "Quick Search & Command (Ctrl+K)" : "Tìm nhanh & Bảng lệnh (Ctrl+K)")" title="@(isEn ? "Quick Search & Command (Ctrl+K)" : "Tìm nhanh & Bảng lệnh (Ctrl+K)")" style="font-size: 0.75rem; height: 31px;">
                             <i class="bi bi-command"></i> <kbd class="bg-transparent border-0 p-0 text-muted">Ctrl K</kbd>
                         </button>
                     </div>
 
                     <!-- User Account / Auth Menu -->
-                    <div class="d-flex align-items-center gap-2 me-lg-2 my-2 my-lg-0 mobile-nav-auth">
+                    <div class="d-flex align-items-center gap-2 me-xl-2 my-2 my-xl-0 mobile-nav-auth">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <!-- Desktop Language Switcher Dropdown (Authenticated) -->
-                            <div class="dropdown lang-dropdown-container d-none d-lg-inline-flex">
-                                <button class="btn btn-sm lang-switcher-btn rounded-circle p-0" type="button" id="langDropdownUser" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" title="@(isEn ? "Language" : "Ngôn ngữ")">
+                            <div class="dropdown lang-dropdown-container d-none d-xl-inline-flex">
+                                <button class="btn btn-sm lang-switcher-btn rounded-2 p-0" type="button" id="langDropdownUser" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-label="@(isEn ? "Language" : "Ngôn ngữ")" title="@(isEn ? "Language" : "Ngôn ngữ")">
                                     <img src="@currentFlagPath" alt="@currentLangText" class="lang-flag-current" width="28" height="28" />
                                 </button>
                                 <ul class="dropdown-menu shadow border-0 lang-dropdown-menu py-1.5 px-1 mt-1" aria-labelledby="langDropdownUser">
@@ -498,7 +501,7 @@
                             </div>
 
                             <!-- Streak Quick Badge Button -->
-                            <button id="btnNavStreak" class="btn btn-sm btn-outline-warning rounded-pill px-3 py-1.5 d-none d-lg-flex align-items-center gap-2 text-nowrap fw-bold shadow-none"
+                            <button id="btnNavStreak" class="btn btn-sm btn-outline-warning rounded-2 px-2.5 py-1.5 d-none d-xl-flex align-items-center gap-2 text-nowrap fw-semibold shadow-none"
                                     type="button" data-bs-toggle="modal" data-bs-target="#streakModal" title="@(isEn ? "Daily Learning Streak" : "Chuỗi học tập hàng ngày (Streak)")">
                                 <i class="bi bi-fire text-danger fs-6 streak-fire-icon me-1"></i>
                                 <span id="navStreakCountText">0 @(isEn ? "days" : "ngày")</span>
@@ -506,8 +509,8 @@
 
                             <!-- Notification Center Dropdown -->
                             <div class="dropdown" id="notificationDropdownContainer">
-                                <button id="btnNavNotification" class="btn btn-sm btn-outline-secondary rounded-circle position-relative p-1.5 d-flex align-items-center justify-content-center shadow-none"
-                                        type="button" data-bs-toggle="dropdown" aria-expanded="false" title="@(isEn ? "Notification Center" : "Trung tâm Thông báo")" style="width: 34px; height: 34px;">
+                                <button id="btnNavNotification" class="btn btn-sm btn-outline-secondary rounded-2 position-relative p-1.5 d-flex align-items-center justify-content-center shadow-none"
+                                        type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="@(isEn ? "Notification Center" : "Trung tâm Thông báo")" title="@(isEn ? "Notification Center" : "Trung tâm Thông báo")" style="width: 34px; height: 34px;">
                                     <i class="bi bi-bell-fill fs-6" id="navBellIcon"></i>
                                     <span id="navNotificationBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" style="font-size: 0.65rem;">
                                         0
@@ -537,14 +540,14 @@
                                 </div>
                             </div>
 
-                            <div class="dropdown w-100 w-lg-auto">
-                                <button class="btn btn-sm btn-outline-primary dropdown-toggle d-flex align-items-center justify-content-between justify-content-lg-start gap-2 rounded-pill px-3 py-1.5 text-nowrap w-100 w-lg-auto shadow-none" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="dropdown w-100 w-xl-auto">
+                                <button class="btn btn-sm btn-outline-primary dropdown-toggle d-flex align-items-center justify-content-between justify-content-xl-start gap-2 rounded-2 px-3 py-1.5 text-nowrap w-100 w-xl-auto shadow-none" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                     <span class="d-flex align-items-center gap-2">
                                         <i class="bi bi-person-circle fs-6 me-1"></i>
                                         <span class="fw-semibold text-truncate" style="max-width: 140px;">@(User.Identity.Name?.Split('@')[0] ?? (isEn ? "Learner" : "Học viên"))</span>
                                     </span>
                                 </button>
-                                <ul class="dropdown-menu dropdown-menu-end shadow-lg border rounded-3 p-2 mt-2 w-100 w-lg-auto nav-account-dropdown">
+                                <ul class="dropdown-menu dropdown-menu-end shadow-lg border rounded-3 p-2 mt-2 w-100 w-xl-auto nav-account-dropdown">
                                     <li>
                                         <a class="dropdown-item py-2 px-3 rounded-2 d-flex align-items-center gap-2.5 text-nowrap @(currentController == "Account" && currentAction == "Profile" ? "active" : "")" asp-controller="Account" asp-action="Profile">
                                             <i class="bi bi-mortarboard text-primary fs-6"></i> <span>@(isEn ? "Learning Dashboard" : "Góc học tập")</span>
@@ -586,10 +589,10 @@
                         }
                         else
                         {
-                            <div class="auth-btn-group d-flex align-items-center w-100 w-lg-auto" style="gap: 8px;">
-                                <!-- Language Switcher Dropdown (Matches Image 2) -->
-                                <div class="dropdown lang-dropdown-container d-none d-lg-inline-flex">
-                                    <button class="btn btn-sm lang-switcher-btn rounded-circle p-0" type="button" id="langDropdownAuth" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" title="@(isEn ? "Language" : "Ngôn ngữ")">
+                            <div class="auth-btn-group d-flex align-items-center w-100 w-xl-auto" style="gap: 8px;">
+                                <!-- Language Switcher Dropdown -->
+                                <div class="dropdown lang-dropdown-container d-none d-xl-inline-flex">
+                                    <button class="btn btn-sm lang-switcher-btn rounded-2 p-0" type="button" id="langDropdownAuth" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-label="@(isEn ? "Language" : "Ngôn ngữ")" title="@(isEn ? "Language" : "Ngôn ngữ")">
                                         <img src="@currentFlagPath" alt="@currentLangText" class="lang-flag-current" width="28" height="28" />
                                     </button>
                                     <ul class="dropdown-menu shadow border-0 lang-dropdown-menu py-1.5 px-1 mt-1" aria-labelledby="langDropdownAuth">
@@ -611,10 +614,10 @@
                                         </li>
                                     </ul>
                                 </div>
-                                <a asp-controller="Account" asp-action="Login" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1.5 fw-semibold text-nowrap flex-grow-1 flex-lg-grow-0 text-center">
+                                <a asp-controller="Account" asp-action="Login" class="btn btn-sm btn-outline-primary rounded-2 px-3 py-1.5 fw-semibold text-nowrap flex-grow-1 flex-xl-grow-0 text-center">
                                     <i class="bi bi-box-arrow-in-right me-1"></i>@(isEn ? "Login" : "Đăng nhập")
                                 </a>
-                                <a asp-controller="Account" asp-action="Register" class="btn btn-sm btn-primary rounded-pill px-3 py-1.5 fw-semibold text-nowrap flex-grow-1 flex-lg-grow-0 text-center">
+                                <a asp-controller="Account" asp-action="Register" class="btn btn-sm btn-primary rounded-2 px-3 py-1.5 fw-semibold text-nowrap flex-grow-1 flex-xl-grow-0 text-center">
                                     @(isEn ? "Register" : "Đăng ký")
                                 </a>
                             </div>
@@ -622,8 +625,8 @@
                     </div>
 
                     <!-- Desktop Theme Switcher -->
-                    <div class="d-none d-lg-flex align-items-center">
-                        <button id="themeToggleBtn" class="btn btn-sm btn-outline-secondary rounded-circle theme-btn" type="button" title="@(isEn ? "Toggle theme" : "Chuyển chế độ Sáng / Tối")">
+                    <div class="d-none d-xl-flex align-items-center">
+                        <button id="themeToggleBtn" class="btn btn-sm btn-outline-secondary rounded-2 theme-btn" type="button" aria-label="@(isEn ? "Toggle theme" : "Chuyển chế độ Sáng / Tối")" title="@(isEn ? "Toggle theme" : "Chuyển chế độ Sáng / Tối")">
                             <i id="themeIcon" class="bi bi-moon-stars-fill"></i>
                         </button>
                     </div>
@@ -633,7 +636,7 @@
     </header>
 
     <!-- Main Content Body -->
-    <main role="main" class="flex-grow-1 pb-5">
+    <main id="main-content" tabindex="-1" role="main" class="flex-grow-1 pb-5">
         @RenderBody()
     </main>
 

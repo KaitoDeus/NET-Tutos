@@ -16,17 +16,17 @@
                 </div>
                 <div>
                     <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
-                        <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-1 fw-bold d-inline-flex align-items-center gap-1.5">
-                            <span class="spinner-grow spinner-grow-sm text-danger" role="status" style="width: 0.55rem; height: 0.55rem;"></span>
-                            @(isEn ? "AI TECHNICAL INTERVIEW" : "PHỎNG VẤN TRỰC TIẾP VỚI AI")
+                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-2 px-2.5 py-1 fw-semibold d-inline-flex align-items-center gap-1.5">
+                            <span class="rounded-circle bg-danger flex-shrink-0" style="width: 6px; height: 6px;" aria-hidden="true"></span>
+                            @(isEn ? "AI Technical Interview" : "Phỏng vấn trực tiếp với AI")
                         </span>
-                        <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2.5 py-1 small fw-semibold">
+                        <span class="badge bg-secondary-subtle text-secondary rounded-2 px-2 py-1 small fw-semibold">
                             @Model.Questions.Count @(isEn ? "Questions" : "Câu hỏi")
                         </span>
                     </div>
-                    <h3 class="fw-bold mb-0 text-body-emphasis">
+                    <h1 class="h3 fw-bold mb-0 text-body-emphasis">
                         @(isEn ? ".NET Technical Mock Interview Simulator" : "Mô Phỏng Phỏng Vấn Kỹ Thuật .NET")
-                    </h3>
+                    </h1>
                 </div>
             </div>
 
@@ -46,20 +46,20 @@
         <div class="border-top mt-3 pt-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
             <!-- Mode switcher & Voice Call Button -->
             <div class="d-flex align-items-center gap-2 flex-wrap">
-                <div class="btn-group btn-group-sm p-1 rounded-pill bg-body-tertiary border shadow-xs responsive-btn-group" role="group">
-                    <button type="button" class="btn btn-sm rounded-pill active fw-semibold px-3" id="tabModeAi" onclick="switchMode('ai')">
+                <div class="btn-group btn-group-sm p-1 rounded-2 bg-body-tertiary border responsive-btn-group" role="group">
+                    <button type="button" class="btn btn-sm rounded-1 active fw-semibold px-3" id="tabModeAi" onclick="switchMode('ai')">
                         <i class="bi bi-robot me-1.5 text-primary"></i> @(isEn ? "Atus AI Interviewer" : "Chấm Điểm Với Atus Tech Lead")
                     </button>
-                    <button type="button" class="btn btn-sm rounded-pill fw-semibold px-3 text-muted" id="tabModeClassic" onclick="switchMode('classic')">
+                    <button type="button" class="btn btn-sm rounded-1 fw-semibold px-3 text-muted" id="tabModeClassic" onclick="switchMode('classic')">
                         <i class="bi bi-pencil-square me-1.5"></i> @(isEn ? "Classic Self-Check" : "Tự Ôn Tập Nhanh")
                     </button>
-                    <button type="button" class="btn btn-sm rounded-pill fw-semibold px-3 text-muted" id="tabModeLiveCode" onclick="switchMode('livecode')">
+                    <button type="button" class="btn btn-sm rounded-1 fw-semibold px-3 text-muted" id="tabModeLiveCode" onclick="switchMode('livecode')">
                         <i class="bi bi-code-square me-1.5 text-success"></i> @(isEn ? "Live Coding Whiteboard" : "Phỏng Vấn Viết Code")
                     </button>
                 </div>
 
-                <button type="button" class="btn btn-sm btn-call-gradient text-white rounded-pill px-3.5 py-1.5 fw-bold shadow-sm d-inline-flex align-items-center gap-1.5" onclick="launchVoiceCall()">
-                    <span class="pulse-call-dot"></span>
+                <button type="button" class="btn btn-sm btn-call-gradient text-white rounded-2 px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5" onclick="launchVoiceCall()">
+                    <span class="pulse-call-dot" aria-hidden="true"></span>
                     <i class="bi bi-telephone-fill"></i> @(isEn ? "Live Voice Call Mode" : "Cuộc Gọi Thoại 1-1")
                 </button>
             </div>
@@ -201,9 +201,9 @@
         <!-- Finish & Submit Interview Bar -->
         <div class="card border-0 rounded-4 shadow-sm p-4 bg-body text-center">
             <h5 class="fw-bold mb-1 text-body-emphasis">@(isEn ? "Completed All Interview Questions?" : "Đã Hoàn Thành Toàn Bộ Câu Hỏi?")</h5>
-            <p class="small text-muted mb-3">@(isEn ? "Submit your responses to receive a comprehensive Technical Readiness Report and earn XP!" : "Nộp bài để AI Lead tổng hợp Báo cáo Năng lực Kỹ thuật toàn diện và nhận thưởng điểm XP!")</p>
+            <p class="small text-muted mb-3">@(isEn ? "Submit your responses to receive a comprehensive Technical Readiness Report and earn XP" : "Nộp bài để AI Lead tổng hợp Báo cáo Năng lực Kỹ thuật toàn diện và nhận thưởng điểm XP")</p>
             <div class="d-flex justify-content-center gap-2">
-                <button type="button" class="btn btn-primary rounded-pill px-5 py-2.5 fw-bold fs-6 shadow-sm d-inline-flex align-items-center gap-2" id="btnFinishMock" onclick="submitFullMockInterview()">
+                <button type="button" class="btn btn-primary rounded-2 px-4 py-2 fw-semibold d-inline-flex align-items-center gap-2" id="btnFinishMock" onclick="submitFullMockInterview()">
                     <i class="bi bi-send-check-fill"></i>
                     <span>@(isEn ? "Finish & Get AI Evaluation Report" : "Hoàn Thành & Xuất Báo Cáo Năng Lực AI")</span>
                 </button>
@@ -300,7 +300,7 @@
                         <div class="d-flex flex-wrap gap-2">
                             <span class="badge bg-primary text-white rounded-pill px-3 py-1.5 fs-6" id="wbCleanScoreBadge">0/100</span>
                             <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 rounded-pill px-3 py-1.5 small fw-bold" id="wbTimeBigOBadge">Time: O(?)</span>
-                            <span class="badge bg-warning bg-opacity-10 text-dark border border-warning border-opacity-25 rounded-pill px-3 py-1.5 small fw-bold" id="wbSpaceBigOBadge">Space: O(?)</span>
+                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-2 px-2.5 py-1 small fw-semibold" id="wbSpaceBigOBadge">Space: O(?)</span>
                         </div>
                     </div>
 
@@ -336,7 +336,7 @@
             <p id="resultFeedbackText" class="text-body-secondary lead fs-6 mx-auto mb-3" style="max-width: 720px;"></p>
 
             <div class="d-inline-flex align-items-center gap-2 mb-3">
-                <span class="badge bg-warning bg-opacity-20 text-dark border border-warning border-opacity-50 rounded-pill px-3 py-2 fw-bold">
+                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-2 px-3 py-1.5 fw-semibold">
                     <i class="bi bi-lightning-charge-fill text-danger me-1"></i> +<span id="resultXpAwarded">0</span> XP
                 </span>
                 <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2 fw-bold">
@@ -387,9 +387,9 @@
             <!-- Modal Header (Meeting Bar) -->
             <div class="modal-header border-bottom border-secondary border-opacity-25 px-4 py-3" style="background: #0e1629;">
                 <div class="d-flex align-items-center gap-3">
-                    <span class="badge bg-danger rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5">
-                        <span class="spinner-grow spinner-grow-sm text-white" role="status" style="width: 0.5rem; height: 0.5rem;"></span>
-                        LIVE MEETING
+                    <span class="badge bg-danger rounded-2 px-2.5 py-1 fw-semibold d-inline-flex align-items-center gap-1.5">
+                        <span class="rounded-circle bg-white" style="width: 6px; height: 6px;" aria-hidden="true"></span>
+                        Live Meeting
                     </span>
                     <div>
                         <h6 class="modal-title fw-bold mb-0 text-white" id="voiceCallModalLabel">
@@ -423,7 +423,7 @@
             </div>
 
             <!-- Modal Body (Meeting Stage) -->
-            <div class="modal-body p-4 p-md-5 d-flex flex-column justify-content-between" style="background: radial-gradient(circle at 50% 20%, rgba(99, 102, 241, 0.12) 0%, rgba(10, 15, 29, 0.98) 70%);">
+            <div class="modal-body p-4 p-md-5 d-flex flex-column justify-content-between" style="background: #09090b;">
                 
                 <!-- Main Interviewer Virtual Presence -->
                 <div class="text-center my-auto">
@@ -454,7 +454,7 @@
                 </div>
 
                 <!-- Live Subtitles & Conversation Stage -->
-                <div class="card border border-secondary border-opacity-25 rounded-4 p-3.5 mb-3 mx-auto w-100" style="max-width: 860px; background: rgba(17, 24, 39, 0.7); backdrop-filter: blur(8px);">
+                <div class="card border border-secondary border-opacity-25 rounded-3 p-3.5 mb-3 mx-auto w-100" style="max-width: 860px; background: #121215;">
                     <!-- Question Header & Badges -->
                     <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
                         <div class="d-flex align-items-center gap-2">
@@ -552,69 +552,47 @@
 @section Styles {
     <style>
         .btn-call-gradient {
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #db2777 100%);
-            border: none;
-            transition: all 0.25s ease;
+            background-color: #512bd4;
+            border: 1px solid #512bd4;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
         }
         .btn-call-gradient:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.45);
-            filter: brightness(1.1);
+            background-color: #4323b0;
+            border-color: #4323b0;
         }
         .pulse-call-dot {
             display: inline-block;
-            width: 8px;
-            height: 8px;
-            background-color: #22c55e;
+            width: 7px;
+            height: 7px;
+            background-color: #10b981;
             border-radius: 50%;
-            box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
-            animation: callDotPulse 1.5s infinite;
-        }
-        @@keyframes callDotPulse {
-            0% {
-                transform: scale(0.95);
-                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
-            }
-            70% {
-                transform: scale(1);
-                box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
-            }
-            100% {
-                transform: scale(0.95);
-                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
-            }
+            flex-shrink: 0;
         }
         .interviewer-avatar-glow {
             position: relative;
-            width: 104px;
-            height: 104px;
+            width: 96px;
+            height: 96px;
             margin: 0 auto;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, #1e293b, #0f172a);
-            box-shadow: 0 0 25px rgba(99, 102, 241, 0.35);
-            transition: all 0.3s ease;
+            background-color: #18181b;
+            border: 1px solid #3f3f46;
+            transition: border-color 0.2s ease;
         }
         .interviewer-avatar-glow.speaking {
-            animation: avatarPulse 1.2s infinite ease-in-out;
-            box-shadow: 0 0 35px rgba(168, 85, 247, 0.75), 0 0 60px rgba(99, 102, 241, 0.45);
-        }
-        @@keyframes avatarPulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.06); }
-            100% { transform: scale(1); }
+            border-color: #a78bfa;
         }
         .interviewer-avatar-img {
-            width: 88px;
-            height: 88px;
+            width: 80px;
+            height: 80px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            background-color: #512bd4;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2.6rem;
+            font-size: 2.25rem;
             color: #fff;
         }
         .voice-wave {
@@ -627,12 +605,12 @@
         .voice-wave .bar {
             width: 4px;
             height: 6px;
-            background: #6366f1;
-            border-radius: 999px;
-            transition: height 0.15s ease, background-color 0.2s ease;
+            background: #52525b;
+            border-radius: 2px;
+            transition: height 0.15s ease, background-color 0.15s ease;
         }
         .voice-wave.speaking .bar {
-            background: linear-gradient(180deg, #38bdf8, #818cf8);
+            background: #a78bfa;
             animation: waveBounce 0.8s ease-in-out infinite alternate;
         }
         .voice-wave.speaking .bar:nth-child(1) { animation-delay: 0.1s; }
@@ -645,7 +623,7 @@
 
         @@keyframes waveBounce {
             0% { height: 6px; }
-            100% { height: 26px; }
+            100% { height: 24px; }
         }
         .call-dock {
             display: inline-flex;
@@ -654,32 +632,26 @@
             align-items: center;
             gap: 10px;
             max-width: 100%;
-            background: rgba(15, 23, 42, 0.88);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            padding: 8px 14px;
-            border-radius: 1.75rem;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            background: #121215;
+            border: 1px solid #27272a;
+            padding: 8px 12px;
+            border-radius: 8px;
         }
         .call-dock-btn {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            border-radius: 6px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             font-size: 1.15rem;
-            border: none;
-            transition: all 0.2s ease;
+            border: 1px solid transparent;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
             cursor: pointer;
         }
-        .call-dock-btn:hover {
-            transform: scale(1.08);
-        }
         .call-dock-btn.btn-mic-active {
-            background-color: #22c55e;
+            background-color: #10b981;
             color: #fff;
-            box-shadow: 0 0 12px rgba(34, 197, 94, 0.5);
         }
         .call-dock-btn.btn-mic-muted {
             background-color: #ef4444;
@@ -691,7 +663,6 @@
         }
         .call-dock-btn.btn-hangup:hover {
             background-color: #dc2626;
-            box-shadow: 0 0 16px rgba(239, 68, 68, 0.6);
         }
     </style>
 }

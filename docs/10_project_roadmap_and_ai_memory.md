@@ -22,8 +22,8 @@ This document serves as the persistent **AI Context Memory & Roadmap Single Sour
 1. **Pure .NET 10 / C# 14 Ecosystem**:
    - The platform is built 100% on **.NET 10** (`ASP.NET Core 10 MVC / Razor Views / SignalR BFF` in `src/Presentation/Web`, `.NET MAUI 10` in `src/Presentation/Mobile`, `Microsoft YARP` in `src/Gateways/Gateway`, and 4-Layer Clean Architecture Microservices in `src/Services/*`).
    - **Do NOT introduce Next.js or external JS SPA frameworks.**
-2. **Auto-Commit Rule**:
-   - Automatically run `git add` and `git commit` (using Conventional Commits) immediately after completing and verifying any code or documentation task.
+2. **Auto-Commit & Auto-Push Rule**:
+   - Automatically run `git add` (explicit paths — never commit agent folders, `.env`, or local DB artifacts), `git commit` (using Conventional Commits), and `git push` immediately after completing and verifying every code or documentation task that changes files.
 3. **Continuous Roadmap Synchronization**:
    - Whenever a phase or feature is completed, always synchronize this roadmap (`docs/10_project_roadmap_and_ai_memory.md`), `docs/README.md`, and `README.md` so AI memory retains 100% accurate project context.
 4. **Continuous SEO & Geo-IP Standard**:

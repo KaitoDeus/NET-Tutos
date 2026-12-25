@@ -9,12 +9,12 @@
 @section Styles {
     <style>
         .featured-card {
-            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
         }
         .featured-card:hover {
-            transform: translateY(-4px);
-            border-color: var(--bs-primary) !important;
-            box-shadow: 0 10px 24px -4px rgba(13, 110, 253, 0.12), 0 4px 8px -2px rgba(0, 0, 0, 0.04) !important;
+            transform: translateY(-1px);
+            border-color: var(--dotnet-primary) !important;
+            box-shadow: var(--card-shadow-hover) !important;
         }
         .featured-card .btn-outline-primary:hover {
             color: #fff !important;
@@ -99,7 +99,7 @@
                     <div class="card-body p-4 d-flex flex-column">
                         <!-- Top Meta: Category Badge & Reading Time -->
                         <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
-                            <span class="badge bg-@badgeColor-subtle text-@badgeColor border border-@badgeColor-subtle rounded-pill px-2.5 py-1.5 font-monospace fw-semibold d-inline-flex align-items-center gap-1.5 text-truncate" style="font-size: var(--text-2xs); min-width: 0; max-width: 68%;" title="@item.Category?.GetTitle(isEn)">
+                            <span class="badge bg-@badgeColor-subtle text-@badgeColor border border-@badgeColor-subtle rounded-2 px-2 py-1 font-monospace fw-semibold d-inline-flex align-items-center gap-1.5 text-truncate" style="font-size: var(--text-2xs); min-width: 0; max-width: 68%;" title="@item.Category?.GetTitle(isEn)">
                                 <i class="bi @(item.Category?.IconClass ?? "bi-journal-code") flex-shrink-0"></i>
                                 <span class="text-truncate">@(item.Category.GetShortTitle(isEn))</span>
                             </span>
@@ -123,7 +123,7 @@
 
                         <!-- Bottom Action Bar -->
                         <div class="d-flex align-items-center justify-content-between pt-3 mt-auto border-top">
-                            <span class="badge bg-body-tertiary text-secondary border rounded-pill px-2.5 py-1 font-monospace" style="font-size: var(--text-2xs);">
+                            <span class="badge bg-body-tertiary text-secondary border rounded-2 px-2 py-1 font-monospace" style="font-size: var(--text-2xs);">
                                 @(item.Difficulty switch {
                                     DifficultyLevel.Beginner => isEn ? "Beginner" : "Cơ bản",
                                     DifficultyLevel.Intermediate => isEn ? "Intermediate" : "Trung cấp",
@@ -131,7 +131,7 @@
                                     _ => isEn ? "Beginner" : "Cơ bản"
                                 })
                             </span>
-                            <a asp-controller="Tutorials" asp-action="Details" asp-route-slug="@item.GetSlug(isEn)" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-semibold d-inline-flex align-items-center gap-1.5" style="font-size: var(--text-xs);">
+                            <a asp-controller="Tutorials" asp-action="Details" asp-route-slug="@item.GetSlug(isEn)" class="btn btn-sm btn-outline-primary rounded-2 px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5" style="font-size: var(--text-xs);">
                                 <span>@(isEn ? "Read lesson" : "Khám phá bài học")</span>
                                 <i class="bi bi-arrow-right"></i>
                             </a>
@@ -148,9 +148,9 @@
 {
     <section class="container py-4 my-2 mb-4">
         <div class="d-flex align-items-center justify-content-between mb-3">
-            <span class="section-label d-flex align-items-center gap-2 fw-bold text-body-emphasis" style="font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.05em;">
+            <h2 class="h6 fw-semibold mb-0 d-flex align-items-center gap-2 text-body-emphasis">
                 <i class="bi bi-activity text-primary"></i> @(isEn ? "Recent Community Activity" : "Hoạt Động Cộng Đồng Gần Đây")
-            </span>
+            </h2>
             <a asp-controller="Activity" asp-action="Index" class="text-muted text-decoration-none fw-medium d-flex align-items-center gap-1" style="font-size: var(--text-xs);">
                 @(isEn ? "View all" : "Xem tất cả") <i class="bi bi-chevron-right"></i>
             </a>

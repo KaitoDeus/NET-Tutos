@@ -505,3 +505,18 @@ extensions/*/dist/
 *.vsix
 *.apk
 *.aab
+
+# Local AI Agent & Skills folders (keep repo language stats clean; use AI_skills.md instead)
+.agents/
+.agent/
+.claude/
+.codex/
+.cursor/
+.gemini/
+.windsurf/
+.github/skills/
+.github/agents/
+skills/
+skills-lock.json
+AGENTS.local.md
+CLAUDE.local.md

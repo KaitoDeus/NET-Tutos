@@ -33,9 +33,9 @@
                 </div>
                 <div class="flex-grow-1">
                     <div class="d-flex align-items-center gap-2 mb-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded" onclick="insertMarkdownToolbar('**', '**', '@(isEn ? "Bold text" : "Chữ in đậm")')"><i class="bi bi-type-bold"></i></button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded" onclick="insertMarkdownToolbar('*', '*', '@(isEn ? "Italic text" : "Chữ nghiêng")')"><i class="bi bi-type-italic"></i></button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded" onclick="insertMarkdownToolbar('`', '`', 'code')"><i class="bi bi-code"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded" aria-label="@(isEn ? "Bold text" : "Chữ in đậm")" onclick="insertMarkdownToolbar('**', '**', '@(isEn ? "Bold text" : "Chữ in đậm")')"><i class="bi bi-type-bold"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded" aria-label="@(isEn ? "Italic text" : "Chữ nghiêng")" onclick="insertMarkdownToolbar('*', '*', '@(isEn ? "Italic text" : "Chữ nghiêng")')"><i class="bi bi-type-italic"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded" aria-label="@(isEn ? "Inline code" : "Mã trong dòng")" onclick="insertMarkdownToolbar('`', '`', 'code')"><i class="bi bi-code"></i></button>
                         <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded" onclick="insertMarkdownToolbar('\n```csharp\n', '\n```\n', '@(isEn ? "// C# code here" : "// Code C# ở đây")')"><i class="bi bi-code-square"></i> C#</button>
                         <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded" onclick="insertMarkdownToolbar('> ', '', '@(isEn ? "Quote" : "Trích dẫn")')"><i class="bi bi-quote"></i></button>
                         <span class="text-muted small ms-auto d-none d-md-inline"><i class="bi bi-markdown me-1"></i>@(isEn ? "Markdown supported" : "Hỗ trợ Markdown")</span>
@@ -562,7 +562,7 @@
                     <i class="bi bi-hand-thumbs-up"></i>
                     <span class="upvote-count">${r.upvotesCount}</span>
                 </button>
-                ${(isAdmin || r.userId === currentUserId) ? `<button type="button" class="btn btn-sm btn-link text-danger p-0 ms-auto" style="font-size: 0.75rem;" onclick="deleteComment(${r.id})"><i class="bi bi-trash3"></i></button>` : ''}
+                ${(isAdmin || r.userId === currentUserId) ? `<button type="button" class="btn btn-sm btn-link text-danger p-0 ms-auto" style="font-size: 0.75rem;" aria-label="@(isEn ? "Delete reply" : "Xóa phản hồi")" onclick="deleteComment(${r.id})"><i class="bi bi-trash3"></i></button>` : ''}
             </div>
         `;
 

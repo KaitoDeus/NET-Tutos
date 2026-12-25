@@ -774,7 +774,7 @@ function handleReceiveActivity(activity) {
             </div>
             ${activity.xpEarned > 0 ? `
                 <div class="flex-shrink-0 text-end">
-                    <span class="badge bg-warning bg-opacity-20 text-dark border border-warning border-opacity-50 rounded-pill px-2.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1">
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-2 px-2 py-1 fw-semibold d-inline-flex align-items-center gap-1">
                         <i class="bi bi-lightning-charge-fill text-danger"></i> +${activity.xpEarned} XP
                     </span>
                 </div>

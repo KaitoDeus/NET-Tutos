@@ -42,7 +42,7 @@
             <form method="get" asp-action="Index" class="row g-2 align-items-center">
                 <!-- Category Select -->
                 <div class="col-sm-6 col-md-4">
-                    <select name="category" class="form-select" onchange="this.form.submit()">
+                    <select name="category" aria-label="@(isEn ? "Filter by topic" : "Lọc theo chuyên đề")" class="form-select" onchange="this.form.submit()">
                         <option value="">@(isEn ? "-- All Topics --" : "-- Tất cả chuyên đề --")</option>
                         @foreach (var cat in Model.Categories)
                         {
@@ -55,7 +55,7 @@
 
                 <!-- Difficulty Select -->
                 <div class="col-sm-6 col-md-3">
-                    <select name="level" class="form-select" onchange="this.form.submit()">
+                    <select name="level" aria-label="@(isEn ? "Filter by level" : "Lọc theo cấp độ")" class="form-select" onchange="this.form.submit()">
                         <option value="">@(isEn ? "-- All Levels --" : "-- Mọi cấp độ --")</option>
                         <option value="Beginner" selected="@(Model.CurrentDifficulty == DifficultyLevel.Beginner)">@(isEn ? "Beginner" : "Cơ bản (Beginner)")</option>
                         <option value="Intermediate" selected="@(Model.CurrentDifficulty == DifficultyLevel.Intermediate)">@(isEn ? "Intermediate" : "Trung cấp (Intermediate)")</option>
@@ -66,8 +66,8 @@
                 <!-- Search Input -->
                 <div class="col-9 col-sm-10 col-md-4">
                     <div class="input-group">
-                        <input type="text" name="search" class="form-control" placeholder="@(isEn ? "Search keywords..." : "Từ khóa tìm kiếm...")" value="@Model.SearchQuery" />
-                        <button type="submit" class="btn btn-primary" title="@(isEn ? "Search" : "Tìm kiếm")">
+                        <input type="text" name="search" aria-label="@(isEn ? "Search tutorials" : "Tìm kiếm bài học")" class="form-control" placeholder="@(isEn ? "Search keywords..." : "Từ khóa tìm kiếm...")" value="@Model.SearchQuery" />
+                        <button type="submit" class="btn btn-primary" aria-label="@(isEn ? "Search" : "Tìm kiếm")" title="@(isEn ? "Search" : "Tìm kiếm")">
                             <i class="bi bi-search"></i>
                         </button>
                     </div>

@@ -7,7 +7,7 @@
 <div class="container py-4 py-md-5">
     <div class="row justify-content-center">
         <div class="col-12 col-md-9 col-lg-6 col-xl-5">
-            <div class="card border shadow-lg rounded-4 overflow-hidden bg-body">
+            <div class="card border shadow-sm rounded-3 overflow-hidden bg-body">
                 <div class="p-4 p-md-5">
                     <!-- Brand & Top Bar -->
                     <div class="d-flex align-items-center justify-content-between mb-4">
@@ -34,7 +34,7 @@
 
                     <!-- Login Header -->
                     <div class="text-center mb-4">
-                        <h3 class="fw-bold mb-0">@(isEn ? "Sign In" : "Đăng Nhập")</h3>
+                        <h1 class="h3 fw-bold mb-0">@(isEn ? "Sign In" : "Đăng Nhập")</h1>
                     </div>
 
                     @if (TempData["ErrorMessage"] != null)
@@ -75,7 +75,7 @@
                             <div class="input-group input-group-auth">
                                 <span class="input-group-text"><i class="bi bi-lock"></i></span>
                                 <input asp-for="Password" class="form-control" id="inputPassword" type="password" placeholder="@(isEn ? "Enter your password" : "Nhập mật khẩu")" autocomplete="current-password" />
-                                <button class="btn btn-outline-secondary border-start-0" type="button" id="togglePasswordBtn" title="@(isEn ? "Show/Hide password" : "Hiện/Ẩn mật khẩu")">
+                                <button class="btn btn-outline-secondary border-start-0" type="button" id="togglePasswordBtn" aria-label="@(isEn ? "Show or hide password" : "Hiện hoặc ẩn mật khẩu")" title="@(isEn ? "Show/Hide password" : "Hiện/Ẩn mật khẩu")">
                                     <i class="bi bi-eye" id="togglePasswordIcon"></i>
                                 </button>
                             </div>
@@ -91,7 +91,7 @@
                         </div>
 
                         <!-- Submit Button -->
-                        <button type="submit" class="btn btn-primary w-100 py-2.5 rounded-pill fw-semibold shadow-sm mb-3 d-flex align-items-center justify-content-center gap-2" id="submitLoginBtn">
+                        <button type="submit" class="btn btn-primary w-100 py-2.5 rounded-2 fw-semibold shadow-sm mb-3 d-flex align-items-center justify-content-center gap-2" id="submitLoginBtn">
                             <i class="bi bi-box-arrow-in-right fs-6"></i>
                             <span>@(isEn ? "Sign In to NET-Tutos" : "Đăng Nhập Vào Hệ Thống")</span>
                         </button>
@@ -100,7 +100,7 @@
                     <!-- Social Auth Divider -->
                     <div class="d-flex align-items-center my-3 text-muted">
                         <hr class="flex-grow-1 my-0 opacity-25" />
-                        <span class="px-3 small text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                        <span class="px-3 small text-muted" style="font-size: 0.8125rem;">
                             @(isEn ? "Or continue with" : "Hoặc tiếp tục với")
                         </span>
                         <hr class="flex-grow-1 my-0 opacity-25" />
