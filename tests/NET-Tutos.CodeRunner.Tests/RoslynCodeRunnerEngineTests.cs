@@ -112,4 +112,19 @@ public class Solution
         sizeAttempt.IsSuccess.Should().BeFalse();
         sizeAttempt.Error.Should().Contain("kích thước");
     }
+
+    [Theory]
+    [InlineData("using E = System.Environment; Console.WriteLine(E.MachineName);")]
+    [InlineData("using System.IO; Console.WriteLine(File.Exists(\"appsettings.json\"));")]
+    [InlineData("using System.IO; Console.WriteLine(string.Join(\",\", Directory.GetFiles(\".\")));")]
+    [InlineData("using System.Diagnostics; Console.WriteLine(Process.GetCurrentProcess().ProcessName);")]
+    [InlineData("Console.WriteLine(global::System.IO.File.Exists(\"appsettings.json\"));")]
+    [InlineData("Console.SetOut(TextWriter.Null);")]
+    [InlineData("dynamic x = 1; Console.WriteLine(x);")]
+    public async Task OwaspA05_ExecuteAsync_SemanticSandboxBlocksNamespaceAliasesAndUnqualifiedApis(string bypassScript)
+    {
+        var result = await _engine.ExecuteAsync(bypassScript);
+        result.IsSuccess.Should().BeFalse();
+        result.Error.Should().Contain("bị cấm");
+    }
 }

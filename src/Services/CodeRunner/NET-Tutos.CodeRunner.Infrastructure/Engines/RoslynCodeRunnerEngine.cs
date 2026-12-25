@@ -54,6 +54,17 @@ public class RoslynCodeRunnerEngine : ICodeRunnerEngine
             };
         }
 
+        var syntaxError = RoslynSemanticSandbox.ValidateSyntax(code);
+        if (!string.IsNullOrEmpty(syntaxError))
+        {
+            return new ExecuteScriptResponse
+            {
+                IsSuccess = false,
+                Error = syntaxError,
+                Output = string.Empty
+            };
+        }
+
         int safeTimeoutMs = SandboxGuardrails.ClampTimeoutMs(timeoutMs);
 
         var stopwatch = Stopwatch.StartNew();
@@ -105,6 +116,19 @@ public class RoslynCodeRunnerEngine : ICodeRunnerEngine
                     IsSuccess = false,
                     Error = $"Lỗi biên dịch (Compilation Error):\n{compileErrMsg}",
                     Output = stringWriter.ToString(),
+                    ExecutionTimeMs = stopwatch.ElapsedMilliseconds
+                };
+            }
+
+            var semanticError = RoslynSemanticSandbox.ValidateCompilation(script.GetCompilation());
+            if (!string.IsNullOrEmpty(semanticError))
+            {
+                stopwatch.Stop();
+                return new ExecuteScriptResponse
+                {
+                    IsSuccess = false,
+                    Error = semanticError,
+                    Output = string.Empty,
                     ExecutionTimeMs = stopwatch.ElapsedMilliseconds
                 };
             }

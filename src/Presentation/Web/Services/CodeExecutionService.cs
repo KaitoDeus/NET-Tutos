@@ -124,6 +124,17 @@ public class CodeExecutionService : ICodeExecutionService
             };
         }
 
+        var syntaxError = RoslynSemanticSandbox.ValidateSyntax(code);
+        if (!string.IsNullOrEmpty(syntaxError))
+        {
+            return new CodeExecutionResponse
+            {
+                IsSuccess = false,
+                Error = syntaxError,
+                Output = string.Empty
+            };
+        }
+
         int safeTimeoutMs = SandboxGuardrails.ClampTimeoutMs(timeoutMs);
 
         // Microservices Delegation: If remote CodeRunner service is configured, delegate execution
@@ -211,6 +222,19 @@ public class CodeExecutionService : ICodeExecutionService
                     IsSuccess = false,
                     Error = $"Lỗi biên dịch (Compilation Error):\n{compileErrMsg}",
                     Output = stringWriter.ToString(),
+                    ExecutionTimeMs = stopwatch.ElapsedMilliseconds
+                };
+            }
+
+            var semanticError = RoslynSemanticSandbox.ValidateCompilation(script.GetCompilation());
+            if (!string.IsNullOrEmpty(semanticError))
+            {
+                stopwatch.Stop();
+                return new CodeExecutionResponse
+                {
+                    IsSuccess = false,
+                    Error = semanticError,
+                    Output = string.Empty,
                     ExecutionTimeMs = stopwatch.ElapsedMilliseconds
                 };
             }

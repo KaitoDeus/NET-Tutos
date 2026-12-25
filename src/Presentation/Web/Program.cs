@@ -67,6 +67,7 @@ catch
 }
 
 var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -550,6 +551,16 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseForwardedHeaders();
+
+// Baseline security headers (CSP requires nonce migration for Razor/Monaco inline scripts)
+app.Use(async (context, next) =>
+{
+    context.Response.Headers.TryAdd("X-Content-Type-Options", "nosniff");
+    context.Response.Headers.TryAdd("Referrer-Policy", "strict-origin-when-cross-origin");
+    context.Response.Headers.TryAdd("Permissions-Policy", "camera=(), geolocation=(), microphone=(self)");
+    context.Response.Headers.Remove("Server");
+    await next();
+});
 
 var configuredUrls = Environment.GetEnvironmentVariable("ASPNETCORE_URLS") ?? string.Empty;
 if (configuredUrls.Contains("https://", StringComparison.OrdinalIgnoreCase) ||

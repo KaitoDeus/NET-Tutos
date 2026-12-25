@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\..\Infrastructure\Common\Sandbox\RoslynSemanticSandbox.cs" Link="Services\RoslynSemanticSandbox.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\Infrastructure\Common\NET-Tutos.BuildingBlocks.Common.csproj" />
     <ProjectReference Include="..\..\Infrastructure\EventBus\NET-Tutos.BuildingBlocks.EventBus.csproj" />
   </ItemGroup>

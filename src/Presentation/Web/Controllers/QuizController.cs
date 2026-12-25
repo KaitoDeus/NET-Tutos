@@ -113,8 +113,8 @@ public class QuizController : Controller
                     OptionC = dbQ.OptionC,
                     OptionD = dbQ.OptionD,
                     SelectedOption = submitted.SelectedOption ?? string.Empty,
-                    CorrectOption = dbQ.CorrectOption,
-                    Explanation = dbQ.Explanation
+                    CorrectOption = dbQ.CorrectOption ?? string.Empty,
+                    Explanation = dbQ.Explanation ?? string.Empty
                 });
             }
         }
