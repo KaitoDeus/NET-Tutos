@@ -19,6 +19,8 @@ public sealed class DistributedQuotaOptions
     public int WindowSeconds { get; set; } = 60;
     public int QueueLimit { get; set; } = 5;
     public string RedisKeyPrefix { get; set; } = "nettutos:ratelimit:";
+    public bool TrustClientIdHeader { get; set; } = false;
+    public string? TrustedProxies { get; set; }
 }
 
 /// <summary>
@@ -123,7 +125,7 @@ public static class DistributedQuotaLimiterExtensions
             }
 
             var (policyName, permitLimit) = policyMatch.Value;
-            string partitionKey = ResolveClientPartitionKey(context);
+            string partitionKey = ResolveClientPartitionKey(context, opts);
 
             context.Response.Headers["X-RateLimit-Policy"] = policyName;
             context.Response.Headers["X-RateLimit-Limit"] = permitLimit.ToString();
@@ -156,12 +158,18 @@ public static class DistributedQuotaLimiterExtensions
         });
     }
 
-    public static string ResolveClientPartitionKey(HttpContext context)
+    public static string ResolveClientPartitionKey(HttpContext context) =>
+        ResolveClientPartitionKey(context, opts: null);
+
+    public static string ResolveClientPartitionKey(HttpContext context, DistributedQuotaOptions? opts)
     {
-        string? explicitClient = context.Request.Headers["X-Client-Id"].FirstOrDefault()?.Trim();
-        if (!string.IsNullOrEmpty(explicitClient))
+        if (opts?.TrustClientIdHeader == true)
         {
-            return $"client:{explicitClient}";
+            string? explicitClient = context.Request.Headers["X-Client-Id"].FirstOrDefault()?.Trim();
+            if (!string.IsNullOrEmpty(explicitClient) && explicitClient.Length <= 64)
+            {
+                return $"client:{explicitClient}";
+            }
         }
 
         string? userId = context.User?.FindFirstValue(ClaimTypes.NameIdentifier)?.Trim();
@@ -170,18 +178,39 @@ public static class DistributedQuotaLimiterExtensions
             return $"user:{userId}";
         }
 
-        string? forwardedFor = context.Request.Headers["X-Forwarded-For"].FirstOrDefault();
-        if (!string.IsNullOrWhiteSpace(forwardedFor))
+        var remoteAddress = context.Connection.RemoteIpAddress;
+        if (IsTrustedProxy(remoteAddress, opts?.TrustedProxies))
         {
-            string firstIp = forwardedFor.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? string.Empty;
-            if (!string.IsNullOrEmpty(firstIp))
+            string? forwardedFor = context.Request.Headers["X-Forwarded-For"].FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(forwardedFor))
             {
-                return $"ip:{firstIp}";
+                string firstIp = forwardedFor.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? string.Empty;
+                if (System.Net.IPAddress.TryParse(firstIp, out var parsedIp))
+                {
+                    return $"ip:{parsedIp}";
+                }
             }
         }
 
-        string? remoteIp = context.Connection.RemoteIpAddress?.ToString();
+        string? remoteIp = remoteAddress?.ToString();
         return string.IsNullOrEmpty(remoteIp) ? "ip:local-client" : $"ip:{remoteIp}";
+    }
+
+    private static bool IsTrustedProxy(System.Net.IPAddress? remoteAddress, string? trustedProxiesConfig)
+    {
+        if (remoteAddress == null) return false;
+        if (System.Net.IPAddress.IsLoopback(remoteAddress)) return true;
+        if (string.IsNullOrWhiteSpace(trustedProxiesConfig)) return false;
+
+        foreach (var raw in trustedProxiesConfig.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (System.Net.IPAddress.TryParse(raw, out var allowed) && allowed.Equals(remoteAddress))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static void AddPartitionedPolicy(
@@ -192,7 +221,7 @@ public static class DistributedQuotaLimiterExtensions
     {
         rateLimiter.AddPolicy(policyName, context =>
             RateLimitPartition.GetSlidingWindowLimiter(
-                ResolveClientPartitionKey(context),
+                ResolveClientPartitionKey(context, opts),
                 _ => new SlidingWindowRateLimiterOptions
                 {
                     PermitLimit = permitLimit,

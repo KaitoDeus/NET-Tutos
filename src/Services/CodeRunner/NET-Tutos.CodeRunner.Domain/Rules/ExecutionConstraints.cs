@@ -4,7 +4,7 @@ public static class ExecutionConstraints
 {
     public const int DefaultTimeoutMs = 4000;
     public const int MaxTimeoutMs = 15000;
-    public const int MinTimeoutMs = 500;
+    public const int MinTimeoutMs = 200;
     public const int MaxSourceCodeLength = 32_768;
     public const int MaxLineCount = 500;
     public const int MaxOutputCharacters = 16_384;

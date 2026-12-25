@@ -1,8 +1,10 @@
 @inject NET_Tutos.Services.INavMenuService NavMenuService
 @inject NET_Tutos.Services.ISeoMetadataService SeoService
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 @using Microsoft.AspNetCore.Localization
 @using NET_Tutos.Services
 @{
+    var antiforgeryToken = Antiforgery.GetAndStoreTokens(Context).RequestToken ?? string.Empty;
     bool isEn = Context.IsEnglish();
     var currentFlagPath = isEn ? "/images/flags/en.svg" : "/images/flags/vn.svg";
     var currentLangText = isEn ? "English" : "Tiếng Việt";
@@ -26,6 +28,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#512bd4" />
+    <meta name="request-verification-token" content="@antiforgeryToken" />
     <title>@seo.Title</title>
     <meta name="description" content="@seo.Description" />
     <meta name="keywords" content="@seo.Keywords" />

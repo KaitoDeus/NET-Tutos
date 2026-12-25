@@ -48,7 +48,7 @@ public class PlaygroundController : Controller
     // GET: /Playground or /Playground/Challenge/{slug?}
     public async Task<IActionResult> Index(string? slug)
     {
-        var templates = GetPresetTemplates();
+        var templates = GetPresetTemplates(HttpContext.IsEnglish());
         var challenges = await _context.CodingChallenges
             .Include(c => c.Category)
             .OrderBy(c => c.OrderIndex)
@@ -250,8 +250,134 @@ public class PlaygroundController : Controller
         return Ok(evaluation);
     }
 
-    private static List<CodeTemplateItem> GetPresetTemplates()
+    private static List<CodeTemplateItem> GetPresetTemplates(bool isEn = false)
     {
+        if (isEn)
+        {
+            return new List<CodeTemplateItem>
+            {
+                new()
+                {
+                    Id = "hello-world",
+                    Title = "1. Hello World & Console",
+                    Category = "Basics",
+                    Description = "Print to the console and practice string interpolation.",
+                    Code = @"// Welcome to the .NET C# Playground!
+string name = "".NET Developer"";
+DateTime now = DateTime.Now;
+
+Console.WriteLine($""Hello, {name}!"");
+Console.WriteLine($""Today is: {now:yyyy-MM-dd HH:mm:ss}"");
+Console.WriteLine(""Happy hands-on C# coding!"");"
+                },
+                new()
+                {
+                    Id = "linq-query",
+                    Title = "2. LINQ Query & Data Transformation",
+                    Category = "LINQ",
+                    Description = "Filter, project (Select), and aggregate even numbers with modern LINQ.",
+                    Code = @"// Filter and transform data with LINQ
+var numbers = new List<int> { 12, 5, 8, 21, 44, 3, 18, 9, 30 };
+
+var result = numbers
+    .Where(n => n % 2 == 0)
+    .OrderByDescending(n => n)
+    .Select(n => new { Number = n, Square = n * n })
+    .ToList();
+
+Console.WriteLine($""Even numbers found: {result.Count}"");
+foreach (var item in result)
+{
+    Console.WriteLine($""- Number: {item.Number,2} | Square: {item.Square,4}"");
+}"
+                },
+                new()
+                {
+                    Id = "records-oop",
+                    Title = "3. C# Modern Records & Pattern Matching",
+                    Category = "OOP & Modern C#",
+                    Description = "Use immutable records, with-expressions, and switch expressions.",
+                    Code = @"// Immutable record representing student progress
+public record Student(string Name, int Score, string Track);
+
+var students = new List<Student>
+{
+    new(""Alex Rivera"", 95, "".NET Backend""),
+    new(""Priya Nair"", 78, ""Cloud API""),
+    new(""Minh Tran"", 88, "".NET Backend""),
+    new(""Sam Chen"", 62, ""DevOps"")
+};
+
+string GetGrade(int score) => score switch
+{
+    >= 90 => ""Excellent (A+)"",
+    >= 80 => ""Great (A)"",
+    >= 65 => ""Good (B)"",
+    _ => ""Keep Practicing (C)""
+};
+
+foreach (var s in students)
+{
+    Console.WriteLine($""Student: {s.Name,-14} | Track: {s.Track,-13} | Score: {s.Score} -> {GetGrade(s.Score)}"");
+}"
+                },
+                new()
+                {
+                    Id = "async-await",
+                    Title = "4. Asynchronous Task & Parallel",
+                    Category = "Async / Await",
+                    Description = "Simulate concurrent async calls with Task.WhenAll.",
+                    Code = @"Console.WriteLine(""Fetching regional APIs concurrently..."");
+
+async Task<string> FetchDataAsync(string source, int delayMs)
+{
+    await Task.Delay(delayMs);
+    return $""Response from {source} ({delayMs}ms)"";
+}
+
+var results = await Task.WhenAll(
+    FetchDataAsync(""Hanoi Edge"", 120),
+    FetchDataAsync(""Singapore Edge"", 80),
+    FetchDataAsync(""Tokyo Edge"", 150));
+
+foreach (var res in results)
+{
+    Console.WriteLine($""[OK] {res}"");
+}"
+                },
+                new()
+                {
+                    Id = "algorithms",
+                    Title = "5. Algorithms: Fibonacci Sequence",
+                    Category = "Algorithms",
+                    Description = "Compute Fibonacci numbers in O(n) time and O(1) space.",
+                    Code = @"// Compute the nth Fibonacci number in O(n) time and O(1) space
+long Fibonacci(int n)
+{
+    if (n <= 0) return 0;
+    if (n == 1) return 1;
+
+    long a = 0, b = 1;
+    for (int i = 2; i <= n; i++)
+    {
+        long temp = a + b;
+        a = b;
+        b = temp;
+    }
+    return b;
+}
+
+Console.WriteLine(""First 16 Fibonacci numbers:"");
+for (int i = 0; i <= 15; i++)
+{
+    Console.Write($""{Fibonacci(i)} "");
+}
+Console.WriteLine();
+Console.WriteLine($""Fibonacci(50) = {Fibonacci(50):N0}"");"
+                }
+            };
+        }
+
         return new List<CodeTemplateItem>
         {
             new()

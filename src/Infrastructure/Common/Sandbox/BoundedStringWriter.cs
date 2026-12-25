@@ -9,8 +9,10 @@ namespace NET_Tutos.BuildingBlocks.Common.Sandbox;
 public sealed class BoundedStringWriter : TextWriter
 {
     private readonly int _maxCharacters;
+    private readonly object _lock = new();
     private readonly StringBuilder _buffer;
     private bool _truncatedNoticeAppended;
+    private bool _closed;
 
     public BoundedStringWriter(int maxCharacters = SandboxGuardrails.MaxOutputCharacters)
     {
@@ -25,13 +27,17 @@ public sealed class BoundedStringWriter : TextWriter
 
     public override void Write(char value)
     {
-        if (_buffer.Length < _maxCharacters)
+        lock (_lock)
         {
-            _buffer.Append(value);
-            return;
-        }
+            if (_closed) return;
+            if (_buffer.Length < _maxCharacters)
+            {
+                _buffer.Append(value);
+                return;
+            }
 
-        MarkTruncated();
+            MarkTruncatedLocked();
+        }
     }
 
     public override void Write(string? value)
@@ -62,21 +68,25 @@ public sealed class BoundedStringWriter : TextWriter
 
     private void AppendBounded(ReadOnlySpan<char> span)
     {
-        int remaining = _maxCharacters - _buffer.Length;
-        if (remaining > 0)
+        lock (_lock)
         {
-            int toCopy = Math.Min(remaining, span.Length);
-            _buffer.Append(span[..toCopy]);
-            if (toCopy == span.Length)
+            if (_closed) return;
+            int remaining = _maxCharacters - _buffer.Length;
+            if (remaining > 0)
             {
-                return;
+                int toCopy = Math.Min(remaining, span.Length);
+                _buffer.Append(span[..toCopy]);
+                if (toCopy == span.Length)
+                {
+                    return;
+                }
             }
-        }
 
-        MarkTruncated();
+            MarkTruncatedLocked();
+        }
     }
 
-    private void MarkTruncated()
+    private void MarkTruncatedLocked()
     {
         IsTruncated = true;
         if (_truncatedNoticeAppended)
@@ -88,5 +98,19 @@ public sealed class BoundedStringWriter : TextWriter
         _buffer.Append($"\n[... Output truncated at {_maxCharacters} characters for sandbox memory protection ...]");
     }
 
-    public override string ToString() => _buffer.ToString();
+    public void StopCapturing()
+    {
+        lock (_lock)
+        {
+            _closed = true;
+        }
+    }
+
+    public override string ToString()
+    {
+        lock (_lock)
+        {
+            return _buffer.ToString();
+        }
+    }
 }

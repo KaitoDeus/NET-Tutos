@@ -9,9 +9,12 @@ image:
 # Never commit real credentials to this file. Create the secret out-of-band, e.g.:
 #   kubectl create secret generic nettutos-secrets \
 #     --from-literal=POSTGRES_PASSWORD=<value> \
+#     --from-literal=MobileAuth__SecretKey=<32-byte-random-value> \
 #     --from-literal=GEMINI_API_KEY=<value> \
 #     --from-literal=GITHUB_CLIENT_ID=<value> --from-literal=GITHUB_CLIENT_SECRET=<value> \
-#     --from-literal=GOOGLE_CLIENT_ID=<value> --from-literal=GOOGLE_CLIENT_SECRET=<value>
+#     --from-literal=GOOGLE_CLIENT_ID=<value> --from-literal=GOOGLE_CLIENT_SECRET=<value> \
+#     --from-literal=Email__SmtpHost=<value> --from-literal=Email__Username=<value> \
+#     --from-literal=Email__Password=<value> --from-literal=Email__FromAddress=<value>
 existingSecret: nettutos-secrets
 
 # .NET microservices (all listen on port 8080 except the Web BFF on 5000)

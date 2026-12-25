@@ -142,8 +142,10 @@ function Run-Up {
         default {
             Write-Host "`n-> Khoi dong Web BFF Backend tren cong $Port..." -ForegroundColor Green
             $webProj = Join-Path $repoRoot "src/Presentation/Web/web.csproj"
-            Start-Process powershell -ArgumentList "-NoExit", "-Command", "dotnet run --project `"$webProj`" --no-launch-profile --urls `"http://127.0.0.1:$Port`""
-            Write-Host "-> Da mo cua so Web BFF rieng. Dang cho san sang..."
+            $pidFile = Join-Path $repoRoot ".nettutos-web.pid"
+            $proc = Start-Process powershell -PassThru -ArgumentList "-NoExit", "-Command", "dotnet run --project `"$webProj`" --no-launch-profile --urls `"http://127.0.0.1:$Port`""
+            $proc.Id | Set-Content -Path $pidFile -Encoding ascii
+            Write-Host "-> Da mo cua so Web BFF rieng (PID $($proc.Id)). Dang cho san sang..."
             Start-Sleep -Seconds 3
             Start-Process "http://127.0.0.1:$Port"
         }
@@ -157,7 +159,24 @@ function Run-Down {
         docker compose -f (Join-Path $repoRoot "docker-compose.yml") down 2>$null
     }
     if ($Target -eq "local" -or $Target -eq "all") {
-        Get-Process | Where-Object { $_.ProcessName -match "web|NET_Tutos\.Mobile|emulator|qemu" } | Stop-Process -Force -ErrorAction SilentlyContinue
+        $pidFile = Join-Path $repoRoot ".nettutos-web.pid"
+        if (Test-Path $pidFile) {
+            $savedPid = (Get-Content $pidFile -ErrorAction SilentlyContinue | Select-Object -First 1).Trim()
+            if ($savedPid -match '^\d+$') {
+                Stop-Process -Id ([int]$savedPid) -Force -ErrorAction SilentlyContinue
+            }
+            Remove-Item $pidFile -Force -ErrorAction SilentlyContinue
+        }
+
+        # Stop only NET-Tutos processes bound to exact names or listening on configured Web port
+        $portOwners = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique
+        foreach ($ownerPid in $portOwners) {
+            $owner = Get-CimInstance Win32_Process -Filter "ProcessId=$ownerPid" -ErrorAction SilentlyContinue
+            if ($owner -and ($owner.Name -eq "web.exe" -or $owner.CommandLine -match "src[\\/]Presentation[\\/]Web[\\/]web\.csproj")) {
+                Stop-Process -Id $ownerPid -Force -ErrorAction SilentlyContinue
+            }
+        }
+        Get-Process -Name "NET_Tutos.Mobile" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     }
     Write-Host "-> Hoan tat don dep!" -ForegroundColor Green
 }

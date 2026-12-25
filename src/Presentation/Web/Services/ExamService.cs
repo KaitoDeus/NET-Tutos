@@ -195,46 +195,66 @@ public class ExamService : IExamService
 
     public async Task<ExamResultViewModel> EvaluateExamAsync(string userId, ExamSubmissionViewModel submission, string hostUrl)
     {
-        // Determine all question IDs evaluated in this exam session
-        var allQuestionIds = (submission.QuestionIds != null && submission.QuestionIds.Any())
+        // Load valid question pool from DB and strictly validate submitted IDs against CategoryId
+        var requestedIds = (submission.QuestionIds != null && submission.QuestionIds.Any())
             ? submission.QuestionIds.Distinct().ToList()
-            : submission.Answers.Keys.ToList();
+            : submission.Answers.Keys.Distinct().ToList();
 
-        var questionsFromDb = await _context.QuizQuestions
-            .Where(q => allQuestionIds.Contains(q.Id))
-            .ToDictionaryAsync(q => q.Id);
+        var query = _context.QuizQuestions.Include(q => q.Tutorial).AsQueryable();
+        string resolvedTitle = "Kỳ thi Tổng hợp Toàn diện .NET 10";
+        if (submission.CategoryId.HasValue)
+        {
+            var cat = await _context.Categories.AsNoTracking()
+                .FirstOrDefaultAsync(c => c.Id == submission.CategoryId.Value);
+            if (cat != null)
+            {
+                resolvedTitle = $"Kiểm tra Chuyên đề: {cat.Name}";
+            }
+            query = query.Where(q => q.Tutorial != null && q.Tutorial.CategoryId == submission.CategoryId.Value);
+        }
 
-        int totalQuestions = allQuestionIds.Count;
+        var validPool = await query.ToListAsync();
+        var validPoolById = validPool.ToDictionary(q => q.Id);
+        var evaluatedQuestions = requestedIds
+            .Where(id => validPoolById.ContainsKey(id))
+            .Select(id => validPoolById[id])
+            .ToList();
+
+        // Prevent trivial 1-question self-graded submissions from issuing certificates
+        int minRequired = Math.Min(5, validPool.Count);
+        if (evaluatedQuestions.Count < minRequired)
+        {
+            evaluatedQuestions = validPool.Take(Math.Min(10, validPool.Count)).ToList();
+        }
+
+        int totalQuestions = evaluatedQuestions.Count;
         int correctCount = 0;
         var resultItems = new List<ExamQuestionResultItem>();
 
-        foreach (var qId in allQuestionIds)
+        foreach (var q in evaluatedQuestions)
         {
-            if (questionsFromDb.TryGetValue(qId, out var q))
+            submission.Answers.TryGetValue(q.Id, out var selectedOpt);
+            selectedOpt ??= string.Empty;
+
+            bool isCorrect = !string.IsNullOrEmpty(selectedOpt) && q.CorrectOption.Equals(selectedOpt, StringComparison.OrdinalIgnoreCase);
+            if (isCorrect) correctCount++;
+
+            resultItems.Add(new ExamQuestionResultItem
             {
-                submission.Answers.TryGetValue(qId, out var selectedOpt);
-                selectedOpt ??= string.Empty;
-
-                bool isCorrect = !string.IsNullOrEmpty(selectedOpt) && q.CorrectOption.Equals(selectedOpt, StringComparison.OrdinalIgnoreCase);
-                if (isCorrect) correctCount++;
-
-                resultItems.Add(new ExamQuestionResultItem
-                {
-                    Id = q.Id,
-                    Question = q.Question,
-                    OptionA = q.OptionA,
-                    OptionB = q.OptionB,
-                    OptionC = q.OptionC,
-                    OptionD = q.OptionD,
-                    SelectedOption = selectedOpt,
-                    CorrectOption = q.CorrectOption,
-                    Explanation = q.Explanation
-                });
-            }
+                Id = q.Id,
+                Question = q.Question,
+                OptionA = q.OptionA,
+                OptionB = q.OptionB,
+                OptionC = q.OptionC,
+                OptionD = q.OptionD,
+                SelectedOption = selectedOpt,
+                CorrectOption = q.CorrectOption,
+                Explanation = q.Explanation
+            });
         }
 
-        double scorePercentage = totalQuestions > 0 
-            ? Math.Round(((double)correctCount / totalQuestions) * 100.0, 1) 
+        double scorePercentage = totalQuestions > 0
+            ? Math.Round(((double)correctCount / totalQuestions) * 100.0, 1)
             : 0;
 
         bool isPassed = scorePercentage >= 80.0;
@@ -251,7 +271,7 @@ public class ExamService : IExamService
                     TrackCode = trackCode,
                     CorrectAnswers = correctCount,
                     TotalQuestions = totalQuestions,
-                    Language = "vi"
+                    Language = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("en", StringComparison.OrdinalIgnoreCase) ? "en" : "vi"
                 };
 
                 using var response = await _catalogClient.PostAsJsonAsync("/api/v1/catalog/assessment/grade-exam", payload);
@@ -273,28 +293,38 @@ public class ExamService : IExamService
             }
         }
 
+        int safeDurationSeconds = Math.Clamp(submission.ElapsedSeconds, 0, 7200);
         var attempt = new QuizAttempt
         {
             UserId = userId,
             CategoryId = submission.CategoryId,
-            ExamTitle = string.IsNullOrWhiteSpace(submission.ExamTitle) ? "Bài thi đánh giá" : submission.ExamTitle,
+            ExamTitle = resolvedTitle,
             TotalQuestions = totalQuestions,
             CorrectAnswers = correctCount,
             ScorePercentage = scorePercentage,
             IsPassed = isPassed,
-            DurationSeconds = submission.ElapsedSeconds,
-            StartedAt = DateTime.UtcNow.AddSeconds(-submission.ElapsedSeconds),
+            DurationSeconds = safeDurationSeconds,
+            StartedAt = DateTime.UtcNow.AddSeconds(-safeDurationSeconds),
             CompletedAt = DateTime.UtcNow
         };
 
         _context.QuizAttempts.Add(attempt);
 
-        // Update user XP: +30 XP for test attempt, +50 XP if passed
+        // Award pass XP only once per category and attempt XP capped to 3/day to deter XP farming
+        var todayUtc = DateTime.UtcNow.Date;
+        bool alreadyPassedCategory = await _context.QuizAttempts.AsNoTracking()
+            .AnyAsync(a => a.UserId == userId && a.CategoryId == submission.CategoryId && a.IsPassed);
+        int attemptsToday = await _context.QuizAttempts.AsNoTracking()
+            .CountAsync(a => a.UserId == userId && a.CompletedAt >= todayUtc);
+
         var user = await _userManager.FindByIdAsync(userId);
         if (user != null)
         {
-            user.ExperiencePoints += 30;
-            if (isPassed)
+            if (attemptsToday < 3)
+            {
+                user.ExperiencePoints += 30;
+            }
+            if (isPassed && !alreadyPassedCategory)
             {
                 user.ExperiencePoints += 50;
             }
@@ -317,7 +347,7 @@ public class ExamService : IExamService
             CorrectAnswers = correctCount,
             ScorePercentage = scorePercentage,
             IsPassed = isPassed,
-            DurationSeconds = submission.ElapsedSeconds,
+            DurationSeconds = safeDurationSeconds,
             Certificate = cert,
             QuestionResults = resultItems
         };

@@ -70,8 +70,9 @@
                 {
                     @foreach (var item in Model.Activities)
                     {
-                        var initials = !string.IsNullOrWhiteSpace(item.UserDisplayName)
-                            ? item.UserDisplayName.Substring(0, 1).ToUpper()
+                        var displayName = LocalizationHelper.GetDisplayName(item.UserDisplayName, isEn);
+                        var initials = !string.IsNullOrWhiteSpace(displayName)
+                            ? displayName.Substring(0, 1).ToUpper()
                             : "U";
 
                         <div class="card border rounded-4 shadow-sm p-3 p-md-3.5 activity-feed-card transition-hover" data-activity-id="@item.Id">
@@ -88,7 +89,7 @@
                                 <div class="flex-grow-1 min-w-0">
                                     <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-1">
                                         <div class="d-flex align-items-center gap-2 flex-wrap">
-                                            <span class="fw-bold text-body-emphasis">@item.UserDisplayName</span>
+                                            <span class="fw-bold text-body-emphasis">@displayName</span>
                                             <span class="text-body-secondary small">@item.GetActivityTitle(isEn)</span>
                                             <span class="badge bg-@item.TypeBadgeColor bg-opacity-10 text-@item.TypeBadgeColor rounded-pill px-2 py-0.5 small fw-semibold">
                                                 @item.GetActivityTypeLabel(isEn)

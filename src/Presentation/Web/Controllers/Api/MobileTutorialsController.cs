@@ -257,14 +257,14 @@ public class MobileTutorialsController : ControllerBase
     public async Task<IActionResult> GetRoadmap()
     {
         var userId = GetCurrentUserId();
-        var completedIds = new HashSet<int>();
+        var completedSlugs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (!string.IsNullOrEmpty(userId))
         {
-            completedIds = (await _context.UserLessonProgresses
-                .Where(p => p.UserId == userId && p.IsCompleted)
-                .Select(p => p.TutorialId)
+            completedSlugs = (await _context.UserLessonProgresses
+                .Where(p => p.UserId == userId && p.IsCompleted && p.Tutorial != null)
+                .Select(p => p.Tutorial!.Slug)
                 .ToListAsync())
-                .ToHashSet();
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
         }
 
         var curriculum = await _curriculumService.GetCurriculumOverviewAsync(null, null, null);
@@ -281,7 +281,8 @@ public class MobileTutorialsController : ControllerBase
                 EstimatedReadingMinutes = l.EstimatedMinutes,
                 Difficulty = l.Difficulty.ToString(),
                 OrderIndex = l.LessonNumber,
-                IsCompleted = false
+                IsCompleted = (!string.IsNullOrEmpty(l.MatchingTutorialSlug) && completedSlugs.Contains(l.MatchingTutorialSlug)) ||
+                              (!string.IsNullOrEmpty(l.Slug) && completedSlugs.Contains(l.Slug))
             }).ToList();
 
             result.Add(new MobileRoadmapModuleDto

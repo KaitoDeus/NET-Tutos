@@ -232,6 +232,7 @@ public class GatewayRoutingTests : IClassFixture<WebApplicationFactory<Program>>
             builder.UseSetting("RateLimiting:AiTutorPermitLimitPerMinute", "2");
             builder.UseSetting("RateLimiting:QueueLimit", "0");
             builder.UseSetting("RateLimiting:WindowSeconds", "60");
+            builder.UseSetting("RateLimiting:TrustClientIdHeader", "true");
         });
         var client = quotaFactory.CreateClient();
 

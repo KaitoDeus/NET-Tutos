@@ -121,24 +121,37 @@
 
                                     <VerticalStackLayout Spacing="8">
                                         <Border StrokeShape="RoundRectangle 10" Stroke="{AppThemeBinding Light=#CBD5E1, Dark=#334155}" BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#111827}" Padding="14,10">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding SelectOptionCommand}" CommandParameter="A" />
+                                            </Border.GestureRecognizers>
                                             <Label Text="{Binding OptionA, StringFormat='A. {0}'}" TextColor="{AppThemeBinding Light=#334155, Dark=#CBD5E1}" FontSize="13" />
                                         </Border>
                                         <Border StrokeShape="RoundRectangle 10" Stroke="{AppThemeBinding Light=#CBD5E1, Dark=#334155}" BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#111827}" Padding="14,10">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding SelectOptionCommand}" CommandParameter="B" />
+                                            </Border.GestureRecognizers>
                                             <Label Text="{Binding OptionB, StringFormat='B. {0}'}" TextColor="{AppThemeBinding Light=#334155, Dark=#CBD5E1}" FontSize="13" />
                                         </Border>
                                         <Border StrokeShape="RoundRectangle 10" Stroke="{AppThemeBinding Light=#CBD5E1, Dark=#334155}" BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#111827}" Padding="14,10">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding SelectOptionCommand}" CommandParameter="C" />
+                                            </Border.GestureRecognizers>
                                             <Label Text="{Binding OptionC, StringFormat='C. {0}'}" TextColor="{AppThemeBinding Light=#334155, Dark=#CBD5E1}" FontSize="13" />
                                         </Border>
                                         <Border StrokeShape="RoundRectangle 10" Stroke="{AppThemeBinding Light=#CBD5E1, Dark=#334155}" BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#111827}" Padding="14,10">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding SelectOptionCommand}" CommandParameter="D" />
+                                            </Border.GestureRecognizers>
                                             <Label Text="{Binding OptionD, StringFormat='D. {0}'}" TextColor="{AppThemeBinding Light=#334155, Dark=#CBD5E1}" FontSize="13" />
                                         </Border>
                                     </VerticalStackLayout>
 
-                                    <!-- Correct Answer Banner -->
+                                    <!-- Correct Answer Banner (revealed after learner picks an option) -->
                                     <Border StrokeShape="RoundRectangle 10"
                                             Stroke="#059669"
                                             BackgroundColor="#064E3B"
-                                            Padding="12,8">
+                                            Padding="12,8"
+                                            IsVisible="{Binding IsAnswered}">
                                         <VerticalStackLayout Spacing="4">
                                             <Label Text="{Binding CorrectOption, StringFormat='Đáp án đúng: {0}'}"
                                                    TextColor="#6EE7B7"

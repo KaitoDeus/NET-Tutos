@@ -9,6 +9,13 @@ updates:
       time: "08:00"
       timezone: "Asia/Ho_Chi_Minh"
     open-pull-requests-limit: 5
+    ignore:
+      # Stay on Apache 2.0 MassTransit 8.x (v9+ uses commercial Massient license)
+      - dependency-name: "MassTransit*"
+        update-types: ["version-update:semver-major"]
+      # Stay aligned with net10.0 Microsoft package major versions
+      - dependency-name: "Microsoft.*"
+        update-types: ["version-update:semver-major"]
     labels:
       - "dependencies"
       - "dotnet-10"

@@ -32,9 +32,26 @@ public static class SandboxGuardrails
         "System.Net.Http",
         "System.Net.WebClient",
         "System.Reflection.Emit",
+        "System.Reflection",
+        "Type.GetType",
         "Assembly.Load",
+        "Assembly.GetExecutingAssembly",
+        "Assembly.GetCallingAssembly",
+        "Assembly.GetEntryAssembly",
         "Activator.CreateInstance",
         "AppDomain.CurrentDomain",
+        "Environment.Exit",
+        "Environment.FailFast",
+        "Environment.MachineName",
+        "Environment.UserName",
+        "Environment.CurrentDirectory",
+        "Environment.StackTrace",
+        "System.IO.Path",
+        "Thread.Sleep",
+        "System.Threading.Thread",
+        "ThreadPool.",
+        "Task.Run",
+        "Parallel.",
         "DllImport",
         "LibraryImport",
         "System.Runtime.InteropServices.Marshal"
@@ -104,5 +121,47 @@ public static class SandboxGuardrails
         }
 
         return string.Empty;
+    }
+
+    /// <summary>
+    /// Rejects untrusted challenge harness input parameters containing comments, statement terminators,
+    /// or identifiers capable of escaping the generated invocation expression.
+    /// </summary>
+    public static bool TryValidateHarnessArguments(string? inputParameters, out string? errorMessage)
+    {
+        if (string.IsNullOrEmpty(inputParameters))
+        {
+            errorMessage = null;
+            return true;
+        }
+
+        if (inputParameters.Length > 2_048 ||
+            inputParameters.Contains(';') ||
+            inputParameters.Contains('{') ||
+            inputParameters.Contains('}') ||
+            inputParameters.Contains("//", StringComparison.Ordinal) ||
+            inputParameters.Contains("/*", StringComparison.Ordinal) ||
+            inputParameters.Contains('\r') ||
+            inputParameters.Contains('\n'))
+        {
+            errorMessage = "Tham số kiểm thử chứa ký tự không hợp lệ cho sandbox.";
+            return false;
+        }
+
+        if (ContainsForbiddenKeyword(inputParameters, out var matched))
+        {
+            errorMessage = $"Tham số kiểm thử chứa từ khóa bị cấm ('{matched}').";
+            return false;
+        }
+
+        errorMessage = null;
+        return true;
+    }
+
+    public static bool ContainsHarnessTampering(string code)
+    {
+        return code.Contains("__result", StringComparison.Ordinal) ||
+               code.Contains("__enumerable", StringComparison.Ordinal) ||
+               code.Contains("__items", StringComparison.Ordinal);
     }
 }

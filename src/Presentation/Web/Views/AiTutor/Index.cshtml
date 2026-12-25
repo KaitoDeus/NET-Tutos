@@ -179,7 +179,7 @@
                     <!-- Prompt Starter Cards -->
                     <div class="row g-2 g-sm-3 mb-3 mb-sm-4">
                         <div class="col-md-6">
-                            <button type="button" class="starter-card w-100 text-start p-3 rounded-3 border bg-body-tertiary h-100" onclick="useStarterPrompt('Làm thế nào để tối ưu hóa truy vấn Entity Framework Core bằng AsNoTracking và AsSplitQuery?')">
+                            <button type="button" class="starter-card w-100 text-start p-3 rounded-3 border bg-body-tertiary h-100" onclick="useStarterPrompt('@(isEn ? "How do I optimize Entity Framework Core queries with AsNoTracking and AsSplitQuery?" : "Làm thế nào để tối ưu hóa truy vấn Entity Framework Core bằng AsNoTracking và AsSplitQuery?")')">
                                 <div class="d-flex align-items-center gap-2 mb-1.5 text-primary">
                                     <i class="bi bi-funnel-fill"></i>
                                     <span class="fw-semibold small">@(isEn ? "LINQ & EF Core Performance" : "Làm chủ LINQ & EF Core")</span>
@@ -190,7 +190,7 @@
                             </button>
                         </div>
                         <div class="col-md-6">
-                            <button type="button" class="starter-card w-100 text-start p-3 rounded-3 border bg-body-tertiary h-100" onclick="useStarterPrompt('Giải thích cơ chế giải phóng thread của Async/Await và ThreadPool trong .NET 10')">
+                            <button type="button" class="starter-card w-100 text-start p-3 rounded-3 border bg-body-tertiary h-100" onclick="useStarterPrompt('@(isEn ? "Explain how async/await releases threads and interacts with the ThreadPool in .NET 10." : "Giải thích cơ chế giải phóng thread của Async/Await và ThreadPool trong .NET 10")')">
                                 <div class="d-flex align-items-center gap-2 mb-1.5 text-success">
                                     <i class="bi bi-cpu-fill"></i>
                                     <span class="fw-semibold small">@(isEn ? "Async/Await & Concurrency" : "Bất đồng bộ Async/Await & ThreadPool")</span>
@@ -201,7 +201,7 @@
                             </button>
                         </div>
                         <div class="col-md-6">
-                            <button type="button" class="starter-card w-100 text-start p-3 rounded-3 border bg-body-tertiary h-100" onclick="useStarterPrompt('Phân biệt AddScoped, AddTransient, AddSingleton và giải thích lỗi Captive Dependency')">
+                            <button type="button" class="starter-card w-100 text-start p-3 rounded-3 border bg-body-tertiary h-100" onclick="useStarterPrompt('@(isEn ? "Compare AddScoped, AddTransient, and AddSingleton and explain the Captive Dependency bug." : "Phân biệt AddScoped, AddTransient, AddSingleton và giải thích lỗi Captive Dependency")')">
                                 <div class="d-flex align-items-center gap-2 mb-1.5 text-info">
                                     <i class="bi bi-diagram-3-fill"></i>
                                     <span class="fw-semibold small">@(isEn ? "Dependency Injection Lifetimes" : "3 Vòng đời Dependency Injection")</span>
@@ -212,7 +212,7 @@
                             </button>
                         </div>
                         <div class="col-md-6">
-                            <button type="button" class="starter-card w-100 text-start p-3 rounded-3 border bg-body-tertiary h-100" onclick="useStarterPrompt('Tôi đang gặp lỗi CS0103 The name does not exist in current context, hãy giải thích cách sửa.')">
+                            <button type="button" class="starter-card w-100 text-start p-3 rounded-3 border bg-body-tertiary h-100" onclick="useStarterPrompt('@(isEn ? "I am hitting CS0103: The name does not exist in the current context. How do I fix it?" : "Tôi đang gặp lỗi CS0103 The name does not exist in current context, hãy giải thích cách sửa.")')">
                                 <div class="d-flex align-items-center gap-2 mb-1.5 text-danger">
                                     <i class="bi bi-shield-x"></i>
                                     <span class="fw-semibold small">@(isEn ? "Compiler Diagnostic Assistant" : "Khắc phục Lỗi Biên Dịch C#")</span>

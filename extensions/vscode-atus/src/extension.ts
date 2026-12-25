@@ -40,7 +40,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   statusBar.show();
   context.subscriptions.push(statusBar);
 
-  let lastRefactorState: { uri: vscode.Uri; code: string } | null = null;
+  let lastRefactorState: { uri: vscode.Uri; code: string; range: vscode.Range | null; version: number } | null = null;
 
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration(async (e) => {
@@ -65,7 +65,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   async function runReviewForDocument(
     doc: vscode.TextDocument,
     sourceCode: string,
-    openChatAfter = true
+    openChatAfter = true,
+    selectionRange: vscode.Range | null = null
   ): Promise<void> {
     await vscode.window.withProgress(
       { location: vscode.ProgressLocation.Notification, title: 'Atus is reviewing C# code & Big-O...', cancellable: false },
@@ -93,7 +94,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           diagnostics.set(doc.uri, vsDiags);
 
           if (bundle.review.refactoredCode && bundle.review.refactoredCode.trim().length > 0) {
-            lastRefactorState = { uri: doc.uri, code: bundle.review.refactoredCode };
+            lastRefactorState = {
+              uri: doc.uri,
+              code: bundle.review.refactoredCode,
+              range: selectionRange,
+              version: doc.version
+            };
           }
 
           if (openChatAfter) {
@@ -124,8 +130,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         vscode.window.showInformationMessage('Open a C# file to run Atus Code Review.');
         return;
       }
-      const code = !editor.selection.isEmpty ? editor.document.getText(editor.selection) : editor.document.getText();
-      await runReviewForDocument(editor.document, code, true);
+      const selectionRange = !editor.selection.isEmpty
+        ? new vscode.Range(editor.selection.start, editor.selection.end)
+        : null;
+      const code = selectionRange ? editor.document.getText(selectionRange) : editor.document.getText();
+      await runReviewForDocument(editor.document, code, true, selectionRange);
     }),
 
     vscode.commands.registerCommand(
@@ -285,12 +294,24 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       }
 
       const editor = await vscode.window.showTextDocument(lastRefactorState.uri);
+      if (editor.document.version !== lastRefactorState.version) {
+        const proceed = await vscode.window.showWarningMessage(
+          'Document changed since Atus generated this refactor. Apply anyway?',
+          'Apply',
+          'Cancel'
+        );
+        if (proceed !== 'Apply') return;
+      }
+
       const fullRange = new vscode.Range(
         editor.document.positionAt(0),
         editor.document.positionAt(editor.document.getText().length)
       );
-      await editor.edit((eb) => eb.replace(fullRange, lastRefactorState!.code));
-      vscode.window.showInformationMessage('Applied Atus .NET 10 refactor.');
+      const targetRange = lastRefactorState.range ?? fullRange;
+      await editor.edit((eb) => eb.replace(targetRange, lastRefactorState!.code));
+      vscode.window.showInformationMessage(
+        lastRefactorState.range ? 'Applied Atus refactor to selected range.' : 'Applied Atus .NET 10 refactor.'
+      );
     }),
 
     vscode.commands.registerCommand('atus.clearDiagnostics', () => {

@@ -18,6 +18,7 @@ var codeRunner = builder.AddProject<Projects.NET_Tutos_CodeRunner_API>("coderunn
 var gamification = builder.AddProject<Projects.NET_Tutos_Gamification_API>("gamification")
     .WithReference(gamificationDb)
     .WithReference(rabbitmq)
+    .WithEnvironment("UseInMemoryBus", "false")
     .WithHttpHealthCheck("/healthz");
 
 var aiTutor = builder.AddProject<Projects.NET_Tutos_AiTutor_API>("aitutor")
@@ -50,6 +51,11 @@ builder.AddProject<Projects.NET_Tutos_YarpGateway>("gateway")
     .WithReference(gamification)
     .WithReference(aiTutor)
     .WithReference(catalog)
+    .WithEnvironment("ReverseProxy__Clusters__web-cluster__Destinations__destination1__Address", web.GetEndpoint("http"))
+    .WithEnvironment("ReverseProxy__Clusters__coderunner-cluster__Destinations__destination1__Address", codeRunner.GetEndpoint("http"))
+    .WithEnvironment("ReverseProxy__Clusters__gamification-cluster__Destinations__destination1__Address", gamification.GetEndpoint("http"))
+    .WithEnvironment("ReverseProxy__Clusters__aitutor-cluster__Destinations__destination1__Address", aiTutor.GetEndpoint("http"))
+    .WithEnvironment("ReverseProxy__Clusters__catalog-cluster__Destinations__destination1__Address", catalog.GetEndpoint("http"))
     .WithExternalHttpEndpoints()
     .WithHttpHealthCheck("/healthz");
 

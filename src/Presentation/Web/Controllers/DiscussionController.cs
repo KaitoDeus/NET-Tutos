@@ -37,6 +37,7 @@ public class DiscussionController : ControllerBase
 
     [HttpPost("comment")]
     [Authorize]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> PostComment([FromBody] PostCommentRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Content))
@@ -79,6 +80,7 @@ public class DiscussionController : ControllerBase
 
     [HttpPost("upvote")]
     [Authorize]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> ToggleUpvote([FromBody] ToggleUpvoteRequest request, [FromQuery] string topicType, [FromQuery] int topicId)
     {
         var userId = _userManager.GetUserId(User);
@@ -105,6 +107,7 @@ public class DiscussionController : ControllerBase
 
     [HttpPost("mark-best-answer")]
     [Authorize]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> MarkBestAnswer([FromBody] MarkBestAnswerRequest request, [FromQuery] string topicType, [FromQuery] int topicId)
     {
         var userId = _userManager.GetUserId(User);
@@ -133,6 +136,7 @@ public class DiscussionController : ControllerBase
 
     [HttpPost("delete-comment")]
     [Authorize]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteComment([FromBody] MarkBestAnswerRequest request, [FromQuery] string topicType, [FromQuery] int topicId)
     {
         var userId = _userManager.GetUserId(User);

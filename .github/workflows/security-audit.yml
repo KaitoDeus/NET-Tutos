@@ -27,18 +27,38 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      - name: Restore & Audit All Microservices for Known CVEs
+      - name: Restore & Audit All .NET Projects for Known CVEs (Fail on Findings)
         run: |
           projects=(
             "src/Gateways/Gateway/NET-Tutos.YarpGateway.csproj"
             "src/Presentation/Web/web.csproj"
+            "src/Presentation/NET-Tutos.Mobile.Core/NET-Tutos.Mobile.Core.csproj"
+            "src/Orchestration/NET-Tutos.AppHost/NET-Tutos.AppHost.csproj"
             "src/Services/CodeRunner/NET-Tutos.CodeRunner.API/NET-Tutos.CodeRunner.API.csproj"
             "src/Services/Gamification/NET-Tutos.Gamification.API/NET-Tutos.Gamification.API.csproj"
             "src/Services/AiTutor/NET-Tutos.AiTutor.API/NET-Tutos.AiTutor.API.csproj"
             "src/Services/Catalog/NET-Tutos.Catalog.API/NET-Tutos.Catalog.API.csproj"
           )
+          found_vuln=0
           for proj in "${projects[@]}"; do
             echo "=== Auditing $proj ==="
             dotnet restore "$proj"
-            dotnet list "$proj" package --vulnerable --include-transitive
+            out=$(dotnet list "$proj" package --vulnerable --include-transitive)
+            echo "$out"
+            if echo "$out" | grep -q "has the following vulnerable packages"; then
+              found_vuln=1
+            fi
           done
+          if [ "$found_vuln" -ne 0 ]; then
+            echo "::error::Vulnerable NuGet packages detected."
+            exit 1
+          fi
+
+      - name: Audit VS Code Extension Dependencies
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run npm audit in extensions/vscode-atus
+        working-directory: extensions/vscode-atus
+        run: npm audit --audit-level=high

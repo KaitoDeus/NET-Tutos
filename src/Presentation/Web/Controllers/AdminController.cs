@@ -125,6 +125,7 @@ public class AdminController : Controller
 
     // POST: /Admin/PreviewMarkdown (AJAX endpoint for Live Preview in WYSIWYG Editor)
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult PreviewMarkdown([FromBody] MarkdownPreviewRequest request)
     {
         if (request == null || string.IsNullOrEmpty(request.Markdown))

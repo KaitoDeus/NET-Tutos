@@ -53,6 +53,7 @@ public class ExamController : Controller
     // POST: /Exam/Submit
     [HttpPost]
     [Authorize]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Submit([FromBody] ExamSubmissionViewModel model)
     {
         if (model == null)
@@ -92,7 +93,7 @@ public class ExamController : Controller
 
                 if (result.Certificate != null)
                 {
-                    var certUrl = Url.Action("ViewCertificate", "Certificate", new { code = result.Certificate.CertificateCode });
+                    var certUrl = Url.Action("Verify", "Certificate", new { code = result.Certificate.CertificateCode });
                     await _notificationService.CreateNotificationAsync(
                         userId,
                         "Chứng chỉ số đã sẵn sàng! 📜",

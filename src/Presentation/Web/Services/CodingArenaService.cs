@@ -340,28 +340,37 @@ public sealed class CodingArenaService : ICodingArenaService
             if (isCorrect)
             {
                 player.ProgressPercent = 100;
-                player.HasSolved = true;
                 player.ExecutionTimeMs = execResult.ExecutionTimeMs;
 
-                if (string.IsNullOrEmpty(room.WinnerName))
+                // Award ELO/XP only once per player per round to deter repeat-submit farming
+                if (player.HasSolved)
                 {
-                    room.WinnerName = playerName;
-                    room.Status = "Completed";
-                    room.CompletedAtUtc = DateTime.UtcNow;
-                    isWinner = true;
-                    eloDelta = 25;
-                    awardedXp = room.RewardXp;
+                    eloDelta = 0;
+                    awardedXp = 0;
                 }
                 else
                 {
-                    eloDelta = 10;
-                    awardedXp = room.RewardXp / 2;
+                    player.HasSolved = true;
+                    if (string.IsNullOrEmpty(room.WinnerName))
+                    {
+                        room.WinnerName = playerName;
+                        room.Status = "Completed";
+                        room.CompletedAtUtc = DateTime.UtcNow;
+                        isWinner = true;
+                        eloDelta = 25;
+                        awardedXp = room.RewardXp;
+                    }
+                    else
+                    {
+                        eloDelta = 10;
+                        awardedXp = room.RewardXp / 2;
+                    }
                 }
             }
             else
             {
                 player.ProgressPercent = Math.Max(player.ProgressPercent, execResult.IsSuccess ? 60 : 30);
-                eloDelta = -5;
+                eloDelta = player.HasSolved ? 0 : -5;
             }
 
             newElo = _playerElo.AddOrUpdate(playerName, 1200 + eloDelta, (_, old) => Math.Max(800, old + eloDelta));

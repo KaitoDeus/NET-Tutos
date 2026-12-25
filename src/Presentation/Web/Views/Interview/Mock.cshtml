@@ -6,7 +6,7 @@
 
 @Html.AntiForgeryToken()
 
-<div class="container py-4 py-md-5" style="max-width: 980px;">
+<div class="container py-4 py-md-5" style="max-width: 1120px;">
     <!-- Top Header & Timer Bar -->
     <div class="card border-0 rounded-4 shadow-sm bg-body p-4 mb-4">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
@@ -43,7 +43,7 @@
         </div>
 
         <!-- Mode Toggle & Navigation Stepper -->
-        <div class="border-top mt-3 pt-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div class="border-top mt-3 pt-3 d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3">
             <!-- Mode switcher & Voice Call Button -->
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <div class="btn-group btn-group-sm p-1 rounded-2 bg-body-tertiary border responsive-btn-group" role="group">
@@ -65,8 +65,8 @@
             </div>
 
             <!-- Question Stepper Badges -->
-            <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                <span class="small text-muted fw-semibold me-1">@(isEn ? "Jump to:" : "Câu hỏi:")</span>
+            <div class="d-flex align-items-center gap-1.5 flex-wrap flex-xl-nowrap flex-shrink-0">
+                <span class="small text-muted fw-semibold me-1 text-nowrap">@(isEn ? "Jump to:" : "Câu hỏi:")</span>
                 @for (int i = 0; i < Model.Questions.Count; i++)
                 {
                     <button type="button" class="btn btn-sm rounded-circle p-0 fw-bold border question-stepper-btn @(i == 0 ? "btn-primary text-white" : "btn-outline-secondary")" 
@@ -106,14 +106,14 @@
 
                 <!-- Question Prompt -->
                 <h5 class="fw-bold text-body-emphasis mb-3" style="line-height: 1.5;" id="questionText-@q.Id">
-                    @q.Question
+                    @Html.Raw(LocalizationHelper.FormatInlineCode(q.Question))
                 </h5>
 
                 @if (!string.IsNullOrEmpty(q.QuickHint))
                 {
                     <div class="small text-muted mb-3 d-flex align-items-center gap-1.5">
                         <i class="bi bi-lightbulb text-warning"></i>
-                        <span><strong>@(isEn ? "Hint:" : "Gợi ý:")</strong> @q.QuickHint</span>
+                        <span><strong>@(isEn ? "Hint:" : "Gợi ý:")</strong> @Html.Raw(LocalizationHelper.FormatInlineCode(q.QuickHint))</span>
                     </div>
                 }
 
@@ -166,7 +166,7 @@
                     @if (!string.IsNullOrEmpty(q.InterviewTip))
                     {
                         <div class="alert alert-warning border-warning rounded-3 p-2.5 mb-3 small">
-                            <i class="bi bi-stars text-warning me-1"></i> <strong>@(isEn ? "Pro Interview Tip:" : "Mẹo Phỏng Vấn Thực Chiến:")</strong> @q.InterviewTip
+                            <i class="bi bi-stars text-warning me-1"></i> <strong>@(isEn ? "Pro Interview Tip:" : "Mẹo Phỏng Vấn Thực Chiến:")</strong> @Html.Raw(LocalizationHelper.FormatInlineCode(q.InterviewTip))
                         </div>
                     }
 

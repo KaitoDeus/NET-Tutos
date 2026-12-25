@@ -84,6 +84,11 @@ flowchart LR
   - Fixed `DbInitializer.cs` fresh-DB seeding order, duplicate `AdditionalTutorialSeeder` call, and stale category slugs.
   - Closed Account Takeover (`ForgotPassword`), enabled `lockoutOnFailure: true` (Web/API/Mobile), fixed XSS (`MarkdownService`, `AiTutor/Index.cshtml`, `SeoMetadataService`), removed hardcoded `MobileAuthService` secret, added `[Authorize]` to `NotificationHub`, locked `/api/search/embeddings/sync`, `/api/admin/seed-tutorials` (`POST`), and `/api/admin/system/health-matrix` to `Admin`, fixed `AdminController` `repoRoot`, and wrapped Mobile TLS bypass in `#if DEBUG`.
   - Updated `Phase21`/`Phase28` integration tests; **250/250** `.NET` tests passing across all 8 test projects.
+- **Phases 31–35 Local Sweep (`2026-12-25`)**:
+  - Implemented `AsyncLocalConsoleRedirector` + thread-safe `BoundedStringWriter.StopCapturing()`, expanded `SandboxGuardrails`, harness injection/tampering guards, hidden-test error redaction, server-side `QuizController` grading, `ExamService` DB pool/XP caps + `Verify` route, `CodingArenaService` solve-once round guard, persistent `FlashcardReviewReceipt` replay protection, `MobileTutorialsController` roadmap completion fix, global same-origin CSRF meta/fetch helper + `[ValidateAntiForgeryToken]`, config-driven `ForwardedHeadersOptions`, `SeoMetadataService` host/scheme allowlist, and `DistributedQuotaLimiterExtensions` `TrustClientIdHeader=false`.
+  - Added all 39 missing `TutorialTranslations` + 25 `ViToEnTutorialSlugs` entries (**50/50** distinct English titles), `FormatInlineCode` (eliminating raw backticks on `/Interview/Mock` & `/sql-playground`), `System Administrator` EN display name, `Mock.cshtml` stepper layout, EN `PlaygroundController` templates, localized `AiTutor` starter prompts, and root `PRODUCT.md`.
+  - Fixed `NET-Tutos.AppHost` wiring for `Gamification` & `Gateway`, added `--web.enable-remote-write-receiver` in `docker-compose.yml`, upgraded all 6 Dockerfiles off `10.0-preview` to `10.0`, switched Helm `web` probes to `/healthz` + secret env wiring, scoped `scripts/nettutos.ps1` cleanup to PID/port, fixed `OfflineFlashcardStore` outbox wipe, `vscode-atus` selection refactor range + `node --test` glob, Mobile `GoBackCommand`/`QuizItem`/`ClearCacheAsync`, `GeminiAgentService` `ragContext` + `content[0]` crash + header API key, pinned `MassTransit` back to Apache 2.0 `8.3.7` + Dependabot ignores, and pinned `YamlDotNet 18.1.2`.
+  - Added regression test suites (`UnitTests` `136/136`, `Mobile.Tests` `13/13`, `IntegrationTests` `49/49` with Admin cookie+CSRF login), CI jobs (`vscode-extension`, `helm-lint`), failing `security-audit.yml` gate + `npm audit`, `IEmailSender` / `SmtpEmailSender`, and complete `.env.example` / Compose / Helm secret keys. Verified **276/276** total tests passing (`271` `.NET` + `5` `node:test`).
 
 ---
 
@@ -96,8 +101,8 @@ flowchart LR
 | Docker Compose Services | **13** (`postgres`, `redis`, `rabbitmq`, `kafka`, `coderunner`, `gamification`, `aitutor`, `catalog`, `web`, `gateway`, `prometheus`, `grafana`, `tempo`) | `docker-compose.yml` |
 | Helm Templates | **5** (`_helpers.tpl`, `infrastructure.yaml`, `microservices.yaml`, `observability.yaml`, `cert-manager.yaml`) | `deploy/helm/nettutos/templates/` |
 | Live SQLite Catalog | **8** Categories, **49** Tutorials, **35** Quiz Questions, **5** Coding Challenges (**20** Test Cases), **20** Flashcards, **3** Capstone Projects, **1,000** Users | `src/Presentation/Web/dotnet_tutorials.db` |
-| Automated `.NET` Tests | **250/250** passing (AiTutor `16`, Catalog `17`, CodeRunner `13`, Gamification `16`, Gateway `11`, Integration `42`, Mobile `12`, Unit `123`) | `dotnet test` (Phase 30) |
-| NuGet CVEs (`web`, `Gateway`) | **0** vulnerable packages, **0** warnings | `dotnet list ... --vulnerable --include-transitive` |
+| Automated `.NET` Tests | **271/271** passing (AiTutor `16`, Catalog `17`, CodeRunner `13`, Gamification `16`, Gateway `11`, Integration `49`, Mobile `13`, Unit `136`) + **5/5** VS Code `node:test` (**276/276 total**) | `dotnet test` + `npm test` (2026-12-25) |
+| NuGet CVEs (`AppHost`, `web`, `Gateway`, `EventBus`, `Gamification.Infrastructure`) | **0** vulnerable packages (`MassTransit 8.3.7` Apache 2.0, `YamlDotNet 18.1.2`) | `dotnet list ... --vulnerable --include-transitive` |
 | `impeccable detect --changed` | **`[]`** (0 violations) | Phase 29 & 30 |
 
 ---

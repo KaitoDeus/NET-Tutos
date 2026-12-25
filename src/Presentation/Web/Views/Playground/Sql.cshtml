@@ -77,9 +77,9 @@
                                 <span class="fw-semibold small">#@ch.Id · @(isEn ? ch.TitleEn : ch.TitleVi)</span>
                                 <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">@ch.Difficulty</span>
                             </div>
-                            <p class="small text-body-secondary mb-1">@(isEn ? ch.PromptEn : ch.PromptVi)</p>
+                            <p class="small text-body-secondary mb-1">@Html.Raw(LocalizationHelper.FormatInlineCode(isEn ? ch.PromptEn : ch.PromptVi))</p>
                             <div class="small text-info-emphasis">
-                                <i class="bi bi-lightbulb me-1"></i>@(isEn ? ch.HintEn : ch.HintVi)
+                                <i class="bi bi-lightbulb me-1"></i>@Html.Raw(LocalizationHelper.FormatInlineCode(isEn ? ch.HintEn : ch.HintVi))
                             </div>
                         </button>
                     }

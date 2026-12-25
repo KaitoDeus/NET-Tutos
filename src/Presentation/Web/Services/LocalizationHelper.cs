@@ -31,7 +31,32 @@ public static class LocalizationHelper
         ["transactions-concurrency-control-repository-pattern-ef-core"] = "transactions-concurrency-control-repository-pattern-ef-core",
         ["minimal-apis-aspnet-core-high-performance-endpoints"] = "minimal-apis-in-aspnet-core-high-performance-endpoints",
         ["xac-thuc-phan-quyen-aspnet-core-jwt-bearer-identity-rbac"] = "authentication-and-authorization-jwt-bearer-identity-rbac",
-        ["logging-caching-toi-uu-hieu-nang-web-api-serilog-redis"] = "logging-caching-performance-optimization-web-api-serilog-redis"
+        ["logging-caching-toi-uu-hieu-nang-web-api-serilog-redis"] = "logging-caching-performance-optimization-web-api-serilog-redis",
+        ["dsa-big-o-complexity-va-net-collections-internals"] = "dsa-big-o-complexity-and-net-collections-internals",
+        ["dsa-two-pointers-sliding-window-prefix-sum-csharp"] = "dsa-two-pointers-sliding-window-prefix-sum-csharp",
+        ["dsa-monotonic-stack-queue-priorityqueue-csharp"] = "dsa-monotonic-stack-queue-priorityqueue-csharp",
+        ["dsa-linkedlist-binary-tree-bfs-dfs-csharp"] = "dsa-linkedlist-binary-tree-bfs-dfs-csharp",
+        ["dsa-dynamic-programming-memoization-tabulation-csharp"] = "dsa-dynamic-programming-memoization-tabulation-csharp",
+        ["dsa-graph-algorithms-dijkstra-topological-sort-dsu-csharp"] = "dsa-graph-algorithms-dijkstra-topological-sort-dsu-csharp",
+        ["design-patterns-creational-singleton-factory-builder-dotnet"] = "design-patterns-creational-singleton-factory-builder-dotnet",
+        ["design-patterns-structural-adapter-decorator-facade-proxy"] = "design-patterns-structural-adapter-decorator-facade-proxy",
+        ["design-patterns-behavioral-strategy-observer-command"] = "design-patterns-behavioral-strategy-observer-command",
+        ["enterprise-patterns-repository-unit-of-work-specification"] = "enterprise-patterns-repository-unit-of-work-specification",
+        ["cqrs-mediator-pattern-mediatr-pipeline-behaviors"] = "cqrs-mediator-pattern-mediatr-pipeline-behaviors",
+        ["clean-architecture-domain-driven-design-ddd-dotnet"] = "clean-architecture-domain-driven-design-ddd-dotnet",
+        ["ket-hop-efcore-va-dapper-micro-orm-high-throughput"] = "hybrid-ef-core-and-dapper-micro-orm-high-throughput",
+        ["efcore-interceptors-soft-delete-audit-logging-multitenancy"] = "ef-core-interceptors-soft-delete-audit-logging-multitenancy",
+        ["kien-truc-microservices-bounded-contexts-yarp-gateway"] = "microservices-architecture-bounded-contexts-yarp-gateway",
+        ["event-driven-architecture-rabbitmq-kafka-trieu-request"] = "event-driven-architecture-rabbitmq-vs-apache-kafka",
+        ["masstransit-microservices-pub-sub-dlq-outbox-pattern"] = "masstransit-microservices-pub-sub-dlq-outbox-pattern",
+        ["inter-service-grpc-protobuf-streaming-dotnet10"] = "inter-service-grpc-protobuf-streaming-dotnet10",
+        ["distributed-resilience-polly-circuit-breaker-backoff"] = "distributed-resilience-polly-circuit-breaker-backoff",
+        ["distributed-observability-opentelemetry-prometheus-grafana"] = "distributed-observability-opentelemetry-prometheus-grafana",
+        ["quan-ly-bo-nho-gc-clr-internals-gen0-gen1-gen2-loh"] = "clr-garbage-collection-internals-gen0-gen1-gen2-loh",
+        ["high-performance-csharp-span-memory-ref-struct-arraypool"] = "high-performance-csharp-span-memory-ref-struct-arraypool",
+        ["micro-benchmarking-voi-benchmarkdotnet-toi-uu-thuat-toan"] = "micro-benchmarking-with-benchmarkdotnet",
+        ["chan-doan-production-dotnet-dump-trace-memory-leak-investigation"] = "production-diagnostics-dotnet-dump-trace-memory-leaks",
+        ["container-hoa-docker-trien-khai-kubernetes-helm-chart"] = "multi-stage-docker-and-kubernetes-helm-deployment"
     };
 
     public static readonly Dictionary<string, string> ViToEnProjectSlugs = new(StringComparer.OrdinalIgnoreCase)
@@ -249,6 +274,166 @@ public static class LocalizationHelper
         ["clean-architecture-to-chuc-du-an-doanh-nghiep"] = (
             "Clean Architecture: Enterprise .NET Project Structure",
             "Organize scalable enterprise solutions: Domain, Application, Infrastructure, and Presentation layers."
+        ),
+
+        // AdditionalTutorialSeeder (14 active lessons)
+        ["phuong-thuc-va-tham-so-trong-csharp-ref-out-in-params"] = (
+            "Methods & Parameter Modifiers in C# (ref, out, in, params)",
+            "Master method declarations, value vs reference passing, read-only optimization with in, multiple outputs with out, and flexible params arrays."
+        ),
+        ["xu-ly-ngoai-le-chuyen-sau-try-catch-exception-filters"] = (
+            "In-Depth Exception Handling – try-catch-finally, Filters & Custom Exceptions",
+            "Build resilient .NET applications using the exception hierarchy, try-catch-finally blocks, when exception filters, and custom domain exceptions."
+        ),
+        ["value-types-reference-types-struct-enum-nullable"] = (
+            "Value Types, Reference Types, Stack vs Heap & Nullable in C#",
+            "Understand Stack vs Heap allocation, when to prefer struct over class, bitwise flag enums, and Nullable Reference Types to prevent NullReferenceException."
+        ),
+        ["delegate-event-action-func-trong-csharp"] = (
+            "Delegates, Events & Built-in Action / Func in Modern C#",
+            "Explore type-safe function pointers, multicast delegates, the Publisher-Subscriber pattern with events, and standard Action/Func delegates."
+        ),
+        ["modern-csharp-records-pattern-matching-switch-expressions"] = (
+            "Modern C# – Records, Pattern Matching & Switch Expressions (C# 10–14)",
+            "Use modern C# language features: immutable records, with expressions, type/property/relational patterns, and list patterns."
+        ),
+        ["quan-ly-bo-nho-gc-idisposable-span-memory"] = (
+            "Memory Management & Performance – GC, IDisposable, Span<T> & Memory<T>",
+            "Deep dive into .NET Garbage Collection (Gen 0/1/2/LOH), the Dispose pattern for unmanaged resources, and zero-allocation slicing with Span<T>."
+        ),
+        ["reflection-attributes-source-generators-csharp"] = (
+            "Reflection, Custom Attributes & C# Roslyn Source Generators",
+            "Read and inspect runtime metadata via Reflection, author custom attributes, and shift work to compile-time Roslyn Source Generators."
+        ),
+        ["da-luong-song-song-task-parallel-library-channels-cancellation"] = (
+            "Parallel & Concurrent Programming – TPL, Channels & CancellationToken",
+            "Leverage multi-core CPUs with the Task Parallel Library, safe cooperative cancellation via CancellationToken, and high-throughput producer-consumer Channels."
+        ),
+        ["thiet-ke-quan-he-du-lieu-ef-core-fluent-api"] = (
+            "Entity Relationships with EF Core Fluent API (1-1, 1-N, N-N)",
+            "Model relational schemas accurately with Fluent API: HasOne/WithMany, HasMany/WithMany, foreign keys, join tables, and cascade delete behavior."
+        ),
+        ["toi-uu-truy-van-hieu-nang-ef-core-asnotracking-loading"] = (
+            "Optimizing EF Core Queries – AsNoTracking & Split Queries",
+            "Eliminate N+1 queries, speed up reads with AsNoTracking, compare eager vs lazy loading, and use split queries to prevent Cartesian explosion."
+        ),
+        ["transactions-concurrency-control-repository-pattern-ef-core"] = (
+            "Transactions, Concurrency Control & Optimistic Locking in EF Core",
+            "Guarantee ACID integrity with database transactions, handle concurrent write conflicts using optimistic concurrency, and evaluate Repository Pattern trade-offs."
+        ),
+        ["minimal-apis-aspnet-core-high-performance-endpoints"] = (
+            "Minimal APIs in ASP.NET Core – High-Performance Endpoints & TypedResults",
+            "Build fast REST endpoints with Minimal APIs: route grouping, TypedResults, endpoint filters, and clean OpenAPI metadata."
+        ),
+        ["xac-thuc-phan-quyen-aspnet-core-jwt-bearer-identity-rbac"] = (
+            "Web API Auth & Authorization – JWT Bearer, Identity & RBAC",
+            "Secure enterprise APIs with JSON Web Tokens, authentication/authorization middleware, claim-based policies, and role-based access control."
+        ),
+        ["logging-caching-toi-uu-hieu-nang-web-api-serilog-redis"] = (
+            "Web API Logging, Caching & Performance – Serilog, Redis & Output Caching",
+            "Instrument and accelerate production APIs using structured Serilog logging, in-memory cache, Redis distributed caching, and ASP.NET Core Output Caching."
+        ),
+
+        // SeniorCurriculumSeeder (25 active lessons)
+        ["dsa-big-o-complexity-va-net-collections-internals"] = (
+            "DSA 1: Big-O Complexity & .NET Collections Internals",
+            "Analyze time and space complexity in .NET alongside the internal allocation behavior of List<T>, Dictionary<TKey, TValue>, and HashSet<T>."
+        ),
+        ["dsa-two-pointers-sliding-window-prefix-sum-csharp"] = (
+            "DSA 2: Arrays & Strings – Two Pointers, Sliding Window & Prefix Sum in C#",
+            "Master three core techniques that cut array and string problems from O(N^2) down to O(N) in C# technical interviews."
+        ),
+        ["dsa-monotonic-stack-queue-priorityqueue-csharp"] = (
+            "DSA 3: Monotonic Stack, Queue & PriorityQueue in C# 10+",
+            "Use Monotonic Stacks for O(N) next-greater-element queries and .NET PriorityQueue<TElement, TPriority> for Top-K problems."
+        ),
+        ["dsa-linkedlist-binary-tree-bfs-dfs-csharp"] = (
+            "DSA 4: Linked Lists, Binary Trees & BFS/DFS Traversal in C#",
+            "Reverse linked lists, detect cycles with Floyd's algorithm, validate BSTs, and implement BFS and DFS traversals."
+        ),
+        ["dsa-dynamic-programming-memoization-tabulation-csharp"] = (
+            "DSA 5: Dynamic Programming – From Memoization to Tabulation",
+            "Recognize overlapping subproblems and solve DP challenges in C# using top-down memoization and space-optimized bottom-up tabulation."
+        ),
+        ["dsa-graph-algorithms-dijkstra-topological-sort-dsu-csharp"] = (
+            "DSA 6: Graph Algorithms – Dijkstra, Topological Sort & Disjoint Set Union",
+            "Implement shortest-path Dijkstra with PriorityQueue, dependency ordering via topological sort, and union-find connectivity structures."
+        ),
+        ["design-patterns-creational-singleton-factory-builder-dotnet"] = (
+            "Patterns 1: GoF Creational – Thread-Safe Singleton, Factory Method & Fluent Builder",
+            "Design thread-safe Singletons with Lazy<T>, flexible Factory Methods, and readable Fluent Builders in C#."
+        ),
+        ["design-patterns-structural-adapter-decorator-facade-proxy"] = (
+            "Patterns 2: GoF Structural – Adapter, Decorator, Facade & Proxy",
+            "Layer caching and logging with Decorator, wrap legacy integrations via Adapter, and simplify complex subsystems with Facade."
+        ),
+        ["design-patterns-behavioral-strategy-observer-command"] = (
+            "Patterns 3: GoF Behavioral – Strategy, Observer, Command & Chain of Responsibility",
+            "Replace nested conditionals using Strategy with .NET Keyed DI, Observer notifications, and Chain of Responsibility pipelines."
+        ),
+        ["enterprise-patterns-repository-unit-of-work-specification"] = (
+            "Patterns 4: Enterprise Data – Repository, Unit of Work & Specification",
+            "Evaluate when Repository helps or hinders EF Core codebases and reuse LINQ predicates cleanly with the Specification pattern."
+        ),
+        ["cqrs-mediator-pattern-mediatr-pipeline-behaviors"] = (
+            "Patterns 5: CQRS & Mediator – Separating Commands/Queries with MediatR Pipelines",
+            "Implement CQRS using MediatR and cross-cutting pipeline behaviors for validation, logging, and transactions."
+        ),
+        ["clean-architecture-domain-driven-design-ddd-dotnet"] = (
+            "Patterns 6: Clean Architecture & Domain-Driven Design (DDD) in Enterprise .NET",
+            "Structure maintainable enterprise systems with clear Domain, Application, Infrastructure, and Presentation boundaries."
+        ),
+        ["ket-hop-efcore-va-dapper-micro-orm-high-throughput"] = (
+            "Data 5: Hybrid EF Core & Dapper – High-Throughput Reads and Writes",
+            "Combine EF Core for migrations and transactional writes with Dapper for fast streaming queries over large datasets."
+        ),
+        ["efcore-interceptors-soft-delete-audit-logging-multitenancy"] = (
+            "Data 6: EF Core Interceptors, Soft Delete, Audit Logging & Multi-Tenancy",
+            "Automate CreatedAt/CreatedBy auditing with SaveChangesInterceptor, apply global query filters for soft deletes, and isolate tenants safely."
+        ),
+        ["kien-truc-microservices-bounded-contexts-yarp-gateway"] = (
+            "Microservices 1: Bounded Contexts & YARP API Gateway",
+            "Decompose domains into bounded contexts and configure Microsoft YARP as a unified reverse proxy gateway."
+        ),
+        ["event-driven-architecture-rabbitmq-kafka-trieu-request"] = (
+            "Microservices 2: Event-Driven Architecture – RabbitMQ vs Apache Kafka",
+            "Compare RabbitMQ AMQP brokering against Apache Kafka append-only commit logs and combine them for high-volume event workloads."
+        ),
+        ["masstransit-microservices-pub-sub-dlq-outbox-pattern"] = (
+            "Microservices 3: MassTransit – Pub/Sub, Dead-Letter Queues & Outbox Pattern",
+            "Configure retries, dead-letter handling, and the Transactional Outbox pattern to prevent lost messages during failures."
+        ),
+        ["inter-service-grpc-protobuf-streaming-dotnet10"] = (
+            "Microservices 4: High-Speed gRPC & Protobuf Streaming in .NET 10",
+            "Define Protocol Buffer contracts, build gRPC servers and clients, and leverage HTTP/2 multiplexing with server/client streaming."
+        ),
+        ["distributed-resilience-polly-circuit-breaker-backoff"] = (
+            "Microservices 5: Distributed Resilience – Polly v8 Circuit Breaker & Exponential Backoff",
+            "Prevent cascading failures using Polly v8 jittered retries, circuit breakers, and strict request timeouts."
+        ),
+        ["distributed-observability-opentelemetry-prometheus-grafana"] = (
+            "Microservices 6: Distributed Observability – OpenTelemetry, Prometheus & Grafana",
+            "Instrument metrics, traces, and logs using W3C TraceContext ActivitySource exports, Prometheus scraping, and Grafana dashboards."
+        ),
+        ["quan-ly-bo-nho-gc-clr-internals-gen0-gen1-gen2-loh"] = (
+            "Performance 1: CLR Garbage Collection Internals – Gen 0/1/2, LOH & POH",
+            "Understand generational GC regions, Large and Pinned Object Heaps (>=85KB), and non-blocking background collection."
+        ),
+        ["high-performance-csharp-span-memory-ref-struct-arraypool"] = (
+            "Performance 2: Zero-Allocation C# – Span<T>, Memory<T>, ref struct & ArrayPool<T>",
+            "Slice strings and buffers without heap copies using Span<T>/ReadOnlySpan<T> and rent reusable arrays from ArrayPool<T>."
+        ),
+        ["micro-benchmarking-voi-benchmarkdotnet-toi-uu-thuat-toan"] = (
+            "Performance 3: Micro-Benchmarking with BenchmarkDotNet",
+            "Measure nanosecond execution timing, heap allocations, and Gen 0/1/2 GC collections scientifically with BenchmarkDotNet."
+        ),
+        ["chan-doan-production-dotnet-dump-trace-memory-leak-investigation"] = (
+            "Performance 4: Production Diagnostics – Investigating Memory Leaks with dotnet-dump & trace",
+            "Capture and inspect memory dumps (.dmp), trace GC roots behind leaks, and diagnose deadlocks in live services."
+        ),
+        ["container-hoa-docker-trien-khai-kubernetes-helm-chart"] = (
+            "DevOps 6: Multi-Stage Docker Containers & Kubernetes Helm Deployment",
+            "Package lean, hardened .NET 10 containers with Alpine/Chiseled images, health probes, and repeatable Helm charts."
         )
     };
 
@@ -487,6 +672,29 @@ public static class LocalizationHelper
             DifficultyLevel.Advanced => isEn ? "Advanced" : "Nâng cao",
             _ => isEn ? "Beginner" : "Cơ bản"
         };
+    }
+
+    public static string GetDisplayName(string? rawName, bool isEn)
+    {
+        if (string.IsNullOrWhiteSpace(rawName)) return string.Empty;
+        if (isEn && rawName.Trim().Equals("Quản trị viên Hệ thống", StringComparison.OrdinalIgnoreCase))
+        {
+            return "System Administrator";
+        }
+        return rawName;
+    }
+
+    /// <summary>
+    /// HTML-encodes text first and converts markdown backtick spans into safe inline code elements.
+    /// </summary>
+    public static string FormatInlineCode(string? text)
+    {
+        if (string.IsNullOrEmpty(text)) return string.Empty;
+        var encoded = System.Net.WebUtility.HtmlEncode(text);
+        return System.Text.RegularExpressions.Regex.Replace(
+            encoded,
+            "`([^`]+)`",
+            "<code class=\"bg-body-secondary px-1 rounded text-primary\">$1</code>");
     }
 
     public static bool IsEnglish(this Microsoft.AspNetCore.Http.HttpContext? context)

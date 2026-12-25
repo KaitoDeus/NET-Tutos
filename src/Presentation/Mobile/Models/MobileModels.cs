@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Microsoft.Maui.Graphics;
 
 namespace NET_Tutos.Mobile.Models;
@@ -206,7 +207,7 @@ public class TutorialDetail
     };
 }
 
-public class QuizItem
+public partial class QuizItem : ObservableObject
 {
     public int Id { get; set; }
     public string QuestionText { get; set; } = string.Empty;
@@ -217,9 +218,22 @@ public class QuizItem
     public string CorrectOption { get; set; } = "A";
     public string Explanation { get; set; } = string.Empty;
 
-    public string SelectedOption { get; set; } = string.Empty;
-    public bool IsAnswered { get; set; }
-    public bool IsCorrect => SelectedOption == CorrectOption;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCorrect))]
+    private string _selectedOption = string.Empty;
+
+    [ObservableProperty]
+    private bool _isAnswered;
+
+    public bool IsCorrect => string.Equals(SelectedOption, CorrectOption, StringComparison.OrdinalIgnoreCase);
+
+    [RelayCommand]
+    private void SelectOption(string option)
+    {
+        if (string.IsNullOrWhiteSpace(option)) return;
+        SelectedOption = option;
+        IsAnswered = true;
+    }
 }
 
 public class RoadmapModule

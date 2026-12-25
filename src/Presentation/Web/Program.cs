@@ -183,13 +183,33 @@ builder.Services.AddAntiforgery(options =>
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
+    options.ForwardLimit = 2;
+
+    // Trust loopback proxies by default; opt into private container CIDRs or explicit proxies via config.
+    if (builder.Configuration.GetValue<bool>("ForwardedHeaders:TrustPrivateNetworks"))
+    {
 #pragma warning disable ASPDEPR005
-    options.KnownNetworks.Clear();
+        options.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(System.Net.IPAddress.Parse("10.0.0.0"), 8));
+        options.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(System.Net.IPAddress.Parse("172.16.0.0"), 12));
+        options.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(System.Net.IPAddress.Parse("192.168.0.0"), 16));
 #pragma warning restore ASPDEPR005
-    options.KnownProxies.Clear();
+    }
+
+    var knownProxies = builder.Configuration["ForwardedHeaders:KnownProxies"];
+    if (!string.IsNullOrWhiteSpace(knownProxies))
+    {
+        foreach (var raw in knownProxies.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (System.Net.IPAddress.TryParse(raw, out var ip))
+            {
+                options.KnownProxies.Add(ip);
+            }
+        }
+    }
 });
 
 builder.Services.AddSingleton<IMarkdownService, MarkdownService>();
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<ITutorialService, TutorialService>();
 builder.Services.AddScoped<ILearningProgressService, LearningProgressService>();
 builder.Services.AddScoped<ICertificateService, CertificateService>();
@@ -680,6 +700,9 @@ app.MapGet("/api/tts/speak", async (string? text, string? lang, ITtsService tts,
     if (audio == null || audio.Length == 0) return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
     return Results.File(audio, "audio/mpeg", enableRangeProcessing: true);
 });
+
+// Lightweight liveness/readiness endpoint for container orchestrators and Kubernetes Helm probes
+app.MapGet("/healthz", () => Results.Ok(new { status = "Healthy", service = "web" })).AllowAnonymous();
 
 // Seed/Sync additional tutorials endpoint (Admin-only POST)
 app.MapPost("/api/admin/seed-tutorials", async (AppDbContext db) =>

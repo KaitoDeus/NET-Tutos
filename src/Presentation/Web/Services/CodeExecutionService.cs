@@ -63,9 +63,12 @@ public class CodeExecutionService : ICodeExecutionService
         );
 
     public async Task<CodeExecutionResponse> ExecuteAsync(string code, int timeoutMs = 4000)
+        => await ExecuteAsync(code, timeoutMs, skipCacheAndTelemetry: false);
+
+    private async Task<CodeExecutionResponse> ExecuteAsync(string code, int timeoutMs, bool skipCacheAndTelemetry)
     {
-        var result = await ExecuteInternalAsync(code, timeoutMs);
-        if (_kafkaProducer != null && !string.IsNullOrWhiteSpace(code))
+        var result = await ExecuteInternalAsync(code, timeoutMs, skipCacheAndTelemetry);
+        if (!skipCacheAndTelemetry && _kafkaProducer != null && !string.IsNullOrWhiteSpace(code))
         {
             var userId = _httpContextAccessor?.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
             var errSnippet = result.Error?.Length > 140 ? result.Error[..140] : result.Error;
@@ -89,7 +92,7 @@ public class CodeExecutionService : ICodeExecutionService
         return result;
     }
 
-    private async Task<CodeExecutionResponse> ExecuteInternalAsync(string code, int timeoutMs)
+    private async Task<CodeExecutionResponse> ExecuteInternalAsync(string code, int timeoutMs, bool skipCacheAndTelemetry)
     {
         if (string.IsNullOrWhiteSpace(code))
         {
@@ -102,7 +105,7 @@ public class CodeExecutionService : ICodeExecutionService
         }
 
         var securityError = ValidateSecurity(code);
-        bool isDeterministic = string.IsNullOrEmpty(securityError) && IsDeterministicCode(code);
+        bool isDeterministic = !skipCacheAndTelemetry && string.IsNullOrEmpty(securityError) && IsDeterministicCode(code);
         string? cacheKey = isDeterministic && _cacheService != null
             ? $"coderunner:exec:{HybridRedisCacheService.ComputeSha256Hash(code)}"
             : null;
@@ -159,9 +162,8 @@ public class CodeExecutionService : ICodeExecutionService
         }
 
         var stopwatch = Stopwatch.StartNew();
-        var originalOut = Console.Out;
-        var originalError = Console.Error;
-        using var stringWriter = new BoundedStringWriter(SandboxGuardrails.MaxOutputCharacters);
+        var stringWriter = new BoundedStringWriter(SandboxGuardrails.MaxOutputCharacters);
+        IDisposable? redirectScope = null;
         bool lockAcquired = false;
 
         try
@@ -187,9 +189,7 @@ public class CodeExecutionService : ICodeExecutionService
             }
 
             using var executionCts = new CancellationTokenSource(safeTimeoutMs);
-
-            Console.SetOut(stringWriter);
-            Console.SetError(stringWriter);
+            redirectScope = AsyncLocalConsoleRedirector.Redirect(stringWriter);
 
             var script = CSharpScript.Create(code, _defaultOptions);
             var diagnostics = script.Compile(executionCts.Token);
@@ -290,10 +290,10 @@ public class CodeExecutionService : ICodeExecutionService
         }
         finally
         {
+            stringWriter.StopCapturing();
+            redirectScope?.Dispose();
             if (lockAcquired)
             {
-                Console.SetOut(originalOut);
-                Console.SetError(originalError);
                 _executionLock.Release();
             }
         }
@@ -308,6 +308,12 @@ public class CodeExecutionService : ICodeExecutionService
         if (!string.IsNullOrEmpty(securityError))
         {
             response.CompileError = securityError;
+            return response;
+        }
+
+        if (SandboxGuardrails.ContainsHarnessTampering(userCode))
+        {
+            response.CompileError = "Từ chối thực thi: Mã giải pháp không được truy cập biến nội bộ của hệ thống chấm bài.";
             return response;
         }
 
@@ -388,11 +394,16 @@ public class CodeExecutionService : ICodeExecutionService
 
         foreach (var tc in testCases)
         {
-            // Build evaluation script
-            // Expect userCode has Solution.MethodName(...) or function call
+            if (!SandboxGuardrails.TryValidateHarnessArguments(tc.InputParameters, out var argError))
+            {
+                response.CompileError = argError;
+                return response;
+            }
+
+            // Build evaluation script without polluting shared cache or telemetry
             var harnessCode = BuildTestHarness(userCode, tc.InputParameters);
 
-            var execResult = await ExecuteAsync(harnessCode, timeoutMs);
+            var execResult = await ExecuteAsync(harnessCode, timeoutMs, skipCacheAndTelemetry: true);
 
             if (!execResult.IsSuccess && execResult.Error != null && execResult.Error.Contains("Lỗi biên dịch"))
             {
@@ -403,8 +414,8 @@ public class CodeExecutionService : ICodeExecutionService
             var actual = execResult.IsSuccess ? execResult.Output.Trim() : (execResult.Error ?? string.Empty);
             var expected = tc.ExpectedOutput.Trim();
 
-            // Check if matches
-            bool passed = execResult.IsSuccess && string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase);
+            // Check if matches consistently with CodeRunner microservice
+            bool passed = execResult.IsSuccess && string.Equals(actual, expected, StringComparison.Ordinal);
 
             if (passed)
             {
@@ -419,7 +430,7 @@ public class CodeExecutionService : ICodeExecutionService
                 Actual = tc.IsHidden ? (passed ? "Chính xác" : "Không khớp kết quả mong muốn") : actual,
                 Passed = passed,
                 IsHidden = tc.IsHidden,
-                Error = execResult.IsSuccess ? null : execResult.Error
+                Error = (execResult.IsSuccess || tc.IsHidden) ? null : execResult.Error
             });
         }
 

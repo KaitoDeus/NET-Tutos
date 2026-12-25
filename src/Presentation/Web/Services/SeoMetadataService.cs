@@ -143,18 +143,58 @@ public partial class SeoMetadataService : ISeoMetadataService
             return configuredBase.TrimEnd('/');
         }
 
-        var scheme = context.Request.Headers.TryGetValue("X-Forwarded-Proto", out var proto) && !string.IsNullOrWhiteSpace(proto)
+        var rawProto = context.Request.Headers.TryGetValue("X-Forwarded-Proto", out var proto) && !string.IsNullOrWhiteSpace(proto)
             ? proto.ToString().Split(',')[0].Trim()
             : context.Request.Scheme;
+        var scheme = string.Equals(rawProto, "https", StringComparison.OrdinalIgnoreCase) ? "https"
+            : string.Equals(rawProto, "http", StringComparison.OrdinalIgnoreCase) ? "http"
+            : context.Request.Scheme;
 
-        var host = context.Request.Headers.TryGetValue("X-Forwarded-Host", out var fwdHost) && !string.IsNullOrWhiteSpace(fwdHost)
-            ? fwdHost.ToString().Split(',')[0].Trim()
-            : (context.Request.Host.HasValue ? context.Request.Host.Value : "localhost:5000");
+        var fallbackHost = context.Request.Host.HasValue ? context.Request.Host.Value : "localhost:5000";
+        var host = fallbackHost;
+        if (context.Request.Headers.TryGetValue("X-Forwarded-Host", out var fwdHost) && !string.IsNullOrWhiteSpace(fwdHost))
+        {
+            var candidate = fwdHost.ToString().Split(',')[0].Trim();
+            var candidateHostname = candidate.Contains(':') ? candidate[..candidate.LastIndexOf(':')] : candidate;
+            if (IsAllowedForwardedHost(candidateHostname, context))
+            {
+                host = candidate;
+            }
+        }
+
         if (host.Equals("web:5000", StringComparison.OrdinalIgnoreCase))
         {
             host = "localhost:5000";
         }
         return $"{scheme}://{host}";
+    }
+
+    private static bool IsAllowedForwardedHost(string hostname, HttpContext context)
+    {
+        if (string.IsNullOrWhiteSpace(hostname)) return false;
+
+        if (hostname.Equals(context.Request.Host.Host, StringComparison.OrdinalIgnoreCase) ||
+            hostname.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
+            hostname.Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase) ||
+            hostname.Equals("[::1]", StringComparison.OrdinalIgnoreCase) ||
+            hostname.Equals("web", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        var allowedEnv = Environment.GetEnvironmentVariable("SEO_ALLOWED_HOSTS");
+        if (!string.IsNullOrWhiteSpace(allowedEnv))
+        {
+            foreach (var entry in allowedEnv.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (hostname.Equals(entry, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private static (string ViPath, string EnPath) ResolveBilingualPaths(

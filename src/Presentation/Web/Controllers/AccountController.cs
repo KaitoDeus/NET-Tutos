@@ -15,19 +15,22 @@ public class AccountController : Controller
     private readonly ILearningProgressService _progressService;
     private readonly INotificationService _notificationService;
     private readonly ExternalOAuthConfig _oauthConfig;
+    private readonly IEmailSender? _emailSender;
 
     public AccountController(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
         ILearningProgressService progressService,
         INotificationService notificationService,
-        ExternalOAuthConfig? oauthConfig = null)
+        ExternalOAuthConfig? oauthConfig = null,
+        IEmailSender? emailSender = null)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _progressService = progressService;
         _notificationService = notificationService;
         _oauthConfig = oauthConfig ?? new ExternalOAuthConfig();
+        _emailSender = emailSender;
     }
 
     // GET: /Account/Register
@@ -188,11 +191,23 @@ public class AccountController : Controller
         }
 
         // Never leak account existence or reset tokens in HTTP responses;
-        // out-of-band email delivery (IEmailSender) should dispatch the link in production.
+        // dispatch reset link strictly via out-of-band IEmailSender when configured.
         var user = await _userManager.FindByEmailAsync(model.Email);
         if (user != null)
         {
-            _ = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            if (_emailSender?.IsConfigured == true)
+            {
+                var resetLink = Url.Action("ResetPassword", "Account", new { email = model.Email, token }, Request.Scheme);
+                if (!string.IsNullOrEmpty(resetLink))
+                {
+                    var encodedLink = System.Net.WebUtility.HtmlEncode(resetLink);
+                    await _emailSender.SendEmailAsync(
+                        model.Email,
+                        "NET-Tutos Password Reset",
+                        $"<p>Reset your NET-Tutos password using the link below:</p><p><a href=\"{encodedLink}\">Reset Password</a></p>");
+                }
+            }
         }
 
         ViewBag.SubmittedEmail = model.Email;

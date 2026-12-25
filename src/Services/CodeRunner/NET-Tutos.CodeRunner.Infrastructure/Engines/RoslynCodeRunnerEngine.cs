@@ -57,9 +57,8 @@ public class RoslynCodeRunnerEngine : ICodeRunnerEngine
         int safeTimeoutMs = SandboxGuardrails.ClampTimeoutMs(timeoutMs);
 
         var stopwatch = Stopwatch.StartNew();
-        var originalOut = Console.Out;
-        var originalError = Console.Error;
-        using var stringWriter = new BoundedStringWriter(SandboxGuardrails.MaxOutputCharacters);
+        var stringWriter = new BoundedStringWriter(SandboxGuardrails.MaxOutputCharacters);
+        IDisposable? redirectScope = null;
         bool lockAcquired = false;
 
         try
@@ -84,9 +83,7 @@ public class RoslynCodeRunnerEngine : ICodeRunnerEngine
             }
 
             using var executionCts = new CancellationTokenSource(safeTimeoutMs);
-
-            Console.SetOut(stringWriter);
-            Console.SetError(stringWriter);
+            redirectScope = AsyncLocalConsoleRedirector.Redirect(stringWriter);
 
             var script = CSharpScript.Create(code, _defaultOptions);
             var diagnostics = script.Compile(executionCts.Token);
@@ -182,10 +179,10 @@ public class RoslynCodeRunnerEngine : ICodeRunnerEngine
         }
         finally
         {
+            stringWriter.StopCapturing();
+            redirectScope?.Dispose();
             if (lockAcquired)
             {
-                Console.SetOut(originalOut);
-                Console.SetError(originalError);
                 _executionLock.Release();
             }
         }
@@ -213,10 +210,23 @@ public class RoslynCodeRunnerEngine : ICodeRunnerEngine
             return response;
         }
 
+        if (SandboxGuardrails.ContainsHarnessTampering(request.SolutionCode))
+        {
+            response.CompileError = "Từ chối thực thi: Mã giải pháp không được truy cập biến nội bộ của hệ thống chấm bài.";
+            return response;
+        }
+
         int passedCount = 0;
 
         foreach (var tc in request.TestCases)
         {
+            if (!SandboxGuardrails.TryValidateHarnessArguments(tc.InputParameters, out var argError))
+            {
+                response.CompileError = argError;
+                response.ExecutionTimeMs = stopwatch.ElapsedMilliseconds;
+                return response;
+            }
+
             var harnessCode = BuildTestHarness(request.SolutionCode, tc.InputParameters);
             var execResult = await ExecuteAsync(harnessCode, timeoutMs: 3000);
 
@@ -241,7 +251,7 @@ public class RoslynCodeRunnerEngine : ICodeRunnerEngine
                 Actual = tc.IsHidden ? (passed ? "Chính xác" : "Không khớp kết quả mong muốn") : actual,
                 Passed = passed,
                 IsHidden = tc.IsHidden,
-                Error = execResult.IsSuccess ? null : execResult.Error
+                Error = (execResult.IsSuccess || tc.IsHidden) ? null : execResult.Error
             });
         }
 

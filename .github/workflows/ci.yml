@@ -165,3 +165,44 @@ jobs:
         name: test-results-and-coverage
         path: ./TestResults
         retention-days: 14
+
+  vscode-extension:
+    name: Build & Test (VS Code Atus Extension)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: extensions/vscode-atus
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v7
+
+    - name: Setup Node.js 22
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+        cache: 'npm'
+        cache-dependency-path: extensions/vscode-atus/package-lock.json
+
+    - name: Install Dependencies
+      run: npm ci
+
+    - name: Typecheck
+      run: npm run lint
+
+    - name: Compile & Run Node Tests
+      run: npm test
+
+  helm-lint:
+    name: Lint Helm Chart
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v7
+
+    - name: Setup Helm
+      uses: azure/setup-helm@v5
+
+    - name: Strict Helm Lint & Template Render
+      run: |
+        helm lint deploy/helm/nettutos --strict
+        helm template nettutos deploy/helm/nettutos > /tmp/nettutos-rendered.yaml

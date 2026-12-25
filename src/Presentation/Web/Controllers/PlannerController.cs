@@ -55,6 +55,7 @@ public class PlannerController : Controller
     // POST: /Planner/ToggleItem
     [HttpPost]
     [Authorize]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> ToggleItem(int itemId)
     {
         string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);

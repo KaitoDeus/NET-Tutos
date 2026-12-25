@@ -554,6 +554,12 @@ Nguyên tắc cốt lõi:
             sb.AppendLine("```");
         }
 
+        if (!string.IsNullOrWhiteSpace(ragContext))
+        {
+            sb.AppendLine();
+            sb.AppendLine(ragContext);
+        }
+
         return sb.ToString();
     }
 
@@ -1587,9 +1593,14 @@ CRITICAL RULES:
                 }
             };
 
-            var url = $"https://generativelanguage.googleapis.com/v1beta/models/{_model}:generateContent?key={_apiKey}";
+            var url = $"https://generativelanguage.googleapis.com/v1beta/models/{_model}:generateContent";
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3.5));
-            var httpRes = await _httpClient.PostAsJsonAsync(url, requestBody, cts.Token);
+            using var reqMsg = new HttpRequestMessage(HttpMethod.Post, url)
+            {
+                Content = JsonContent.Create(requestBody)
+            };
+            reqMsg.Headers.Add("x-goog-api-key", _apiKey);
+            var httpRes = await _httpClient.SendAsync(reqMsg, cts.Token);
             if (!httpRes.IsSuccessStatusCode)
             {
                 _logger.LogWarning("Gemini code completion failed with status {Status}. Falling back to rule engine.", httpRes.StatusCode);
@@ -1597,8 +1608,7 @@ CRITICAL RULES:
             }
 
             var jsonNode = await httpRes.Content.ReadFromJsonAsync<JsonNode>(cancellationToken: cts.Token);
-            var rawText = jsonNode?["candidates"]?[0]?["content"]?[0]?["parts"]?[0]?["text"]?.GetValue<string>()
-                ?? jsonNode?["candidates"]?[0]?["content"]?["parts"]?[0]?["text"]?.GetValue<string>()
+            var rawText = jsonNode?["candidates"]?[0]?["content"]?["parts"]?[0]?["text"]?.GetValue<string>()
                 ?? string.Empty;
 
             // Strip any unexpected markdown formatting

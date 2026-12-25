@@ -31,6 +31,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<ProjectSubmission> ProjectSubmissions => Set<ProjectSubmission>();
     public DbSet<InterviewFlashcard> InterviewFlashcards => Set<InterviewFlashcard>();
     public DbSet<UserFlashcardProgress> UserFlashcardProgresses => Set<UserFlashcardProgress>();
+    public DbSet<FlashcardReviewReceipt> FlashcardReviewReceipts => Set<FlashcardReviewReceipt>();
     public DbSet<StudyPlan> StudyPlans => Set<StudyPlan>();
     public DbSet<StudyPlanItem> StudyPlanItems => Set<StudyPlanItem>();
     public DbSet<DeveloperProfile> DeveloperProfiles => Set<DeveloperProfile>();
@@ -358,6 +359,15 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
                   .WithMany()
                   .HasForeignKey(p => p.UserId)
                   .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // FlashcardReviewReceipt configurations (persistent batch replay protection)
+        modelBuilder.Entity<FlashcardReviewReceipt>(entity =>
+        {
+            entity.HasKey(r => r.Id);
+            entity.HasIndex(r => new { r.UserId, r.ClientReviewId }).IsUnique();
+            entity.Property(r => r.UserId).IsRequired().HasMaxLength(450);
+            entity.Property(r => r.ClientReviewId).IsRequired().HasMaxLength(128);
         });
 
         // StudyPlan configurations

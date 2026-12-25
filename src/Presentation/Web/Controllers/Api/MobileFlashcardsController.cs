@@ -209,9 +209,27 @@ public class MobileFlashcardsController : ControllerBase
         int duplicateSkipped = 0;
         int totalXpEarned = 0;
 
+        var incomingIds = request.Reviews
+            .Take(200)
+            .Select(r => r.ClientReviewId?.Trim())
+            .Where(id => !string.IsNullOrWhiteSpace(id))
+            .Select(id => id!)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var persistedIds = incomingIds.Count > 0
+            ? (await _context.FlashcardReviewReceipts
+                .AsNoTracking()
+                .Where(r => r.UserId == userId && incomingIds.Contains(r.ClientReviewId))
+                .Select(r => r.ClientReviewId)
+                .ToListAsync())
+                .ToHashSet(StringComparer.OrdinalIgnoreCase)
+            : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var item in request.Reviews.Take(200))
         {
-            if (!string.IsNullOrWhiteSpace(item.ClientReviewId) && !seenClientIds.Add(item.ClientReviewId))
+            var clientId = item.ClientReviewId?.Trim();
+            if (!string.IsNullOrWhiteSpace(clientId) && (!seenClientIds.Add(clientId) || persistedIds.Contains(clientId)))
             {
                 duplicateSkipped++;
                 continue;
@@ -223,6 +241,17 @@ public class MobileFlashcardsController : ControllerBase
             if (reviewResult.Success)
             {
                 totalXpEarned += reviewResult.XpEarned;
+                if (!string.IsNullOrWhiteSpace(clientId))
+                {
+                    _context.FlashcardReviewReceipts.Add(new FlashcardReviewReceipt
+                    {
+                        UserId = userId,
+                        ClientReviewId = clientId,
+                        FlashcardId = item.FlashcardId,
+                        ProcessedAtUtc = DateTime.UtcNow
+                    });
+                    persistedIds.Add(clientId);
+                }
             }
 
             itemResults.Add(new MobileBatchFlashcardReviewItemResult
@@ -239,6 +268,8 @@ public class MobileFlashcardsController : ControllerBase
                     : null
             });
         }
+
+        await _context.SaveChangesAsync();
 
         var user = await _userManager.FindByIdAsync(userId);
         int processedCount = itemResults.Count(r => r.IsSuccess);

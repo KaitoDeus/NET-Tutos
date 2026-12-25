@@ -218,9 +218,10 @@ public sealed class OfflineFlashcardStore
         try
         {
             var currentOutbox = await ReadJsonListUnsafeAsync<QueuedFlashcardReview>(_outboxFilePath, cancellationToken).ConfigureAwait(false);
+            // Retain every unsynced item so empty/partial server acknowledgements never wipe the queue.
             var remaining = syncedIds.Count > 0
                 ? currentOutbox.Where(q => !syncedIds.Contains(q.ClientReviewId)).ToList()
-                : new List<QueuedFlashcardReview>();
+                : currentOutbox;
 
             await WriteJsonListUnsafeAsync(_outboxFilePath, remaining, cancellationToken).ConfigureAwait(false);
 

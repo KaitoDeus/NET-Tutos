@@ -117,7 +117,7 @@ public class AiTutorController : Controller
     [HttpPost("/AiTutor/Conversations")]
     [HttpPost("/AiTutor/CreateConversation")]
     [Authorize]
-    [IgnoreAntiforgeryToken]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateConversation([FromBody] AiCreateConversationRequest? request)
     {
         var user = await _userManager.GetUserAsync(User);
@@ -133,7 +133,7 @@ public class AiTutorController : Controller
     [HttpPut("/AiTutor/UpdateTitle/{id:guid}")]
     [HttpPost("/AiTutor/UpdateTitle/{id:guid}")]
     [Authorize]
-    [IgnoreAntiforgeryToken]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateTitle(Guid id, [FromBody] AiUpdateTitleRequest request)
     {
         if (request == null || string.IsNullOrWhiteSpace(request.Title))
@@ -159,7 +159,7 @@ public class AiTutorController : Controller
     [HttpPut("/AiTutor/TogglePin/{id:guid}")]
     [HttpPost("/AiTutor/TogglePin/{id:guid}")]
     [Authorize]
-    [IgnoreAntiforgeryToken]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> TogglePin(Guid id, [FromBody] AiTogglePinRequest request)
     {
         var user = await _userManager.GetUserAsync(User);
@@ -175,7 +175,7 @@ public class AiTutorController : Controller
     [HttpDelete("/AiTutor/DeleteConversation/{id:guid}")]
     [HttpPost("/AiTutor/DeleteConversation/{id:guid}")]
     [Authorize]
-    [IgnoreAntiforgeryToken]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConversation(Guid id)
     {
         var user = await _userManager.GetUserAsync(User);
@@ -211,6 +211,17 @@ public class AiTutorController : Controller
             return Unauthorized(new { success = false, requireLogin = true, message = "Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại." });
         }
 
+        // Enforce antiforgery for authenticated cookie sessions while keeping unauthenticated callers returning 401
+        var antiforgery = HttpContext.RequestServices.GetRequiredService<Microsoft.AspNetCore.Antiforgery.IAntiforgery>();
+        try
+        {
+            await antiforgery.ValidateRequestAsync(HttpContext);
+        }
+        catch (Microsoft.AspNetCore.Antiforgery.AntiforgeryValidationException)
+        {
+            return BadRequest(new { success = false, message = "Yêu cầu không hợp lệ (CSRF token missing or invalid)." });
+        }
+
         // Ensure conversation exists or create a new one for this user
         if (!request.ConversationId.HasValue || request.ConversationId.Value == Guid.Empty)
         {
@@ -237,7 +248,6 @@ public class AiTutorController : Controller
 
     // POST: /AiTutor/ChatStream (Server-Sent Events)
     [HttpPost("/AiTutor/ChatStream")]
-    [IgnoreAntiforgeryToken]
     public async Task ChatStream([FromBody] AiTutorChatRequest request, CancellationToken cancellationToken)
     {
         Response.ContentType = "text/event-stream; charset=utf-8";

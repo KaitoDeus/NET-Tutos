@@ -141,10 +141,37 @@ public partial class SettingsViewModel : BaseViewModel
     [RelayCommand]
     private async Task ClearCacheAsync()
     {
-        // Clear temporary preferences cache if needed
         ShowStatus("Đang dọn dẹp bộ nhớ đệm...");
-        await Task.Delay(300);
-        ShowStatus("Đã làm sạch bộ nhớ đệm ứng dụng thành công.");
+        try
+        {
+            int removedFiles = await Task.Run(() =>
+            {
+                int count = 0;
+                var cacheDir = FileSystem.CacheDirectory;
+                if (Directory.Exists(cacheDir))
+                {
+                    foreach (var file in Directory.EnumerateFiles(cacheDir, "*", SearchOption.AllDirectories))
+                    {
+                        try
+                        {
+                            File.Delete(file);
+                            count++;
+                        }
+                        catch
+                        {
+                            // Ignore transient locked files
+                        }
+                    }
+                }
+                return count;
+            });
+
+            ShowStatus($"Đã làm sạch bộ nhớ đệm ({removedFiles} tệp tạm).");
+        }
+        catch (Exception ex)
+        {
+            ShowStatus($"Không thể dọn bộ nhớ đệm: {ex.Message}");
+        }
     }
 
     [RelayCommand]

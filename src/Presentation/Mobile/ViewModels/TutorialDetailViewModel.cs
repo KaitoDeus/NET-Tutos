@@ -157,4 +157,10 @@ public partial class TutorialDetailViewModel : BaseViewModel, IQueryAttributable
             await Shell.Current.GoToAsync($"tutorialdetail?slug={Tutorial.NextTutorial.Slug}");
         }
     }
+
+    [RelayCommand]
+    public async Task GoBackAsync()
+    {
+        await Shell.Current.GoToAsync("..");
+    }
 }

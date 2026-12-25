@@ -89,3 +89,20 @@ public class UserFlashcardProgress
 
     public bool IsMastered { get; set; } = false;
 }
+
+public class FlashcardReviewReceipt
+{
+    public int Id { get; set; }
+
+    [Required]
+    [MaxLength(450)]
+    public string UserId { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(128)]
+    public string ClientReviewId { get; set; } = string.Empty;
+
+    public int FlashcardId { get; set; }
+
+    public DateTime ProcessedAtUtc { get; set; } = DateTime.UtcNow;
+}

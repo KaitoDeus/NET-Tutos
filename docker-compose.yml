@@ -162,6 +162,16 @@ services:
       - Logging__LogLevel__Microsoft.AspNetCore.Antiforgery=Critical
       - Logging__LogLevel__Microsoft.AspNetCore.DataProtection=Error
       - DATAPROTECTION_KEYS_PATH=/app/.keys
+      - ForwardedHeaders__TrustPrivateNetworks=true
+      - MobileAuth__SecretKey=${MOBILE_AUTH_SECRET_KEY:-}
+      - PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-}
+      - SEO_ALLOWED_HOSTS=${SEO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      - Email__SmtpHost=${SMTP_HOST:-}
+      - Email__SmtpPort=${SMTP_PORT:-587}
+      - Email__UseSsl=${SMTP_USE_SSL:-true}
+      - Email__Username=${SMTP_USERNAME:-}
+      - Email__Password=${SMTP_PASSWORD:-}
+      - Email__FromAddress=${SMTP_FROM_ADDRESS:-}
       - Services__CodeRunner__Url=http://coderunner:8080
       - Services__Gamification__Url=http://gamification:8080
       - Services__AiTutor__Url=http://aitutor:8080
@@ -215,6 +225,7 @@ services:
       - "--storage.tsdb.path=/prometheus"
       - "--storage.tsdb.retention.time=15d"
       - "--web.enable-lifecycle"
+      - "--web.enable-remote-write-receiver"
     ports:
       - "9090:9090"
     volumes:

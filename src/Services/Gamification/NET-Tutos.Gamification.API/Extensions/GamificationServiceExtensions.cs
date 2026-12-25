@@ -12,8 +12,9 @@ public static class GamificationServiceExtensions
 {
     public static IServiceCollection AddGamificationInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        // 1. Persistence
-        var postgresConn = configuration.GetConnectionString("PostgreSqlConnection");
+        // 1. Persistence (supports Docker Compose key and Aspire resource reference key)
+        var postgresConn = configuration.GetConnectionString("PostgreSqlConnection")
+            ?? configuration.GetConnectionString("gamification-db");
         services.AddDbContext<GamificationDbContext>(options =>
         {
             if (!string.IsNullOrEmpty(postgresConn))
@@ -29,15 +30,32 @@ public static class GamificationServiceExtensions
         services.AddScoped<IGamificationDbContext>(sp => sp.GetRequiredService<GamificationDbContext>());
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
 
-        // 2. Messaging with MassTransit & RabbitMQ
-        var rabbitMqHost = configuration["RabbitMQ:Host"] ?? "localhost";
+        // 2. Messaging with MassTransit & RabbitMQ (supports explicit host or Aspire URI connection string)
+        var rabbitConnStr = configuration.GetConnectionString("rabbitmq");
+        var rabbitMqHost = configuration["RabbitMQ:Host"];
+        string rabbitUser = "guest";
+        string rabbitPass = "guest";
+        string rabbitVHost = "/";
+        if (string.IsNullOrWhiteSpace(rabbitMqHost) && !string.IsNullOrWhiteSpace(rabbitConnStr) && Uri.TryCreate(rabbitConnStr, UriKind.Absolute, out var rabbitUri))
+        {
+            rabbitMqHost = rabbitUri.Host;
+            if (!string.IsNullOrWhiteSpace(rabbitUri.UserInfo))
+            {
+                var creds = rabbitUri.UserInfo.Split(':', 2);
+                rabbitUser = Uri.UnescapeDataString(creds[0]);
+                if (creds.Length > 1) rabbitPass = Uri.UnescapeDataString(creds[1]);
+            }
+            var path = rabbitUri.AbsolutePath.Trim('/');
+            if (!string.IsNullOrEmpty(path)) rabbitVHost = path;
+        }
+
         services.AddMassTransit(x =>
         {
             x.AddConsumer<ChallengeSolvedConsumer>();
             x.AddConsumer<LessonCompletedConsumer>();
             x.AddConsumer<ExamPassedConsumer>();
 
-            if (configuration.GetValue<bool>("UseInMemoryBus", false) || string.IsNullOrEmpty(configuration["RabbitMQ:Host"]))
+            if (configuration.GetValue<bool>("UseInMemoryBus", false) || string.IsNullOrWhiteSpace(rabbitMqHost))
             {
                 x.UsingInMemory((context, cfg) =>
                 {
@@ -48,10 +66,10 @@ public static class GamificationServiceExtensions
             {
                 x.UsingRabbitMq((context, cfg) =>
                 {
-                    cfg.Host(rabbitMqHost, "/", h =>
+                    cfg.Host(rabbitMqHost, rabbitVHost, h =>
                     {
-                        h.Username("guest");
-                        h.Password("guest");
+                        h.Username(rabbitUser);
+                        h.Password(rabbitPass);
                     });
                     cfg.ConfigureEndpoints(context);
                 });

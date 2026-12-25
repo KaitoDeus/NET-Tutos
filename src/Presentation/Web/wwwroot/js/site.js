@@ -1,3 +1,30 @@
+// Attach antiforgery token automatically to same-origin mutating fetch() requests
+(function () {
+    const originalFetch = window.fetch;
+    if (typeof originalFetch !== 'function') return;
+
+    window.fetch = function (input, init) {
+        const opts = init ? { ...init } : {};
+        const method = (opts.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
+        if (method === 'POST' || method === 'PUT' || method === 'DELETE' || method === 'PATCH') {
+            const urlStr = typeof input === 'string' ? input : (input instanceof URL ? input.toString() : input.url);
+            const isSameOrigin = !/^https?:\/\//i.test(urlStr) || urlStr.startsWith(window.location.origin);
+            if (isSameOrigin) {
+                const token = document.querySelector('meta[name="request-verification-token"]')?.getAttribute('content')
+                    || document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+                if (token) {
+                    const headers = new Headers(opts.headers || (input instanceof Request ? input.headers : undefined));
+                    if (!headers.has('RequestVerificationToken')) {
+                        headers.set('RequestVerificationToken', token);
+                    }
+                    opts.headers = headers;
+                }
+            }
+        }
+        return originalFetch.call(this, input, opts);
+    };
+})();
+
 // Dark/Light Theme Switcher
 document.addEventListener('DOMContentLoaded', () => {
     const themeToggleBtn = document.getElementById('themeToggleBtn');
