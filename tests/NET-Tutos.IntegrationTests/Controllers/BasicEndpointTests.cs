@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using Microsoft.Extensions.DependencyInjection;
 using NET_Tutos.Models.ViewModels;
 using Xunit;
 
@@ -430,17 +431,27 @@ public class BasicEndpointTests : IClassFixture<CustomWebApplicationFactory>
     [Fact]
     public async Task Phase21_NeuralEmbeddingsAndPgVectorHybridSearch_SyncsAndQueriesKnowledgeBase()
     {
-        // Act
-        var syncResp = await _client.PostAsync("/api/search/embeddings/sync", content: null);
+        // Arrange: unauthenticated sync calls must be rejected
+        var noRedirectClient = _factory.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+        var anonSyncResp = await noRedirectClient.PostAsync("/api/search/embeddings/sync", content: null);
+        anonSyncResp.StatusCode.Should().BeOneOf(HttpStatusCode.Redirect, HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden);
+
+        // Act: trigger sync directly through service scope, then query public read endpoints
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var search = scope.ServiceProvider.GetRequiredService<NET_Tutos.Services.ISemanticCurriculumSearchService>();
+            var sync = await search.SyncKnowledgeEmbeddingsAsync(forceRebuild: false, CancellationToken.None);
+            sync.Success.Should().BeTrue();
+            sync.NeuralDimensions.Should().Be(768);
+        }
+
         var statusResp = await _client.GetAsync("/api/search/embeddings/status");
         var knowledgeResp = await _client.GetAsync("/api/search/knowledge?q=bat+dong+bo+async+await&top=5");
 
         // Assert
-        syncResp.EnsureSuccessStatusCode();
-        var syncJson = await syncResp.Content.ReadAsStringAsync();
-        syncJson.Should().Contain("\"success\":true");
-        syncJson.Should().Contain("\"neuralDimensions\":768");
-
         statusResp.EnsureSuccessStatusCode();
         var statusJson = await statusResp.Content.ReadAsStringAsync();
         statusJson.Should().Contain("\"persistedEmbeddingsCount\":");
@@ -631,16 +642,11 @@ public class BasicEndpointTests : IClassFixture<CustomWebApplicationFactory>
             AllowAutoRedirect = false
         });
 
-        // Act - Admin security boundary
+        // Act - Admin security boundary for both FreezeOverview and health-matrix API
         var freezeResp = await noRedirectClient.GetAsync("/Admin/FreezeOverview");
-        freezeResp.StatusCode.Should().BeOneOf(HttpStatusCode.Redirect, HttpStatusCode.Unauthorized);
+        freezeResp.StatusCode.Should().BeOneOf(HttpStatusCode.Redirect, HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden);
 
-        // Act - Anonymous health-matrix API
-        var healthResp = await _client.GetAsync("/api/admin/system/health-matrix");
-        healthResp.EnsureSuccessStatusCode();
-        var healthJson = await healthResp.Content.ReadAsStringAsync();
-        healthJson.Should().Contain("\"services\":");
-        healthJson.Should().Contain("CodeRunner Microservice");
-        healthJson.Should().Contain("YARP Gateway");
+        var healthResp = await noRedirectClient.GetAsync("/api/admin/system/health-matrix");
+        healthResp.StatusCode.Should().BeOneOf(HttpStatusCode.Redirect, HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden);
     }
 }

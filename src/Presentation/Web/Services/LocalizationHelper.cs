@@ -432,15 +432,6 @@ public static class LocalizationHelper
             {
                 return transByTitle.TitleEn;
             }
-
-            foreach (var kvp in TutorialByTitleTranslations)
-            {
-                var prefix = kvp.Key.Split(':')[0].Trim();
-                if (tut.Title.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                {
-                    return kvp.Value.TitleEn;
-                }
-            }
         }
 
         return tut.Title ?? string.Empty;
@@ -466,15 +457,6 @@ public static class LocalizationHelper
             if (TutorialByTitleTranslations.TryGetValue(normalizedTitle, out var transByTitle))
             {
                 return transByTitle.SummaryEn;
-            }
-
-            foreach (var kvp in TutorialByTitleTranslations)
-            {
-                var prefix = kvp.Key.Split(':')[0].Trim();
-                if (tut.Title.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                {
-                    return kvp.Value.SummaryEn;
-                }
             }
         }
 

@@ -91,37 +91,11 @@ public static class DbInitializer
             }
         }
 
-        // Seed Coding Challenges if none exist
-        if (!await context.CodingChallenges.AnyAsync())
-        {
-            await SeedCodingChallengesAsync(context);
-        }
-
-        // Seed Initial Discussions and Badges if none exist
-        if (!await context.DiscussionComments.AnyAsync())
-        {
-            await SeedInitialDiscussionsAndBadgesAsync(context, userManager);
-        }
-
-        // Seed Capstone Projects if none exist
-        if (!await context.CapstoneProjects.AnyAsync())
-        {
-            await SeedCapstoneProjectsAsync(context);
-        }
-
-        // Seed Interview Flashcards if none exist
-        if (!await context.InterviewFlashcards.AnyAsync())
-        {
-            await InterviewFlashcardSeeder.SeedInterviewFlashcardsAsync(context);
-        }
-
-        // Check if data already exists
+        // Check if core catalog data already exists before running dependent seeders
         if (await context.Categories.AnyAsync())
         {
-            // Seed Mock Users if not already populated (e.g. on existing database)
             await AdditionalTutorialSeeder.SeedAdditionalTutorialsAsync(context);
-
-            // Seed Mock Users if not already populated (e.g. on existing database)
+            await EnsureSupplementalDataSeededAsync(context, userManager);
             await MockUserSeeder.SeedMockUsersAsync(context, roleManager, targetCount: 1000);
             return; // DB has been seeded
         }
@@ -1311,17 +1285,40 @@ public class UsersController : ControllerBase
         await context.SaveChangesAsync();
         #endregion
 
-        // Seed 1000 Mock Users on fresh DB initialization
-        await AdditionalTutorialSeeder.SeedAdditionalTutorialsAsync(context);
+        // Seed dependent data now that categories and tutorials exist
+        await EnsureSupplementalDataSeededAsync(context, userManager);
 
-            // Seed Mock Users if not already populated (e.g. on existing database)
-            await MockUserSeeder.SeedMockUsersAsync(context, roleManager, targetCount: 1000);
+        // Seed Mock Users if not already populated (e.g. on existing database)
+        await MockUserSeeder.SeedMockUsersAsync(context, roleManager, targetCount: 1000);
+    }
+
+    private static async Task EnsureSupplementalDataSeededAsync(AppDbContext context, UserManager<ApplicationUser> userManager)
+    {
+        if (!await context.CodingChallenges.AnyAsync())
+        {
+            await SeedCodingChallengesAsync(context);
+        }
+
+        if (!await context.DiscussionComments.AnyAsync())
+        {
+            await SeedInitialDiscussionsAndBadgesAsync(context, userManager);
+        }
+
+        if (!await context.CapstoneProjects.AnyAsync())
+        {
+            await SeedCapstoneProjectsAsync(context);
+        }
+
+        if (!await context.InterviewFlashcards.AnyAsync())
+        {
+            await InterviewFlashcardSeeder.SeedInterviewFlashcardsAsync(context);
+        }
     }
 
     private static async Task SeedCodingChallengesAsync(AppDbContext context)
     {
         var catCsharp = await context.Categories.FirstOrDefaultAsync(c => c.Slug == "csharp-co-ban");
-        var catLinq = await context.Categories.FirstOrDefaultAsync(c => c.Slug == "linq-efcore");
+        var catLinq = await context.Categories.FirstOrDefaultAsync(c => c.Slug == "oop-csharp-nang-cao");
 
         var challenge1 = new CodingChallenge
         {
@@ -2250,7 +2247,7 @@ Viết hàm `Fibonacci(int n)` trả về số Fibonacci thứ $n$.
 
     private static async Task SeedCapstoneProjectsAsync(AppDbContext context)
     {
-        var catWeb = await context.Categories.FirstOrDefaultAsync(c => c.Slug == "aspnet-core-mvc")
+        var catWeb = await context.Categories.FirstOrDefaultAsync(c => c.Slug == "aspnet-core-mvc-api")
             ?? await context.Categories.OrderBy(c => c.OrderIndex).FirstOrDefaultAsync();
 
         if (catWeb == null) return;

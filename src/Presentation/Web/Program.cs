@@ -632,7 +632,7 @@ app.MapPost("/api/search/embeddings/sync", async (bool? force, ISemanticCurricul
 {
     var sync = await search.SyncKnowledgeEmbeddingsAsync(force ?? false, ct);
     return Results.Ok(sync);
-});
+}).RequireAuthorization(policy => policy.RequireRole("Admin"));
 
 // Personalized Adaptive Learning Recommendations powered by Kafka Telemetry + Semantic RAG
 app.MapGet("/api/adaptive/recommendations", async (HttpContext http, IAdaptiveLearningService adaptive, CancellationToken ct) =>
@@ -681,13 +681,13 @@ app.MapGet("/api/tts/speak", async (string? text, string? lang, ITtsService tts,
     return Results.File(audio, "audio/mpeg", enableRangeProcessing: true);
 });
 
-// Seed/Sync additional tutorials endpoint
-app.MapGet("/api/admin/seed-tutorials", async (AppDbContext db) =>
+// Seed/Sync additional tutorials endpoint (Admin-only POST)
+app.MapPost("/api/admin/seed-tutorials", async (AppDbContext db) =>
 {
     await AdditionalTutorialSeeder.SeedAdditionalTutorialsAsync(db);
     var count = await db.Tutorials.CountAsync();
     return Results.Ok(new { message = "Seeded successfully", totalTutorials = count });
-});
+}).RequireAuthorization(policy => policy.RequireRole("Admin"));
 
 // Bilingual friendly routes for tutorials: /lessons/{slug}, /tutorials/{slug}, /bai-hoc/{slug}
 app.MapControllerRoute(

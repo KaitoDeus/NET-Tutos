@@ -13,6 +13,7 @@ public class MarkdownService : IMarkdownService
             .UseAdvancedExtensions()
             .UseBootstrap()
             .UseEmojiAndSmiley()
+            .DisableHtml()
             .Build();
     }
 
@@ -75,6 +76,13 @@ public class MarkdownService : IMarkdownService
         html = Regex.Replace(html, @"<span class=""math"">\\\(O\(([^)]*)\)\\\)</span>", "<code>O($1)</code>");
         html = Regex.Replace(html, @"<span class=""math"">\\\((.*?)\\\)</span>", "<code>$1</code>");
         html = Regex.Replace(html, @"<div class=""math"">\\\[(.*?)\\\]</div>", "<pre><code>$1</code></pre>");
+
+        // Neutralize unsafe URI schemes in rendered links
+        html = Regex.Replace(
+            html,
+            @"href\s*=\s*([""'])\s*(?:javascript|vbscript|data)\s*:[^""']*\1",
+            "href=$1#$1",
+            RegexOptions.IgnoreCase);
 
         // Remove any orphan backslashes attached to parentheses
         html = html.Replace(@"\(", "").Replace(@"\)", "");

@@ -140,7 +140,7 @@ public class AccountController : Controller
             return View(model);
         }
 
-        var result = await _signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, lockoutOnFailure: false);
+        var result = await _signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, lockoutOnFailure: true);
         if (result.Succeeded)
         {
             TempData["SuccessMessage"] = isEn
@@ -152,6 +152,14 @@ public class AccountController : Controller
                 return Redirect(model.ReturnUrl);
             }
             return RedirectToAction("Profile");
+        }
+
+        if (result.IsLockedOut)
+        {
+            ModelState.AddModelError(string.Empty, isEn
+                ? "Account is temporarily locked due to too many failed attempts. Please try again later."
+                : "Tài khoản tạm thời bị khóa do đăng nhập sai quá nhiều lần. Vui lòng thử lại sau.");
+            return View(model);
         }
 
         ModelState.AddModelError(string.Empty, isEn ? "Incorrect email or password." : "Email hoặc mật khẩu không chính xác.");
@@ -174,24 +182,17 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
     {
-        bool isEn = HttpContext.IsEnglish();
-
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
+        // Never leak account existence or reset tokens in HTTP responses;
+        // out-of-band email delivery (IEmailSender) should dispatch the link in production.
         var user = await _userManager.FindByEmailAsync(model.Email);
         if (user != null)
         {
-            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-            var resetLink = Url.Action("ResetPassword", "Account", new { email = model.Email, token }, Request.Scheme);
-            ViewBag.ResetLink = resetLink;
-            ViewBag.UserFound = true;
-        }
-        else
-        {
-            ViewBag.UserFound = false;
+            _ = await _userManager.GeneratePasswordResetTokenAsync(user);
         }
 
         ViewBag.SubmittedEmail = model.Email;

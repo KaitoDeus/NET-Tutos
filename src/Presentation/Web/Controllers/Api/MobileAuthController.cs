@@ -53,7 +53,15 @@ public class MobileAuthController : ControllerBase
             });
         }
 
-        var result = await _signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: false);
+        var result = await _signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true);
+        if (result.IsLockedOut)
+        {
+            return StatusCode(StatusCodes.Status423Locked, new MobileAuthResponse
+            {
+                IsSuccess = false,
+                Message = "Tài khoản tạm thời bị khóa do đăng nhập sai quá nhiều lần."
+            });
+        }
         if (!result.Succeeded)
         {
             return Unauthorized(new MobileAuthResponse

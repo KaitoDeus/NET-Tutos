@@ -61,11 +61,11 @@ public class ApiService : IApiService
 
     public ApiService()
     {
-        // Custom HttpClientHandler to bypass SSL validation for local development if needed.
-        var handler = new HttpClientHandler
-        {
-            ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true
-        };
+        var handler = new HttpClientHandler();
+#if DEBUG
+        // Allow self-signed certificates only for local debug builds.
+        handler.ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true;
+#endif
 
         _httpClient = new HttpClient(handler)
         {

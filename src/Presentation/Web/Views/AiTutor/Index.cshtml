@@ -1,4 +1,5 @@
 @model NET_Tutos.Models.ViewModels.AiTutorIndexViewModel
+@inject NET_Tutos.Services.IMarkdownService MarkdownService
 @{
     bool isEn = Context.IsEnglish();
     ViewData["Title"] = isEn ? "Atus — AI .NET Mentor | NET-Tutos" : "Atus — Trợ Lý AI Gia Sư .NET | NET-Tutos";
@@ -262,7 +263,7 @@
                                                 <span class="badge bg-primary-subtle text-primary" style="font-size: 0.65rem;">AI Agent</span>
                                             </div>
                                             <div class="markdown-body small lh-lg">
-                                                @Html.Raw(msg.Content)
+                                                @Html.Raw(MarkdownService.ToHtml(msg.Content))
                                             </div>
 
                                         </div>
@@ -814,7 +815,7 @@
                             }
                             await reloadConversationsList();
                         } else if (eventObj.type === 'error') {
-                            accumulatedMarkdown += `\n\n> ⚠️ *${escapeHtml(eventObj.message || 'Lỗi xử lý')}*`;
+                            accumulatedMarkdown += `\n\n> ⚠️ *${eventObj.message || 'Lỗi xử lý'}*`;
                             if (textContainer) {
                                 textContainer.innerHTML = formatSimpleMarkdown(accumulatedMarkdown);
                             }
@@ -940,7 +941,7 @@
                 const isActive = currentConversationId === c.id;
                 html += `
                     <div class="conv-item rounded-3 px-2.5 py-2 d-flex align-items-center justify-content-between position-relative ${isActive ? 'active bg-primary bg-opacity-10 text-primary fw-semibold' : 'text-body'}"
-                         data-id="${c.id}" data-title="${escapeHtml(c.title)}" data-pinned="${c.isPinned ? 'true' : 'false'}" onclick="selectConversation(this)">
+                         data-id="${escapeHtml(c.id)}" data-title="${escapeHtml(c.title)}" data-pinned="${c.isPinned ? 'true' : 'false'}" onclick="selectConversation(this)">
                         <div class="d-flex align-items-center gap-2 overflow-hidden flex-grow-1 me-2">
                             <i class="bi ${c.isPinned ? 'bi-pin-fill text-warning' : (isActive ? 'bi-chat-dots-fill text-primary' : 'bi-chat-left-text text-secondary')} flex-shrink-0" style="font-size: 0.85rem;"></i>
                             <span class="conv-title text-truncate small">${escapeHtml(c.title)}</span>
@@ -1210,13 +1211,21 @@
         }
     }
 
+    function isSafeLinkUrl(url) {
+        if (!url) return false;
+        const trimmed = url.trim();
+        return /^https?:\/\//i.test(trimmed) || (trimmed.startsWith('/') && !trimmed.startsWith('//'));
+    }
+
     function formatSimpleMarkdown(text) {
         if (!text) return '';
 
-        // Code blocks with syntax toolbar: [▶ Chạy trực tiếp], [Sao chép], [C# Sandbox] + Mini Terminal
+        // Extract fenced code blocks before escaping raw HTML so markdown code renders cleanly
+        const codeBlocks = [];
         text = text.replace(/```(?:csharp|cs)?\n([\s\S]*?)```/gi, function(match, code) {
             const trimmedCode = code.trim();
-            return `
+            const token = `\u0000CODE_BLOCK_${codeBlocks.length}\u0000`;
+            codeBlocks.push(`
                 <div class="code-toolbar-wrapper my-3 rounded-3 overflow-hidden border shadow-xs">
                     <div class="d-flex align-items-center justify-content-between px-3 py-1.5 bg-dark text-white border-bottom border-secondary border-opacity-25" style="font-size: 0.72rem;">
                         <span class="fw-semibold text-info d-flex align-items-center gap-1.5">
@@ -1254,8 +1263,12 @@
                         </div>
                         <div class="inline-terminal-body"></div>
                     </div>
-                </div>`;
+                </div>`);
+            return token;
         });
+
+        // Escape all remaining HTML before applying safe markdown transforms
+        text = escapeHtml(text);
 
         // Headers
         text = text.replace(/^### (.*$)/gim, '<h5 class="fw-bold mt-3 mb-2 text-primary">$1</h5>');
@@ -1269,19 +1282,25 @@
         // Inline code
         text = text.replace(/`([^`]+)`/g, '<code class="bg-body-secondary px-1.5 py-0.5 rounded text-primary" style="font-size: 0.85em;">$1</code>');
 
-        // Blockquotes
-        text = text.replace(/^> (.*$)/gim, '<blockquote class="border-start border-3 border-warning ps-3 py-1 my-2 text-muted fst-italic bg-warning bg-opacity-10 rounded-end">$1</blockquote>');
+        // Blockquotes (escaped '>')
+        text = text.replace(/^&gt; (.*$)/gim, '<blockquote class="border-start border-3 border-warning ps-3 py-1 my-2 text-muted fst-italic bg-warning bg-opacity-10 rounded-end">$1</blockquote>');
 
         // Bullet lists
         text = text.replace(/^\s*[-*]\s+(.*$)/gim, '<li class="ms-3 mb-1">$1</li>');
         text = text.replace(/(<li class="ms-3 mb-1">.*<\/li>)/gs, '<ul class="ps-1 my-2">$1</ul>');
 
-        // Links
-        text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="text-decoration-none text-primary fw-semibold" target="_blank">$1 <i class="bi bi-box-arrow-up-right small" style="font-size: 0.7em;"></i></a>');
+        // Links (allow only http/https or single-slash relative URLs)
+        text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function(match, label, url) {
+            if (!isSafeLinkUrl(url)) return label;
+            return `<a href="${url}" class="text-decoration-none text-primary fw-semibold" target="_blank" rel="noopener noreferrer">${label} <i class="bi bi-box-arrow-up-right small" style="font-size: 0.7em;"></i></a>`;
+        });
 
-        // Newlines to <br> for regular paragraphs
+        // Newlines to paragraphs
         text = text.replace(/\n\n+/g, '</p><p class="mb-2">');
-        return `<p class="mb-2">${text}</p>`;
+        text = `<p class="mb-2">${text}</p>`;
+
+        // Restore extracted code blocks
+        return text.replace(/\u0000CODE_BLOCK_(\d+)\u0000/g, (_, idx) => codeBlocks[Number(idx)] || '');
     }
 </script>
 

@@ -147,7 +147,7 @@ public class AdminController : Controller
         var totalChallenges = await _context.CodingChallenges.CountAsync();
         var totalFlashcards = await _context.InterviewFlashcards.CountAsync();
 
-        var repoRoot = Path.GetFullPath(Path.Combine(env.ContentRootPath, "..", ".."));
+        var repoRoot = Path.GetFullPath(Path.Combine(env.ContentRootPath, "..", "..", ".."));
         var distDir = Path.Combine(repoRoot, "dist");
 
         var artifacts = new List<ArtifactInfo>();
@@ -199,7 +199,7 @@ public class AdminController : Controller
     [HttpGet]
     public IActionResult DownloadSnapshot([FromServices] IWebHostEnvironment env)
     {
-        var repoRoot = Path.GetFullPath(Path.Combine(env.ContentRootPath, "..", ".."));
+        var repoRoot = Path.GetFullPath(Path.Combine(env.ContentRootPath, "..", "..", ".."));
         var snapshotPath = Path.Combine(repoRoot, "data", "snapshots", "dotnet_tutorials_freeze.db");
         if (!System.IO.File.Exists(snapshotPath))
         {
@@ -216,7 +216,6 @@ public class AdminController : Controller
     }
 
     // GET: /api/admin/system/health-matrix
-    [AllowAnonymous]
     [HttpGet("/api/admin/system/health-matrix")]
     public async Task<IActionResult> HealthMatrix([FromServices] IHttpClientFactory clientFactory, CancellationToken ct = default)
     {

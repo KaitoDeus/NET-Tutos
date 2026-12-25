@@ -34,7 +34,7 @@ public partial class SeoMetadataService : ISeoMetadataService
     private static readonly JsonSerializerOptions JsonLdOptions = new()
     {
         WriteIndented = false,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        Encoder = JavaScriptEncoder.Default
     };
 
     public SeoPageMetadata BuildMetadata(HttpContext context, IDictionary<string, object?>? viewData = null)

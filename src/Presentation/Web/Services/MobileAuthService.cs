@@ -13,12 +13,24 @@ public interface IMobileAuthService
 
 public class MobileAuthService : IMobileAuthService
 {
+    private static readonly byte[] EphemeralDevKey = RandomNumberGenerator.GetBytes(32);
     private readonly byte[] _secretKey;
 
-    public MobileAuthService(IConfiguration configuration)
+    public MobileAuthService(IConfiguration configuration, IHostEnvironment environment)
     {
-        var secret = configuration["MobileAuth:SecretKey"] ?? "NET_Tutos_Secure_Mobile_API_Token_Key_2026_DotNet10_DefaultSecret";
-        _secretKey = Encoding.UTF8.GetBytes(secret);
+        var secret = configuration["MobileAuth:SecretKey"];
+        if (!string.IsNullOrWhiteSpace(secret))
+        {
+            _secretKey = Encoding.UTF8.GetBytes(secret);
+        }
+        else if (environment.IsDevelopment() || environment.IsEnvironment("Testing"))
+        {
+            _secretKey = EphemeralDevKey;
+        }
+        else
+        {
+            throw new InvalidOperationException("MobileAuth:SecretKey must be configured outside Development/Testing environments.");
+        }
     }
 
     private class TokenPayload
