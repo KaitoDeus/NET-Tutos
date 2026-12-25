@@ -80,6 +80,8 @@ spec:
               value: /app/.keys
             - name: ForwardedHeaders__TrustPrivateNetworks
               value: "true"
+            - name: Security__RequireAdminMfa
+              value: {{ $svc.requireAdminMfa | default false | quote }}
             - name: Services__CodeRunner__Url
               value: http://nettutos-coderunner:8080
             - name: Services__Gamification__Url
@@ -98,6 +100,10 @@ spec:
             {{- include "nettutos.secretEnv" (dict "name" "Email__Username" "secret" $root.Values.existingSecret) | nindent 12 }}
             {{- include "nettutos.secretEnv" (dict "name" "Email__Password" "secret" $root.Values.existingSecret) | nindent 12 }}
             {{- include "nettutos.secretEnv" (dict "name" "Email__FromAddress" "secret" $root.Values.existingSecret) | nindent 12 }}
+            {{- end }}
+            {{- if eq $name "coderunner" }}
+            - name: CodeRunner__UseSubprocessIsolation
+              value: {{ $svc.useSubprocessIsolation | default true | quote }}
             {{- end }}
             {{- if eq $name "gamification" }}
             - name: POSTGRES_PASSWORD

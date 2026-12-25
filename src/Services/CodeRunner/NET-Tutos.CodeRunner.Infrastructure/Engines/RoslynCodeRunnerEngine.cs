@@ -67,6 +67,27 @@ public class RoslynCodeRunnerEngine : ICodeRunnerEngine
 
         int safeTimeoutMs = SandboxGuardrails.ClampTimeoutMs(timeoutMs);
 
+        // Execute inside ephemeral isolated child OS process when the worker binary is available and enabled.
+        bool useSubprocess = !string.Equals(
+            Environment.GetEnvironmentVariable("CodeRunner__UseSubprocessIsolation"),
+            "false",
+            StringComparison.OrdinalIgnoreCase);
+        var workerDll = useSubprocess
+            ? OutOfProcessSandboxRunner.ResolveWorkerDllPath(Environment.GetEnvironmentVariable("CodeRunner__WorkerPath"))
+            : null;
+        if (workerDll != null)
+        {
+            var workerResult = await OutOfProcessSandboxRunner.ExecuteAsync(workerDll, code, safeTimeoutMs);
+            return new ExecuteScriptResponse
+            {
+                IsSuccess = workerResult.IsSuccess,
+                Output = workerResult.Output,
+                Error = workerResult.Error,
+                ExecutionTimeMs = workerResult.ExecutionTimeMs,
+                IsTimeout = workerResult.IsTimeout
+            };
+        }
+
         var stopwatch = Stopwatch.StartNew();
         var stringWriter = new BoundedStringWriter(SandboxGuardrails.MaxOutputCharacters);
         IDisposable? redirectScope = null;

@@ -105,7 +105,7 @@
                                     </p>
                                     <form id="formStreakCheckIn" method="post" asp-controller="Streak" asp-action="CheckIn">
                                         @Html.AntiForgeryToken()
-                                        <button id="btnPageCheckIn" type="button" class="btn btn-warning rounded-2 px-4 py-2.5 fw-semibold w-100 w-md-auto text-dark shadow-sm" style="font-size: var(--text-nav);" onclick="doPageCheckIn()">
+                                        <button id="btnPageCheckIn" type="button" class="btn btn-warning rounded-2 px-4 py-2.5 fw-semibold w-100 w-md-auto text-dark shadow-sm" style="font-size: var(--text-nav);" data-csp-action="streak-checkin">
                                             <span class="spinner-border spinner-border-sm d-none me-1.5" id="pageCheckInSpinner"></span>
                                             <i class="bi bi-lightning-charge-fill text-danger me-1.5" id="pageCheckInIcon"></i>
                                             <span id="pageCheckInBtnText">@(isEn ? $"Check in now (+{Model.NextRewardXp} XP)" : $"Điểm danh ngay (+{Model.NextRewardXp} XP)")</span>

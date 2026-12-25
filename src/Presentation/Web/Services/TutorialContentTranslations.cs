@@ -1,6 +1,6 @@
 namespace NET_Tutos.Services;
 
-public static class TutorialContentTranslations
+public static partial class TutorialContentTranslations
 {
     private static readonly Dictionary<string, string> EnglishMarkdown = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -801,7 +801,17 @@ builder.Services.AddSingleton<IMemoryCacheService, MemoryCacheService>();
     {
         if (string.IsNullOrWhiteSpace(slug)) return null;
         var canonical = LocalizationHelper.GetCanonicalSlug(slug);
-        if (EnglishMarkdown.TryGetValue(canonical, out var md)) return md;
-        return EnglishMarkdown.TryGetValue(slug, out md) ? md : null;
+        if (TryGetFromAllDictionaries(canonical, out var md)) return md;
+        return TryGetFromAllDictionaries(slug, out md) ? md : null;
+    }
+
+    private static bool TryGetFromAllDictionaries(string key, out string md)
+    {
+        if (EnglishMarkdown.TryGetValue(key, out md!)) return true;
+        if (Additional1EnglishMarkdown.TryGetValue(key, out md!)) return true;
+        if (Additional2EnglishMarkdown.TryGetValue(key, out md!)) return true;
+        if (SeniorEnglishMarkdown.TryGetValue(key, out md!)) return true;
+        md = string.Empty;
+        return false;
     }
 }

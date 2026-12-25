@@ -82,7 +82,7 @@
                         @(isEn ? "Enter the certificate code (e.g., NET-2026-A1B2C3) to verify authenticity and graduate details." : "Nhập mã chứng chỉ (ví dụ: NET-2026-A1B2C3) để kiểm tra tính hợp lệ và thông tin học viên tốt nghiệp.")
                     </p>
 
-                    <form method="get" onsubmit="event.preventDefault(); var code = document.getElementById('searchCode').value.trim(); if(code) window.location.href='/verify-certificate/' + encodeURIComponent(code);">
+                    <form method="get" data-verify-cert-form="true">
                         <div class="input-group input-group-lg max-w-md mx-auto mb-3" style="max-width: 480px;">
                             <input type="text" class="form-control" id="searchCode" placeholder="@(isEn ? "Enter certificate code..." : "Nhập mã chứng chỉ...")" required>
                             <button class="btn btn-primary px-4 fw-semibold" type="submit">

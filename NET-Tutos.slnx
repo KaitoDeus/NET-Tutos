@@ -12,6 +12,7 @@
       <Project Path="src/Services/CodeRunner/NET-Tutos.CodeRunner.Domain/NET-Tutos.CodeRunner.Domain.csproj" />
       <Project Path="src/Services/CodeRunner/NET-Tutos.CodeRunner.Application/NET-Tutos.CodeRunner.Application.csproj" />
       <Project Path="src/Services/CodeRunner/NET-Tutos.CodeRunner.Infrastructure/NET-Tutos.CodeRunner.Infrastructure.csproj" />
+      <Project Path="src/Services/CodeRunner/NET-Tutos.CodeRunner.Worker/NET-Tutos.CodeRunner.Worker.csproj" />
       <Project Path="src/Services/CodeRunner/NET-Tutos.CodeRunner.API/NET-Tutos.CodeRunner.API.csproj" />
     </Folder>
     <Folder Name="/02. Services (Backend Microservices &amp; Server)/Gamification/">

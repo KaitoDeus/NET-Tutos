@@ -1,4 +1,6 @@
 using System.Security.Claims;
+using System.Text;
+using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -16,6 +18,7 @@ public class AccountController : Controller
     private readonly INotificationService _notificationService;
     private readonly ExternalOAuthConfig _oauthConfig;
     private readonly IEmailSender? _emailSender;
+    private readonly IConfiguration? _configuration;
 
     public AccountController(
         UserManager<ApplicationUser> userManager,
@@ -23,7 +26,8 @@ public class AccountController : Controller
         ILearningProgressService progressService,
         INotificationService notificationService,
         ExternalOAuthConfig? oauthConfig = null,
-        IEmailSender? emailSender = null)
+        IEmailSender? emailSender = null,
+        IConfiguration? configuration = null)
     {
         _userManager = userManager;
         _signInManager = signInManager;
@@ -31,6 +35,7 @@ public class AccountController : Controller
         _notificationService = notificationService;
         _oauthConfig = oauthConfig ?? new ExternalOAuthConfig();
         _emailSender = emailSender;
+        _configuration = configuration;
     }
 
     // GET: /Account/Register
@@ -155,6 +160,11 @@ public class AccountController : Controller
                 return Redirect(model.ReturnUrl);
             }
             return RedirectToAction("Profile");
+        }
+
+        if (result.RequiresTwoFactor)
+        {
+            return RedirectToAction(nameof(LoginWith2fa), new { returnUrl = model.ReturnUrl, rememberMe = model.RememberMe });
         }
 
         if (result.IsLockedOut)
@@ -285,6 +295,8 @@ public class AccountController : Controller
         {
             var logins = await _userManager.GetLoginsAsync(viewModel.User);
             viewModel.LinkedExternalProviders = logins.Select(l => l.LoginProvider).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            viewModel.TwoFactorEnabled = await _userManager.GetTwoFactorEnabledAsync(viewModel.User);
+            viewModel.RecoveryCodesLeft = await _userManager.CountRecoveryCodesAsync(viewModel.User);
         }
         return View(viewModel);
     }
@@ -507,6 +519,249 @@ public class AccountController : Controller
         }
 
         return RedirectToAction(nameof(Profile));
+    }
+
+    [HttpGet]
+    [Authorize]
+    public async Task<IActionResult> TwoFactorAuthentication()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return RedirectToAction(nameof(Login));
+
+        var vm = new TwoFactorStatusViewModel
+        {
+            HasAuthenticator = !string.IsNullOrEmpty(await _userManager.GetAuthenticatorKeyAsync(user)),
+            IsTwoFactorEnabled = await _userManager.GetTwoFactorEnabledAsync(user),
+            IsMachineRemembered = await _signInManager.IsTwoFactorClientRememberedAsync(user),
+            RecoveryCodesLeft = await _userManager.CountRecoveryCodesAsync(user),
+            IsAdmin = User.IsInRole("Admin"),
+            RequireAdminMfa = _configuration?.GetValue<bool>("Security:RequireAdminMfa") ?? false
+        };
+        return View(vm);
+    }
+
+    [HttpGet]
+    [Authorize]
+    public async Task<IActionResult> EnableAuthenticator()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return RedirectToAction(nameof(Login));
+
+        var vm = await BuildEnableAuthenticatorModelAsync(user);
+        return View(vm);
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EnableAuthenticator(EnableAuthenticatorViewModel model)
+    {
+        bool isEn = HttpContext.IsEnglish();
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return RedirectToAction(nameof(Login));
+
+        if (!ModelState.IsValid)
+        {
+            return View(await BuildEnableAuthenticatorModelAsync(user));
+        }
+
+        var verificationCode = model.Code.Replace(" ", string.Empty).Replace("-", string.Empty);
+        var isTokenValid = await _userManager.VerifyTwoFactorTokenAsync(
+            user,
+            _userManager.Options.Tokens.AuthenticatorTokenProvider,
+            verificationCode);
+
+        if (!isTokenValid)
+        {
+            ModelState.AddModelError("Code", isEn ? "Invalid verification code." : "Mã xác thực không hợp lệ.");
+            return View(await BuildEnableAuthenticatorModelAsync(user));
+        }
+
+        await _userManager.SetTwoFactorEnabledAsync(user, true);
+        var recoveryCodes = (await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10))?.ToArray() ?? [];
+
+        TempData["SuccessMessage"] = isEn
+            ? "Two-factor authenticator app enabled! Save your recovery codes safely."
+            : "Đã bật xác thực hai lớp (TOTP MFA)! Hãy lưu trữ bộ mã khôi phục ở nơi an toàn.";
+
+        var doneVm = await BuildEnableAuthenticatorModelAsync(user);
+        doneVm.RecoveryCodes = recoveryCodes;
+        return View("ShowRecoveryCodes", doneVm);
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RegenerateRecoveryCodes()
+    {
+        bool isEn = HttpContext.IsEnglish();
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return RedirectToAction(nameof(Login));
+
+        if (!await _userManager.GetTwoFactorEnabledAsync(user))
+        {
+            return RedirectToAction(nameof(TwoFactorAuthentication));
+        }
+
+        var recoveryCodes = (await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10))?.ToArray() ?? [];
+        TempData["SuccessMessage"] = isEn
+            ? "Generated 10 new single-use recovery codes. Previous codes are invalidated."
+            : "Đã tạo mới 10 mã khôi phục dùng một lần. Các mã cũ đã bị vô hiệu hóa.";
+
+        var vm = await BuildEnableAuthenticatorModelAsync(user);
+        vm.RecoveryCodes = recoveryCodes;
+        return View("ShowRecoveryCodes", vm);
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DisableTwoFactor()
+    {
+        bool isEn = HttpContext.IsEnglish();
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return RedirectToAction(nameof(Login));
+
+        bool requireAdminMfa = _configuration?.GetValue<bool>("Security:RequireAdminMfa") ?? false;
+        if (requireAdminMfa && User.IsInRole("Admin"))
+        {
+            TempData["ErrorMessage"] = isEn
+                ? "Administrators cannot disable MFA while RequireAdminMfa policy is active."
+                : "Tài khoản Admin không thể tắt MFA khi chính sách RequireAdminMfa đang bật.";
+            return RedirectToAction(nameof(TwoFactorAuthentication));
+        }
+
+        await _userManager.SetTwoFactorEnabledAsync(user, false);
+        await _userManager.ResetAuthenticatorKeyAsync(user);
+        TempData["SuccessMessage"] = isEn
+            ? "Two-factor authentication has been disabled."
+            : "Đã tắt xác thực hai lớp cho tài khoản.";
+        return RedirectToAction(nameof(TwoFactorAuthentication));
+    }
+
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> LoginWith2fa(bool rememberMe = false, string? returnUrl = null)
+    {
+        var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
+        if (user == null) return RedirectToAction(nameof(Login));
+
+        return View(new LoginWith2faViewModel { RememberMe = rememberMe, ReturnUrl = returnUrl });
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> LoginWith2fa(LoginWith2faViewModel model)
+    {
+        bool isEn = HttpContext.IsEnglish();
+        if (!ModelState.IsValid) return View(model);
+
+        var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
+        if (user == null) return RedirectToAction(nameof(Login));
+
+        var code = model.TwoFactorCode.Replace(" ", string.Empty).Replace("-", string.Empty);
+        var result = await _signInManager.TwoFactorAuthenticatorSignInAsync(code, model.RememberMe, model.RememberMachine);
+        if (result.Succeeded)
+        {
+            if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
+            {
+                return Redirect(model.ReturnUrl);
+            }
+            return RedirectToAction(nameof(Profile));
+        }
+
+        if (result.IsLockedOut)
+        {
+            ModelState.AddModelError(string.Empty, isEn
+                ? "Account is temporarily locked due to too many failed attempts."
+                : "Tài khoản tạm thời bị khóa do nhập sai quá nhiều lần.");
+            return View(model);
+        }
+
+        ModelState.AddModelError(string.Empty, isEn ? "Invalid authenticator code." : "Mã xác thực không chính xác.");
+        return View(model);
+    }
+
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> LoginWithRecoveryCode(string? returnUrl = null)
+    {
+        var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
+        if (user == null) return RedirectToAction(nameof(Login));
+
+        return View(new LoginWithRecoveryCodeViewModel { ReturnUrl = returnUrl });
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> LoginWithRecoveryCode(LoginWithRecoveryCodeViewModel model)
+    {
+        bool isEn = HttpContext.IsEnglish();
+        if (!ModelState.IsValid) return View(model);
+
+        var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
+        if (user == null) return RedirectToAction(nameof(Login));
+
+        var code = model.RecoveryCode.Replace(" ", string.Empty);
+        var result = await _signInManager.TwoFactorRecoveryCodeSignInAsync(code);
+        if (result.Succeeded)
+        {
+            if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
+            {
+                return Redirect(model.ReturnUrl);
+            }
+            return RedirectToAction(nameof(Profile));
+        }
+
+        if (result.IsLockedOut)
+        {
+            ModelState.AddModelError(string.Empty, isEn
+                ? "Account is temporarily locked."
+                : "Tài khoản tạm thời bị khóa.");
+            return View(model);
+        }
+
+        ModelState.AddModelError(string.Empty, isEn ? "Invalid recovery code." : "Mã khôi phục không hợp lệ.");
+        return View(model);
+    }
+
+    private async Task<EnableAuthenticatorViewModel> BuildEnableAuthenticatorModelAsync(ApplicationUser user)
+    {
+        var unformattedKey = await _userManager.GetAuthenticatorKeyAsync(user);
+        if (string.IsNullOrEmpty(unformattedKey))
+        {
+            await _userManager.ResetAuthenticatorKeyAsync(user);
+            unformattedKey = await _userManager.GetAuthenticatorKeyAsync(user) ?? string.Empty;
+        }
+
+        var email = await _userManager.GetEmailAsync(user) ?? user.UserName ?? "user";
+        var formatted = FormatAuthenticatorKey(unformattedKey);
+        var encoder = UrlEncoder.Default;
+        var uri = $"otpauth://totp/{encoder.Encode("NET-Tutos")}:{encoder.Encode(email)}?secret={unformattedKey}&issuer={encoder.Encode("NET-Tutos")}&digits=6&period=30";
+
+        return new EnableAuthenticatorViewModel
+        {
+            SharedKey = formatted,
+            AuthenticatorUri = uri
+        };
+    }
+
+    private static string FormatAuthenticatorKey(string unformattedKey)
+    {
+        var sb = new StringBuilder();
+        int currentPosition = 0;
+        while (currentPosition + 4 < unformattedKey.Length)
+        {
+            sb.Append(unformattedKey.AsSpan(currentPosition, 4)).Append(' ');
+            currentPosition += 4;
+        }
+        if (currentPosition < unformattedKey.Length)
+        {
+            sb.Append(unformattedKey.AsSpan(currentPosition));
+        }
+        return sb.ToString().ToLowerInvariant();
     }
 
     [HttpGet]

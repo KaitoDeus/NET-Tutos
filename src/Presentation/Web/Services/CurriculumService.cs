@@ -94,6 +94,7 @@ public class CurriculumService : ICurriculumService
             SelectedDifficulty = difficulty,
             SearchQuery = search,
             TotalLessonsCount = allLessons.Count,
+            PublishedTutorialsCount = slugSet.Count,
             TotalSectionsCount = sections.Count,
             TotalEstimatedHours = sections.Sum(s => s.TotalEstimatedHours)
         };

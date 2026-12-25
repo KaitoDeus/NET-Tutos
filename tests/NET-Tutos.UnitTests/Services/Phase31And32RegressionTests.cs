@@ -144,4 +144,69 @@ public class Phase31And32RegressionTests
         titles.Distinct(StringComparer.Ordinal).Should().HaveCount(50);
         titles.Should().NotContain(t => slugs.Contains(t));
     }
+
+    [Fact]
+    public void TutorialContentTranslations_All50SeededTutorialSlugsHaveEnglishMarkdownBodies()
+    {
+        string[] slugs =
+        [
+            "tong-quan-he-sinh-thai-dotnet-cai-dat-moi-truong",
+            "cu-phap-csharp-nen-tang-bien-kieu-du-lieu-luong-dieu-khien",
+            "cau-truc-du-lieu-xu-ly-chuoi-list-dictionary-stringbuilder",
+            "4-tru-cot-lap-trinh-huong-doi-tuong-oop-trong-csharp",
+            "interface-va-generics-trong-csharp-hien-dai",
+            "linq-language-integrated-query-va-lambda-expressions",
+            "lap-trinh-bat-dong-bo-async-await-trong-dotnet",
+            "entity-framework-core-code-first-dbcontext-migrations",
+            "kien-truc-aspnet-core-mvc-programcs-middleware-controller",
+            "xay-dung-restful-web-api-chuan-voi-aspnet-core",
+            "dependency-injection-va-nguyen-ly-solid-trong-aspnet-core",
+            "phuong-thuc-va-tham-so-trong-csharp-ref-out-in-params",
+            "xu-ly-ngoai-le-chuyen-sau-try-catch-exception-filters",
+            "value-types-reference-types-struct-enum-nullable",
+            "delegate-event-action-func-trong-csharp",
+            "modern-csharp-records-pattern-matching-switch-expressions",
+            "quan-ly-bo-nho-gc-idisposable-span-memory",
+            "reflection-attributes-source-generators-csharp",
+            "da-luong-song-song-task-parallel-library-channels-cancellation",
+            "thiet-ke-quan-he-du-lieu-ef-core-fluent-api",
+            "toi-uu-truy-van-hieu-nang-ef-core-asnotracking-loading",
+            "transactions-concurrency-control-repository-pattern-ef-core",
+            "minimal-apis-aspnet-core-high-performance-endpoints",
+            "xac-thuc-phan-quyen-aspnet-core-jwt-bearer-identity-rbac",
+            "logging-caching-toi-uu-hieu-nang-web-api-serilog-redis",
+            "dsa-big-o-complexity-va-net-collections-internals",
+            "dsa-two-pointers-sliding-window-prefix-sum-csharp",
+            "dsa-monotonic-stack-queue-priorityqueue-csharp",
+            "dsa-linkedlist-binary-tree-bfs-dfs-csharp",
+            "dsa-dynamic-programming-memoization-tabulation-csharp",
+            "dsa-graph-algorithms-dijkstra-topological-sort-dsu-csharp",
+            "design-patterns-creational-singleton-factory-builder-dotnet",
+            "design-patterns-structural-adapter-decorator-facade-proxy",
+            "design-patterns-behavioral-strategy-observer-command",
+            "enterprise-patterns-repository-unit-of-work-specification",
+            "cqrs-mediator-pattern-mediatr-pipeline-behaviors",
+            "clean-architecture-domain-driven-design-ddd-dotnet",
+            "ket-hop-efcore-va-dapper-micro-orm-high-throughput",
+            "efcore-interceptors-soft-delete-audit-logging-multitenancy",
+            "kien-truc-microservices-bounded-contexts-yarp-gateway",
+            "event-driven-architecture-rabbitmq-kafka-trieu-request",
+            "masstransit-microservices-pub-sub-dlq-outbox-pattern",
+            "inter-service-grpc-protobuf-streaming-dotnet10",
+            "distributed-resilience-polly-circuit-breaker-backoff",
+            "distributed-observability-opentelemetry-prometheus-grafana",
+            "quan-ly-bo-nho-gc-clr-internals-gen0-gen1-gen2-loh",
+            "high-performance-csharp-span-memory-ref-struct-arraypool",
+            "micro-benchmarking-voi-benchmarkdotnet-toi-uu-thuat-toan",
+            "chan-doan-production-dotnet-dump-trace-memory-leak-investigation",
+            "container-hoa-docker-trien-khai-kubernetes-helm-chart"
+        ];
+
+        foreach (var slug in slugs)
+        {
+            var enMarkdown = TutorialContentTranslations.GetContentMarkdownEn(slug);
+            enMarkdown.Should().NotBeNullOrWhiteSpace($"tutorial '{slug}' must have an English Markdown body");
+            enMarkdown!.Length.Should().BeGreaterThan(200, $"tutorial '{slug}' English translation must be complete, not a stub");
+        }
+    }
 }

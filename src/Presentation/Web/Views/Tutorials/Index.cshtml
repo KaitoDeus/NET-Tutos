@@ -42,7 +42,7 @@
             <form method="get" asp-action="Index" class="row g-2 align-items-center">
                 <!-- Category Select -->
                 <div class="col-sm-6 col-md-4">
-                    <select name="category" aria-label="@(isEn ? "Filter by topic" : "Lọc theo chuyên đề")" class="form-select" onchange="this.form.submit()">
+                    <select name="category" aria-label="@(isEn ? "Filter by topic" : "Lọc theo chuyên đề")" class="form-select" data-auto-submit="true">
                         <option value="">@(isEn ? "-- All Topics --" : "-- Tất cả chuyên đề --")</option>
                         @foreach (var cat in Model.Categories)
                         {
@@ -55,7 +55,7 @@
 
                 <!-- Difficulty Select -->
                 <div class="col-sm-6 col-md-3">
-                    <select name="level" aria-label="@(isEn ? "Filter by level" : "Lọc theo cấp độ")" class="form-select" onchange="this.form.submit()">
+                    <select name="level" aria-label="@(isEn ? "Filter by level" : "Lọc theo cấp độ")" class="form-select" data-auto-submit="true">
                         <option value="">@(isEn ? "-- All Levels --" : "-- Mọi cấp độ --")</option>
                         <option value="Beginner" selected="@(Model.CurrentDifficulty == DifficultyLevel.Beginner)">@(isEn ? "Beginner" : "Cơ bản (Beginner)")</option>
                         <option value="Intermediate" selected="@(Model.CurrentDifficulty == DifficultyLevel.Intermediate)">@(isEn ? "Intermediate" : "Trung cấp (Intermediate)")</option>

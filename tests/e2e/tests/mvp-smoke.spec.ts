@@ -3,6 +3,11 @@ import { test, expect, Page } from '@playwright/test';
 function trackConsoleErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+  page.on('requestfailed', (req) => {
+    const reason = req.failure()?.errorText ?? '';
+    if (reason === 'net::ERR_ABORTED') return;
+    errors.push(`requestfailed: ${req.url()} (${reason})`);
+  });
   page.on('console', (msg) => {
     if (msg.type() === 'error') {
       errors.push(`console.error: ${msg.text()}`);
@@ -12,7 +17,7 @@ function trackConsoleErrors(page: Page): string[] {
 }
 
 test.describe('NET-Tutos MVP Core E2E', () => {
-  test('homepage EN headers, CSP-Report-Only, navbar 1200px & localized admin name', async ({ page }) => {
+  test('homepage EN headers, enforced nonce CSP, navbar 1200px & localized admin name', async ({ page }) => {
     const errors = trackConsoleErrors(page);
     await page.setViewportSize({ width: 1200, height: 900 });
 
@@ -23,7 +28,8 @@ test.describe('NET-Tutos MVP Core E2E', () => {
     expect(headers['x-content-type-options']).toBe('nosniff');
     expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
     expect(headers['permissions-policy']).toContain('microphone=(self)');
-    expect(headers['content-security-policy-report-only']).toContain("object-src 'none'");
+    expect(headers['content-security-policy']).toContain("object-src 'none'");
+    expect(headers['content-security-policy']).toContain("script-src 'self' 'nonce-");
     expect(headers['server']).toBeUndefined();
 
     const bodyText = await page.locator('body').innerText();

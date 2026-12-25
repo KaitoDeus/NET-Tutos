@@ -59,6 +59,7 @@ public class CurriculumIndexViewModel
     public DifficultyLevel? SelectedDifficulty { get; set; }
     public string? SearchQuery { get; set; }
     public int TotalLessonsCount { get; set; }
+    public int PublishedTutorialsCount { get; set; }
     public int TotalSectionsCount { get; set; }
     public int TotalEstimatedHours { get; set; }
 }

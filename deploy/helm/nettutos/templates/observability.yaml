@@ -55,8 +55,8 @@ data:
             labels:
               severity: critical
             annotations:
-              summary: "NET-Tutos service {{ $labels.job }} is down"
-              description: "Prometheus cannot scrape {{ $labels.instance }} ({{ $labels.job }}) for more than 1 minute."
+              summary: 'NET-Tutos service {{ "{{ $labels.job }}" }} is down'
+              description: 'Prometheus cannot scrape {{ "{{ $labels.instance }}" }} ({{ "{{ $labels.job }}" }}) for more than 1 minute.'
           - alert: NetTutosHighHttpErrorRate
             expr: |
               (
@@ -68,7 +68,7 @@ data:
             labels:
               severity: warning
             annotations:
-              summary: "Elevated HTTP 5xx error rate on {{ $labels.service }}"
+              summary: 'Elevated HTTP 5xx error rate on {{ "{{ $labels.service }}" }}'
           - alert: NetTutosHighAvgLatency
             expr: nettutos_web_http_avg_latency_ms > 1500
             for: 5m

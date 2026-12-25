@@ -133,10 +133,10 @@
                         <!-- Action buttons for visitor / owner -->
                         <div class="col-12 col-xl-auto mt-3 mt-xl-0 d-print-none">
                             <div class="d-flex flex-wrap flex-xl-column gap-2 justify-content-xl-end">
-                                <button type="button" class="btn btn-light rounded-pill px-3 py-2 fw-semibold text-primary shadow-sm" id="btnCopyPortfolioLink" onclick="copyPortfolioUrl()">
+                                <button type="button" class="btn btn-light rounded-pill px-3 py-2 fw-semibold text-primary shadow-sm" id="btnCopyPortfolioLink" data-csp-action="copy-portfolio">
                                     <i class="bi bi-share me-1.5"></i> @(isEn ? "Share Portfolio" : "Chia sẻ hồ sơ")
                                 </button>
-                                <button type="button" class="btn btn-outline-light rounded-pill px-3 py-2 fw-semibold text-nowrap shadow-sm" onclick="window.print()">
+                                <button type="button" class="btn btn-outline-light rounded-pill px-3 py-2 fw-semibold text-nowrap shadow-sm" data-csp-action="print">
                                     <i class="bi bi-printer me-1.5"></i> @(isEn ? "Print / Export PDF" : "In / Xuất PDF")
                                 </button>
                                 @if (Model.IsOwner)

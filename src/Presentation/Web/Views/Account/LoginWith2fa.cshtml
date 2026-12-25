@@ -1,0 +1,51 @@
+@model NET_Tutos.Models.ViewModels.LoginWith2faViewModel
+@{
+    bool isEn = Context.IsEnglish();
+    ViewData["Title"] = isEn ? "Two-Factor Verification" : "Xác thực hai lớp";
+}
+
+<div class="container py-5" style="max-width: 480px;">
+    <div class="card border shadow-sm rounded-4 p-4 p-md-5 bg-body">
+        <h1 class="h4 fw-bold text-center mb-2">
+            <i class="bi bi-shield-lock-fill text-primary me-1"></i>@(isEn ? "Two-Factor Authentication" : "Xác thực hai lớp")
+        </h1>
+        <p class="text-muted small text-center mb-4">
+            @(isEn ? "Enter the 6-digit code from your authenticator app." : "Nhập mã 6 chữ số từ ứng dụng xác thực của bạn.")
+        </p>
+
+        <form method="post" asp-action="LoginWith2fa">
+            @Html.AntiForgeryToken()
+            <input asp-for="RememberMe" type="hidden" />
+            <input asp-for="ReturnUrl" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small rounded-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="TwoFactorCode" class="form-label fw-semibold small">@(isEn ? "Authenticator Code" : "Mã xác thực")</label>
+                <input asp-for="TwoFactorCode" class="form-control form-control-lg font-monospace text-center" autocomplete="one-time-code" inputmode="numeric" placeholder="000000" autofocus />
+                <span asp-validation-for="TwoFactorCode" class="text-danger small"></span>
+            </div>
+
+            <div class="form-check mb-4">
+                <input asp-for="RememberMachine" class="form-check-input" />
+                <label asp-for="RememberMachine" class="form-check-label small">
+                    @(isEn ? "Remember this browser" : "Ghi nhớ trình duyệt này")
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-semibold mb-3">
+                @(isEn ? "Verify & Sign In" : "Xác minh & Đăng nhập")
+            </button>
+        </form>
+
+        <div class="text-center small">
+            <a asp-action="LoginWithRecoveryCode" asp-route-returnUrl="@Model.ReturnUrl" class="text-decoration-none">
+                @(isEn ? "Use a recovery code instead" : "Sử dụng mã khôi phục thay thế")
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

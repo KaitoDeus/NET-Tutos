@@ -13,6 +13,7 @@ using Xunit;
 
 namespace NET_Tutos.UnitTests.Services;
 
+[Collection("RoslynExecution")]
 public class GeminiAgentServiceTests
 {
     private class MockHttpMessageHandler : HttpMessageHandler

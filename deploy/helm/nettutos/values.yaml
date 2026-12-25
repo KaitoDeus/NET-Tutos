@@ -36,6 +36,7 @@ services:
     port: 5000
     replicas: 2
     environment: Production
+    requireAdminMfa: false
     dataProtectionStorage: 256Mi
     resources:
       requests: { cpu: 250m, memory: 384Mi }
@@ -47,6 +48,7 @@ services:
     port: 8080
     replicas: 2
     environment: Production
+    useSubprocessIsolation: true
     resources:
       requests: { cpu: 250m, memory: 256Mi }
       limits: { cpu: "1", memory: 512Mi }

@@ -28,6 +28,7 @@ jobs:
         dotnet restore src/Services/CodeRunner/NET-Tutos.CodeRunner.Domain/NET-Tutos.CodeRunner.Domain.csproj
         dotnet restore src/Services/CodeRunner/NET-Tutos.CodeRunner.Application/NET-Tutos.CodeRunner.Application.csproj
         dotnet restore src/Services/CodeRunner/NET-Tutos.CodeRunner.Infrastructure/NET-Tutos.CodeRunner.Infrastructure.csproj
+        dotnet restore src/Services/CodeRunner/NET-Tutos.CodeRunner.Worker/NET-Tutos.CodeRunner.Worker.csproj
         dotnet restore src/Services/CodeRunner/NET-Tutos.CodeRunner.API/NET-Tutos.CodeRunner.API.csproj
         dotnet restore src/Services/Gamification/NET-Tutos.Gamification.Domain/NET-Tutos.Gamification.Domain.csproj
         dotnet restore src/Services/Gamification/NET-Tutos.Gamification.Application/NET-Tutos.Gamification.Application.csproj
@@ -61,6 +62,7 @@ jobs:
         dotnet build src/Services/CodeRunner/NET-Tutos.CodeRunner.Domain/NET-Tutos.CodeRunner.Domain.csproj --configuration Release --no-restore
         dotnet build src/Services/CodeRunner/NET-Tutos.CodeRunner.Application/NET-Tutos.CodeRunner.Application.csproj --configuration Release --no-restore
         dotnet build src/Services/CodeRunner/NET-Tutos.CodeRunner.Infrastructure/NET-Tutos.CodeRunner.Infrastructure.csproj --configuration Release --no-restore
+        dotnet build src/Services/CodeRunner/NET-Tutos.CodeRunner.Worker/NET-Tutos.CodeRunner.Worker.csproj --configuration Release --no-restore
         dotnet build src/Services/CodeRunner/NET-Tutos.CodeRunner.API/NET-Tutos.CodeRunner.API.csproj --configuration Release --no-restore
         dotnet build src/Services/Gamification/NET-Tutos.Gamification.Domain/NET-Tutos.Gamification.Domain.csproj --configuration Release --no-restore
         dotnet build src/Services/Gamification/NET-Tutos.Gamification.Application/NET-Tutos.Gamification.Application.csproj --configuration Release --no-restore

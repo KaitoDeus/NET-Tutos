@@ -16,7 +16,7 @@ public class RegisterViewModel
     public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Vui lòng nhập mật khẩu")]
-    [StringLength(100, ErrorMessage = "Mật khẩu phải từ {2} đến {1} ký tự", MinimumLength = 6)]
+    [StringLength(100, ErrorMessage = "Mật khẩu phải từ {2} đến {1} ký tự", MinimumLength = 8)]
     [DataType(DataType.Password)]
     [Display(Name = "Mật khẩu")]
     public string Password { get; set; } = string.Empty;
@@ -66,7 +66,7 @@ public class ResetPasswordViewModel
     public string Token { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Vui lòng nhập mật khẩu mới")]
-    [StringLength(100, ErrorMessage = "Mật khẩu phải từ {2} đến {1} ký tự", MinimumLength = 6)]
+    [StringLength(100, ErrorMessage = "Mật khẩu phải từ {2} đến {1} ký tự", MinimumLength = 8)]
     [DataType(DataType.Password)]
     [Display(Name = "Mật khẩu mới")]
     public string NewPassword { get; set; } = string.Empty;
@@ -97,6 +97,52 @@ public class StudentProfileViewModel
     public List<Certificate> Certificates { get; set; } = new();
     public List<QuizAttempt> RecentQuizAttempts { get; set; } = new();
     public List<string> LinkedExternalProviders { get; set; } = new();
+    public bool TwoFactorEnabled { get; set; }
+    public int RecoveryCodesLeft { get; set; }
+}
+
+public class TwoFactorStatusViewModel
+{
+    public bool HasAuthenticator { get; set; }
+    public bool IsTwoFactorEnabled { get; set; }
+    public bool IsMachineRemembered { get; set; }
+    public int RecoveryCodesLeft { get; set; }
+    public bool IsAdmin { get; set; }
+    public bool RequireAdminMfa { get; set; }
+    public string[]? RecoveryCodes { get; set; }
+}
+
+public class EnableAuthenticatorViewModel
+{
+    [Required(ErrorMessage = "Vui lòng nhập mã xác thực 6 chữ số")]
+    [StringLength(7, MinimumLength = 6, ErrorMessage = "Mã xác thực gồm 6 chữ số")]
+    [DataType(DataType.Text)]
+    public string Code { get; set; } = string.Empty;
+
+    public string SharedKey { get; set; } = string.Empty;
+    public string AuthenticatorUri { get; set; } = string.Empty;
+    public string[]? RecoveryCodes { get; set; }
+}
+
+public class LoginWith2faViewModel
+{
+    [Required(ErrorMessage = "Vui lòng nhập mã xác thực 6 chữ số")]
+    [StringLength(7, MinimumLength = 6, ErrorMessage = "Mã xác thực gồm 6 chữ số")]
+    [DataType(DataType.Text)]
+    public string TwoFactorCode { get; set; } = string.Empty;
+
+    public bool RememberMachine { get; set; }
+    public bool RememberMe { get; set; }
+    public string? ReturnUrl { get; set; }
+}
+
+public class LoginWithRecoveryCodeViewModel
+{
+    [Required(ErrorMessage = "Vui lòng nhập mã khôi phục")]
+    [DataType(DataType.Text)]
+    public string RecoveryCode { get; set; } = string.Empty;
+
+    public string? ReturnUrl { get; set; }
 }
 
 public class ExternalOAuthConfig

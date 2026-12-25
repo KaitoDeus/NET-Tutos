@@ -7,6 +7,7 @@ using Xunit;
 
 namespace NET_Tutos.UnitTests.Services;
 
+[Collection("RoslynExecution")]
 public class HybridRedisCacheTests
 {
     [Fact]

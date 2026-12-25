@@ -133,9 +133,178 @@ public class SecurityAndAuthRegressionTests : IClassFixture<CustomWebApplication
         response.Headers.GetValues("X-Content-Type-Options").Should().Contain("nosniff");
         response.Headers.Should().ContainKey("Referrer-Policy");
         response.Headers.Should().ContainKey("Permissions-Policy");
-        response.Headers.Should().ContainKey("Content-Security-Policy-Report-Only");
-        response.Headers.GetValues("Content-Security-Policy-Report-Only").Should().Contain(v => v.Contains("object-src 'none'"));
+        response.Headers.Should().ContainKey("Content-Security-Policy");
+        var csp = response.Headers.GetValues("Content-Security-Policy").Single();
+        csp.Should().Contain("object-src 'none'");
+        csp.Should().Contain("script-src 'self' 'nonce-");
+        csp.Should().Contain("script-src-elem 'self' 'nonce-");
+        var scriptSrc = csp.Split(';').First(p => p.TrimStart().StartsWith("script-src ", StringComparison.Ordinal));
+        scriptSrc.Should().NotContain("'unsafe-inline'");
         response.Headers.Should().NotContainKey("Server");
+    }
+
+    [Fact]
+    public async Task TotpMfa_EnrollmentLoginAndRecoveryCode_WorkEndToEnd()
+    {
+        var unique = Guid.NewGuid().ToString("N")[..10];
+        var email = $"mfa_{unique}@example.com";
+        var password = "ValidPassword@123";
+
+        var apiClient = _factory.CreateClient();
+        var regResp = await apiClient.PostAsync("/api/mobile/auth/register",
+            new StringContent(System.Text.Json.JsonSerializer.Serialize(new
+            {
+                username = $"mfa_{unique}",
+                email,
+                password,
+                fullName = $"MFA {unique}"
+            }), System.Text.Encoding.UTF8, "application/json"));
+        regResp.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            HandleCookies = true,
+            AllowAutoRedirect = false
+        });
+
+        var loginHtml = await client.GetStringAsync("/Account/Login");
+        var loginResp = await client.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Email"] = email,
+            ["Password"] = password,
+            ["__RequestVerificationToken"] = ExtractAntiforgeryToken(loginHtml)
+        }));
+        loginResp.StatusCode.Should().Be(HttpStatusCode.Redirect);
+
+        // Fetch authenticator setup key
+        var setupHtml = await client.GetStringAsync("/Account/EnableAuthenticator");
+        var keyMatch = Regex.Match(setupHtml, @"id=""totpSharedKey""[^>]*>([^<]+)<");
+        keyMatch.Success.Should().BeTrue();
+        string base32Key = keyMatch.Groups[1].Value.Replace(" ", "").Trim().ToUpperInvariant();
+        string totpCode = ComputeTotp(base32Key);
+
+        var enableResp = await client.PostAsync("/Account/EnableAuthenticator", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Code"] = totpCode,
+            ["__RequestVerificationToken"] = ExtractAntiforgeryToken(setupHtml)
+        }));
+        enableResp.StatusCode.Should().Be(HttpStatusCode.OK);
+        var recoveryHtml = await enableResp.Content.ReadAsStringAsync();
+        var recoveryMatches = Regex.Matches(recoveryHtml, @"user-select-all"">([A-Z0-9-]+)<");
+        recoveryMatches.Count.Should().Be(10);
+        string firstRecoveryCode = recoveryMatches[0].Groups[1].Value;
+
+        // Sign out and verify password login challenges for 2FA
+        var profileHtml = await client.GetStringAsync("/Account/Profile");
+        await client.PostAsync("/Account/Logout", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = ExtractAntiforgeryToken(profileHtml)
+        }));
+
+        var loginHtml2 = await client.GetStringAsync("/Account/Login");
+        var challengeResp = await client.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Email"] = email,
+            ["Password"] = password,
+            ["__RequestVerificationToken"] = ExtractAntiforgeryToken(loginHtml2)
+        }));
+        challengeResp.StatusCode.Should().Be(HttpStatusCode.Redirect);
+        challengeResp.Headers.Location?.ToString().Should().Contain("LoginWith2fa");
+
+        var twoFaHtml = await client.GetStringAsync("/Account/LoginWith2fa");
+        var badTwoFa = await client.PostAsync("/Account/LoginWith2fa", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["TwoFactorCode"] = "000000",
+            ["__RequestVerificationToken"] = ExtractAntiforgeryToken(twoFaHtml)
+        }));
+        badTwoFa.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var goodTwoFa = await client.PostAsync("/Account/LoginWith2fa", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["TwoFactorCode"] = ComputeTotp(base32Key),
+            ["__RequestVerificationToken"] = ExtractAntiforgeryToken(twoFaHtml)
+        }));
+        goodTwoFa.StatusCode.Should().Be(HttpStatusCode.Redirect);
+        goodTwoFa.Headers.Location?.ToString().Should().Contain("Profile");
+
+        // Sign out and test single-use recovery code
+        var profileHtml2 = await client.GetStringAsync("/Account/Profile");
+        await client.PostAsync("/Account/Logout", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = ExtractAntiforgeryToken(profileHtml2)
+        }));
+
+        var loginHtml3 = await client.GetStringAsync("/Account/Login");
+        await client.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Email"] = email,
+            ["Password"] = password,
+            ["__RequestVerificationToken"] = ExtractAntiforgeryToken(loginHtml3)
+        }));
+        var recPageHtml = await client.GetStringAsync("/Account/LoginWithRecoveryCode");
+        var recLogin = await client.PostAsync("/Account/LoginWithRecoveryCode", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["RecoveryCode"] = firstRecoveryCode,
+            ["__RequestVerificationToken"] = ExtractAntiforgeryToken(recPageHtml)
+        }));
+        recLogin.StatusCode.Should().Be(HttpStatusCode.Redirect);
+        recLogin.Headers.Location?.ToString().Should().Contain("Profile");
+    }
+
+    [Fact]
+    public async Task RequireAdminMfa_RedirectsUnenrolledAdminToEnableAuthenticator()
+    {
+        using var mfaFactory = _factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("Security:RequireAdminMfa", "true");
+        });
+        var client = mfaFactory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            HandleCookies = true,
+            AllowAutoRedirect = false
+        });
+        var loginHtml = await client.GetStringAsync("/Account/Login");
+        var loginResp = await client.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Email"] = "admin@nettutos.com",
+            ["Password"] = "AdminPassword@123",
+            ["__RequestVerificationToken"] = ExtractAntiforgeryToken(loginHtml)
+        }));
+        loginResp.StatusCode.Should().Be(HttpStatusCode.Redirect);
+
+        var adminPage = await client.GetAsync("/Admin/FreezeOverview");
+        adminPage.StatusCode.Should().Be(HttpStatusCode.Redirect);
+        adminPage.Headers.Location?.ToString().Should().Contain("/Account/EnableAuthenticator");
+    }
+
+    private static string ComputeTotp(string base32Secret)
+    {
+        const string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+        var bits = new System.Text.StringBuilder();
+        foreach (char c in base32Secret)
+        {
+            int val = alphabet.IndexOf(c);
+            if (val < 0) continue;
+            bits.Append(Convert.ToString(val, 2).PadLeft(5, '0'));
+        }
+        var keyBytes = new byte[bits.Length / 8];
+        for (int i = 0; i < keyBytes.Length; i++)
+        {
+            keyBytes[i] = Convert.ToByte(bits.ToString(i * 8, 8), 2);
+        }
+
+        long counter = DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 30;
+        byte[] counterBytes = BitConverter.GetBytes(counter);
+        if (BitConverter.IsLittleEndian) Array.Reverse(counterBytes);
+
+        using var hmac = new System.Security.Cryptography.HMACSHA1(keyBytes);
+        byte[] hash = hmac.ComputeHash(counterBytes);
+        int offset = hash[^1] & 0x0F;
+        int binary = ((hash[offset] & 0x7F) << 24)
+            | ((hash[offset + 1] & 0xFF) << 16)
+            | ((hash[offset + 2] & 0xFF) << 8)
+            | (hash[offset + 3] & 0xFF);
+        return (binary % 1_000_000).ToString("D6");
     }
 
     [Fact]

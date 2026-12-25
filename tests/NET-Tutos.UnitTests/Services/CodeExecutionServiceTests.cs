@@ -5,6 +5,7 @@ using Xunit;
 
 namespace NET_Tutos.UnitTests.Services;
 
+[Collection("RoslynExecution")]
 public class CodeExecutionServiceTests
 {
     private readonly CodeExecutionService _service = new();

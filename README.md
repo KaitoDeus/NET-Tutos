@@ -10,7 +10,7 @@
 [![VS Code Extension](https://img.shields.io/badge/VS_Code-Atus_Pair_Programmer-007ACC?logo=visualstudiocode&logoColor=white)](extensions/vscode-atus)
 [![.NET MAUI](https://img.shields.io/badge/.NET_MAUI-10.0_Phase_27-512BD4?logo=dotnet)](src/Presentation/Mobile)
 [![.NET Aspire](https://img.shields.io/badge/.NET_Aspire-13.6.5-512BD4?logo=dotnet)](src/Orchestration/NET-Tutos.AppHost)
-[![Tests](https://img.shields.io/badge/Tests-306%2F306_Passing-10B981)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-322%2F322_Passing-10B981)](tests/)
 [![Cache](https://img.shields.io/badge/Cache-Hybrid_L1_%2B_Redis_7-DC382D?logo=redis&logoColor=white)](docker-compose.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -38,7 +38,7 @@
   - [Option B: Run Standalone Web App with Automatic Resilient Fallback](#option-b-run-standalone-web-app-with-automatic-resilient-fallback)
   - [Option C: Run the .NET MAUI 10 Mobile Application & Shared Core (Phase 27)](#option-c-run-the-net-maui-10-mobile-application--shared-core-phase-27)
   - [Option D: Run the VS Code Extension (Atus .NET Pair Programmer)](#option-d-run-the-vs-code-extension-atus-net-pair-programmer)
-- [8. Automated Testing & CI Quality Gates (306/306 Passing)](#8-automated-testing--ci-quality-gates-306306-passing)
+- [8. Automated Testing & CI Quality Gates (322/322 Passing)](#8-automated-testing--ci-quality-gates-322322-passing)
 - [9. Master Project Freeze, Turnkey Control Kit & Handover (Phase 28)](#9-master-project-freeze-turnkey-control-kit--handover-phase-28)
 - [10. Enterprise Documentation Suite (`docs/`)](#10-enterprise-documentation-suite-docs)
 - [11. License](#11-license)
@@ -106,7 +106,7 @@ The repository is organized into 5 explicit architectural folders inside `NET-Tu
 
 ```text
 d:\NET-Tutos\
-├── NET-Tutos.slnx                              # .NET 10 XML Solution (31 Projects across 6 Layers)
+├── NET-Tutos.slnx                              # .NET 10 XML Solution (32 Projects across 6 Layers)
 ├── docker-compose.yml                          # 13-Container Orchestration (+ Kafka, Tempo, Prometheus, Grafana)
 ├── observability/                              # Prometheus, Grafana Tempo (OTLP) & pre-provisioned Grafana dashboards
 ├── extensions/vscode-atus/                     # TypeScript VS Code Extension ("Atus .NET Pair Programmer")
@@ -136,7 +136,7 @@ d:\NET-Tutos\
 │       ├── Common/                             # ApiResponse<T>, Result<T>, OpenTelemetry OTLP, PrometheusMetricsBuilder & SandboxGuardrails
 │       └── EventBus/                           # Integration events (RabbitMQ/MassTransit) & Apache Kafka streams
 │
-└── tests/                                      # [04. Tests Layer — 292 .NET + 5 VS Code Node + 9 Playwright E2E = 306]
+└── tests/                                      # [04. Tests Layer — 308 .NET + 5 VS Code Node + 9 Playwright E2E = 322]
     ├── NET-Tutos.Gateway.Tests/                # YARP Gateway routing, status, /metrics & X-Correlation-ID tests
     ├── NET-Tutos.CodeRunner.Tests/             # Roslyn sandbox, semantic allowlist & timeout tests
     ├── NET-Tutos.Gamification.Tests/           # Streak domain rules, XP ledger & MassTransit consumer tests
@@ -347,9 +347,9 @@ Learners can sign in or register directly via **GitHub OAuth 2.0** (`/signin-git
 
 ---
 
-## 8. Automated Testing & CI Quality Gates (306/306 Passing)
+## 8. Automated Testing & CI Quality Gates (322/322 Passing)
 
-Every microservice, gateway route, distributed rate-limit partition, `.NET Aspire` AppHost & Kubernetes Cert-Manager Helm deployment manifest (with PVCs & Grafana dashboards), OpenTelemetry OTLP exporter, Redis scale-out backplane, domain value object, hybrid Redis cache, SQL Playground sandbox, Geo-IP detector, SEO engine, OAuth 2.0 SSO flow, OWASP Top 10:2025 `RoslynSemanticSandbox`, `AccessDenied 403` & `CSP-Report-Only`, Arena room-capacity eviction, Prometheus OpenMetrics exporter, Kafka analytics store, Neural TTS proxy, Persistent PostgreSQL SignalR coding arena, Hybrid `pgvector` Neural RAG engine, Stage-by-Stage Lock progression, Responsive Web Design, IDE Bridge API, `.NET MAUI 10` Mobile Core, Phase 28 Freeze & Health Matrix endpoints, VS Code extension client, and Playwright E2E live browser suite is verified by **306 automated tests** (**292 `.NET` tests across 8 projects + 5 VS Code Node tests + 9 Playwright E2E tests**, enforced via [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and [`.github/workflows/helm-deploy.yml`](.github/workflows/helm-deploy.yml)):
+Every microservice, gateway route, distributed rate-limit partition, `.NET Aspire` AppHost & Kubernetes Cert-Manager Helm deployment manifest (with PVCs, escaped Prometheus alerts & Grafana dashboards), OpenTelemetry OTLP exporter, Redis scale-out backplane, domain value object, hybrid Redis cache, SQL Playground sandbox (8 challenges), Geo-IP detector, SEO engine, OAuth 2.0 SSO flow, OWASP Top 10:2025 `RoslynSemanticSandbox` + isolated out-of-process `NET-Tutos.CodeRunner.Worker`, `AccessDenied 403`, RFC 6238 TOTP MFA & enforced nonce-based `CSP`, 50/50 EN tutorial Markdown bodies, `PracticeBankExpansionSeeder`, Arena room-capacity eviction, Prometheus OpenMetrics exporter, Kafka analytics store, Neural TTS proxy, Persistent PostgreSQL SignalR coding arena, Hybrid `pgvector` Neural RAG engine, Stage-by-Stage Lock progression, Responsive Web Design, IDE Bridge API, `.NET MAUI 10` Mobile Core, Phase 28 Freeze & Health Matrix endpoints, VS Code extension client, and Playwright E2E live browser suite is verified by **322 automated tests** (**308 `.NET` tests across 8 projects + 5 VS Code Node tests + 9 Playwright E2E tests**, enforced via [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and [`.github/workflows/helm-deploy.yml`](.github/workflows/helm-deploy.yml)):
 
 ```powershell
 # 1. YARP API Gateway routing, distributed rate limiting, OTLP/Tempo, /metrics, X-Correlation-ID & Aspire/Helm specs (11 tests)
@@ -402,7 +402,7 @@ The project has reached its permanent cold-storage freeze milestone. The entire 
 # 1-Click Android Emulator & .NET MAUI 10 mobile app launch
 ./scripts/nettutos.ps1 mobile
 
-# Run complete .NET verification suite (see Section 8 for 306/306 including VS Code & Playwright E2E)
+# Run complete .NET verification suite (see Section 8 for 322/322 including VS Code & Playwright E2E)
 ./scripts/nettutos.ps1 test
 
 # Package release artifacts (Android APK, VS Code VSIX, Helm chart) into dist/

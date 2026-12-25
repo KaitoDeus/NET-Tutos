@@ -286,6 +286,12 @@ public class GatewayRoutingTests : IClassFixture<WebApplicationFactory<Program>>
         helmInfra.Should().Contain("nginx.ingress.kubernetes.io/ssl-redirect:");
         helmCertManager.Should().Contain("kind: ClusterIssuer");
         helmCertManager.Should().Contain("cert-manager.io/v1");
+
+        string helmObs = File.ReadAllText(Path.Combine(root, "deploy", "helm", "nettutos", "templates", "observability.yaml"));
+        var labelLines = helmObs.Split('\n').Where(l => l.Contains("$labels.", StringComparison.Ordinal)).ToList();
+        labelLines.Should().NotBeEmpty();
+        labelLines.Should().OnlyContain(l => l.Contains("{{ \"{{ $labels.", StringComparison.Ordinal),
+            "every Prometheus $labels expression must be escaped in Helm Go templates");
     }
 
     private static string LocateRepositoryRoot()

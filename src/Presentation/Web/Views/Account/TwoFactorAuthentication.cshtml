@@ -1,0 +1,83 @@
+@model NET_Tutos.Models.ViewModels.TwoFactorStatusViewModel
+@{
+    bool isEn = Context.IsEnglish();
+    ViewData["Title"] = isEn ? "Two-Factor Authentication (MFA)" : "Xác thực hai lớp (TOTP MFA)";
+}
+
+<div class="container py-5" style="max-width: 720px;">
+    <div class="card border shadow-sm rounded-4 p-4 p-md-5 bg-body">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1">
+                    <i class="bi bi-shield-lock-fill text-primary me-2"></i>@(isEn ? "Two-Factor Authentication" : "Xác thực hai lớp (TOTP MFA)")
+                </h1>
+                <p class="text-muted small mb-0">
+                    @(isEn ? "Protect your account with an RFC 6238 authenticator app (Google Authenticator, Microsoft Authenticator, Authy)." : "Bảo vệ tài khoản bằng ứng dụng tạo mã TOTP RFC 6238 (Google Authenticator, Microsoft Authenticator, Authy).")
+                </p>
+            </div>
+            <span class="badge @(Model.IsTwoFactorEnabled ? "bg-success-subtle text-success border border-success-subtle" : "bg-warning-subtle text-warning-emphasis border border-warning-subtle") rounded-pill px-3 py-2 fw-semibold">
+                <i class="bi @(Model.IsTwoFactorEnabled ? "bi-check-circle-fill" : "bi-exclamation-triangle-fill") me-1"></i>
+                @(Model.IsTwoFactorEnabled ? (isEn ? "Enabled" : "Đang bật") : (isEn ? "Disabled" : "Chưa bật"))
+            </span>
+        </div>
+
+        @if (Model.IsAdmin && Model.RequireAdminMfa && !Model.IsTwoFactorEnabled)
+        {
+            <div class="alert alert-warning rounded-3 small mb-4">
+                <i class="bi bi-shield-exclamation me-1"></i>
+                @(isEn ? "Admin MFA enforcement is active. Please enable an authenticator app before continuing to admin routes." : "Chính sách bắt buộc MFA cho Admin đang bật. Vui lòng kích hoạt ứng dụng xác thực trước khi truy cập trang quản trị.")
+            </div>
+        }
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success rounded-3 small mb-3">@TempData["SuccessMessage"]</div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger rounded-3 small mb-3">@TempData["ErrorMessage"]</div>
+        }
+
+        <div class="d-flex flex-column gap-3">
+            @if (!Model.IsTwoFactorEnabled)
+            {
+                <a asp-action="EnableAuthenticator" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold align-self-start">
+                    <i class="bi bi-qr-code me-2"></i>@(isEn ? "Set Up Authenticator App" : "Thiết lập ứng dụng xác thực")
+                </a>
+            }
+            else
+            {
+                <div class="p-3 rounded-3 bg-body-tertiary border">
+                    <div class="fw-semibold small mb-1">@(isEn ? "Recovery codes remaining" : "Số mã khôi phục còn lại")</div>
+                    <div class="fs-5 fw-bold @(Model.RecoveryCodesLeft <= 3 ? "text-danger" : "text-body-emphasis")">@Model.RecoveryCodesLeft / 10</div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <form method="post" asp-action="RegenerateRecoveryCodes">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-primary rounded-pill px-4 fw-semibold">
+                            <i class="bi bi-arrow-repeat me-1"></i>@(isEn ? "Regenerate Recovery Codes" : "Tạo lại mã khôi phục")
+                        </button>
+                    </form>
+                    <a asp-action="EnableAuthenticator" class="btn btn-outline-secondary rounded-pill px-4 fw-semibold">
+                        <i class="bi bi-key me-1"></i>@(isEn ? "View Setup Key" : "Xem khóa thiết lập")
+                    </a>
+                    @if (!(Model.IsAdmin && Model.RequireAdminMfa))
+                    {
+                        <form method="post" asp-action="DisableTwoFactor">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-danger rounded-pill px-4 fw-semibold">
+                                <i class="bi bi-shield-slash me-1"></i>@(isEn ? "Disable MFA" : "Tắt MFA")
+                            </button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+
+        <hr class="my-4" />
+        <a asp-action="Profile" class="btn btn-link text-decoration-none p-0 small">
+            <i class="bi bi-arrow-left me-1"></i>@(isEn ? "Back to Profile" : "Quay lại Hồ sơ")
+        </a>
+    </div>
+</div>

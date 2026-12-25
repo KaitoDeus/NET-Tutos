@@ -23,6 +23,7 @@ public class CodeExecutionService : ICodeExecutionService
     private readonly IAppCacheService? _cacheService;
     private readonly IKafkaProducer? _kafkaProducer;
     private readonly IHttpContextAccessor? _httpContextAccessor;
+    private readonly IConfiguration? _configuration;
 
     public CodeExecutionService(
         IHttpClientFactory? httpClientFactory = null,
@@ -36,6 +37,7 @@ public class CodeExecutionService : ICodeExecutionService
         _cacheService = cacheService;
         _kafkaProducer = kafkaProducer;
         _httpContextAccessor = httpContextAccessor;
+        _configuration = configuration;
         _remoteServiceUrl = configuration?["Services:CodeRunner:Url"]?.TrimEnd('/');
         if (!string.IsNullOrEmpty(_remoteServiceUrl) && httpClientFactory != null)
         {
@@ -168,8 +170,31 @@ public class CodeExecutionService : ICodeExecutionService
             }
             catch (Exception ex)
             {
-                _logger?.LogWarning(ex, "CodeRunner.API remote execution call failed. Falling back to in-process compiler.");
+                _logger?.LogWarning(ex, "CodeRunner.API remote execution call failed. Falling back to isolated/in-process compiler.");
             }
+        }
+
+        // Prefer ephemeral child OS process isolation when CodeRunner.Worker is deployed alongside Web BFF.
+        bool useSubprocess = _configuration?.GetValue<bool?>("CodeRunner:UseSubprocessIsolation") ?? true;
+        var workerDll = useSubprocess
+            ? OutOfProcessSandboxRunner.ResolveWorkerDllPath(_configuration?["CodeRunner:WorkerPath"])
+            : null;
+        if (workerDll != null)
+        {
+            var workerResult = await OutOfProcessSandboxRunner.ExecuteAsync(workerDll, code, safeTimeoutMs);
+            var isolatedResponse = new CodeExecutionResponse
+            {
+                IsSuccess = workerResult.IsSuccess,
+                Output = workerResult.Output,
+                Error = workerResult.Error,
+                ExecutionTimeMs = workerResult.ExecutionTimeMs,
+                IsTimeout = workerResult.IsTimeout
+            };
+            if (isolatedResponse.IsSuccess && !isolatedResponse.IsTimeout && cacheKey != null && _cacheService != null)
+            {
+                await _cacheService.SetAsync(cacheKey, isolatedResponse, TimeSpan.FromMinutes(30), TimeSpan.FromMinutes(5));
+            }
+            return isolatedResponse;
         }
 
         var stopwatch = Stopwatch.StartNew();

@@ -1,9 +1,11 @@
-const CACHE_NAME = 'nettutos-v2';
+const CACHE_NAME = 'nettutos-v3';
 const STATIC_ASSETS = [
     '/',
     '/offline.html',
     '/images/csharp-logo.png',
     '/css/site.css',
+    '/js/csp-delegates.js',
+    '/js/offline.js',
     '/js/site.js',
     '/lib/bootstrap/dist/css/bootstrap.min.css',
     '/lib/bootstrap/dist/js/bootstrap.bundle.min.js'
@@ -37,8 +39,9 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
     const request = event.request;
 
-    // Only handle GET requests
+    // Only handle same-origin GET requests so third-party CDNs bypass Service Worker connect-src checks.
     if (request.method !== 'GET') return;
+    if (new URL(request.url).origin !== self.location.origin) return;
 
     // Navigation request (HTML pages)
     if (request.mode === 'navigate') {

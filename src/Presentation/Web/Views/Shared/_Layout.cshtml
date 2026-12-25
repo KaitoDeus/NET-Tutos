@@ -130,10 +130,10 @@
                             </li>
                         </ul>
                     </div>
-                    <button class="btn btn-sm btn-outline-secondary rounded-2 theme-btn mobile-nav-icon-btn p-1.5 d-none d-sm-inline-flex align-items-center justify-content-center" type="button" onclick="document.getElementById('themeToggleBtn').click()" aria-label="@(isEn ? "Toggle theme" : "Chuyển chế độ Sáng / Tối")" title="@(isEn ? "Toggle theme" : "Chuyển chế độ Sáng / Tối")" style="width: 34px; height: 34px;">
+                    <button class="btn btn-sm btn-outline-secondary rounded-2 theme-btn mobile-nav-icon-btn p-1.5 d-none d-sm-inline-flex align-items-center justify-content-center" type="button" data-csp-action="click-id" data-target-id="themeToggleBtn" aria-label="@(isEn ? "Toggle theme" : "Chuyển chế độ Sáng / Tối")" title="@(isEn ? "Toggle theme" : "Chuyển chế độ Sáng / Tối")" style="width: 34px; height: 34px;">
                         <i class="bi bi-moon-stars-fill mobile-theme-icon"></i>
                     </button>
-                    <button class="btn btn-sm btn-outline-secondary rounded-2 mobile-nav-icon-btn p-1 d-inline-flex align-items-center justify-content-center" type="button" onclick="openCommandPaletteModal()" aria-label="@(isEn ? "Search & Commands (Ctrl+K)" : "Tìm kiếm & Bảng lệnh (Ctrl+K)")" title="@(isEn ? "Search & Commands (Ctrl+K)" : "Tìm kiếm & Bảng lệnh (Ctrl+K)")" style="width: 34px; height: 34px;">
+                    <button class="btn btn-sm btn-outline-secondary rounded-2 mobile-nav-icon-btn p-1 d-inline-flex align-items-center justify-content-center" type="button" data-csp-action="command-palette" aria-label="@(isEn ? "Search & Commands (Ctrl+K)" : "Tìm kiếm & Bảng lệnh (Ctrl+K)")" title="@(isEn ? "Search & Commands (Ctrl+K)" : "Tìm kiếm & Bảng lệnh (Ctrl+K)")" style="width: 34px; height: 34px;">
                         <i class="bi bi-search"></i>
                     </button>
                     @if (User.Identity?.IsAuthenticated == true)
@@ -143,7 +143,7 @@
                             <i class="bi bi-fire text-danger"></i>
                         </button>
                         <button class="btn btn-sm btn-outline-secondary rounded-2 mobile-nav-icon-btn p-1 position-relative d-flex align-items-center justify-content-center"
-                                style="width: 34px; height: 34px;" type="button" onclick="openMobileNotifications()" aria-label="@(isEn ? "Notifications" : "Thông báo")" title="@(isEn ? "Notifications" : "Thông báo")">
+                                style="width: 34px; height: 34px;" type="button" data-csp-action="mobile-notifications" aria-label="@(isEn ? "Notifications" : "Thông báo")" title="@(isEn ? "Notifications" : "Thông báo")">
                             <i class="bi bi-bell-fill"></i>
                             <span id="mobileNotificationBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" style="font-size: 0.6rem;">0</span>
                         </button>
@@ -185,7 +185,7 @@
                                     <span class="small fw-semibold">Streak</span>
                                 </button>
                             }
-                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 py-1 d-inline-flex align-items-center gap-1.5" onclick="document.getElementById('themeToggleBtn').click()">
+                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 py-1 d-inline-flex align-items-center gap-1.5" data-csp-action="click-id" data-target-id="themeToggleBtn">
                                 <i class="bi bi-moon-stars-fill mobile-theme-icon"></i>
                                 <span class="small">@(isEn ? "Theme" : "Giao diện")</span>
                             </button>
@@ -264,8 +264,8 @@
                                                     <i class="bi bi-collection-play-fill"></i>
                                                 </div>
                                                 <div class="category-content-box">
-                                                    <span class="category-text-title" data-lang-key="nav_curriculum">@(isEn ? "Full Curriculum (101 Lessons)" : "Chương trình C# (101 bài)")</span>
-                                                    <span class="category-text-desc" data-lang-key="nav_curriculum_desc">@(isEn ? "7 modules based on official Microsoft .NET syllabus" : "7 phân hệ chuẩn hóa theo Microsoft .NET")</span>
+                                                    <span class="category-text-title" data-lang-key="nav_curriculum">@(isEn ? "Syllabus (101 Topics)" : "Khung lộ trình (101 chủ đề)")</span>
+                                                    <span class="category-text-desc" data-lang-key="nav_curriculum_desc">@(isEn ? "7 modules · 49 full interactive tutorials live" : "7 phân hệ · 49 bài học chuyên sâu")</span>
                                                 </div>
                                             </a>
 
@@ -469,7 +469,7 @@
                                 </button>
                             </div>
                         </form>
-                        <button type="button" class="btn btn-sm btn-outline-secondary d-none d-xxl-inline-flex align-items-center gap-1 rounded-2 px-2.5 py-1 ms-1.5 text-muted text-nowrap shadow-none" onclick="openCommandPaletteModal()" aria-label="@(isEn ? "Quick Search & Command (Ctrl+K)" : "Tìm nhanh & Bảng lệnh (Ctrl+K)")" title="@(isEn ? "Quick Search & Command (Ctrl+K)" : "Tìm nhanh & Bảng lệnh (Ctrl+K)")" style="font-size: 0.75rem; height: 31px;">
+                        <button type="button" class="btn btn-sm btn-outline-secondary d-none d-xxl-inline-flex align-items-center gap-1 rounded-2 px-2.5 py-1 ms-1.5 text-muted text-nowrap shadow-none" data-csp-action="command-palette" aria-label="@(isEn ? "Quick Search & Command (Ctrl+K)" : "Tìm nhanh & Bảng lệnh (Ctrl+K)")" title="@(isEn ? "Quick Search & Command (Ctrl+K)" : "Tìm nhanh & Bảng lệnh (Ctrl+K)")" style="font-size: 0.75rem; height: 31px;">
                             <i class="bi bi-command"></i> <kbd class="bg-transparent border-0 p-0 text-muted">Ctrl K</kbd>
                         </button>
                     </div>
@@ -679,6 +679,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
 
     <!-- Custom JS -->
+    <script src="~/js/csp-delegates.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 

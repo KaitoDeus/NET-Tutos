@@ -1,0 +1,37 @@
+@model NET_Tutos.Models.ViewModels.LoginWithRecoveryCodeViewModel
+@{
+    bool isEn = Context.IsEnglish();
+    ViewData["Title"] = isEn ? "Recovery Code Verification" : "Đăng nhập bằng mã khôi phục";
+}
+
+<div class="container py-5" style="max-width: 480px;">
+    <div class="card border shadow-sm rounded-4 p-4 p-md-5 bg-body">
+        <h1 class="h4 fw-bold text-center mb-2">
+            <i class="bi bi-key-fill text-warning me-1"></i>@(isEn ? "Recovery Code Sign-In" : "Đăng nhập bằng mã khôi phục")
+        </h1>
+        <p class="text-muted small text-center mb-4">
+            @(isEn ? "Enter one of your single-use recovery codes." : "Nhập một trong các mã khôi phục dùng một lần của bạn.")
+        </p>
+
+        <form method="post" asp-action="LoginWithRecoveryCode">
+            @Html.AntiForgeryToken()
+            <input asp-for="ReturnUrl" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small rounded-3"></div>
+
+            <div class="mb-4">
+                <label asp-for="RecoveryCode" class="form-label fw-semibold small">@(isEn ? "Recovery Code" : "Mã khôi phục")</label>
+                <input asp-for="RecoveryCode" class="form-control form-control-lg font-monospace text-center" autocomplete="off" autofocus />
+                <span asp-validation-for="RecoveryCode" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-semibold">
+                @(isEn ? "Sign In with Recovery Code" : "Đăng nhập")
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -31,8 +31,8 @@ d:\NET-Tutos\docs\
 ├── 07_docker_and_database_setup.md     # PostgreSQL 17, Npgsql EF Core 10 & Docker Compose Architecture
 ├── 08_testing_strategy_and_test_cases.md # Automated Testing Strategy, Test Matrix & Exception Specs
 ├── 09_microservices_architecture_and_migration.md # Microservices Architecture, Service Decomposition & Strangler Fig Migration
-├── 10_project_roadmap_and_ai_memory.md # Master Roadmap, Phase 1–36 & AI Context Memory (SSOT)
-├── 11_process_history.md               # Chronological Process History (225 commits, Sep–Dec 2026)
+├── 10_project_roadmap_and_ai_memory.md # Master Roadmap, Phase 1–37 & AI Context Memory (SSOT)
+├── 11_process_history.md               # Chronological Process History (226 commits, Sep–Dec 2026)
 ├── 99_project_freeze_and_resumption_playbook.md # Master Project Freeze, Turnkey Control Kit & Resumption Playbook
 └── DESIGN.md                           # Frontend Design System & Anti-AI-Slop Quality Constitution
 ```

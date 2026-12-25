@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Services\CodeRunner\NET-Tutos.CodeRunner.API\NET-Tutos.CodeRunner.API.csproj" />
+    <ProjectReference Include="..\..\src\Services\CodeRunner\NET-Tutos.CodeRunner.Worker\NET-Tutos.CodeRunner.Worker.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
 
 </Project>

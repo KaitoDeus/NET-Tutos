@@ -103,18 +103,27 @@ flowchart LR
   - Added `.gitattributes` (`linguist-generated=true` for `tests/e2e/**` & `extensions/vscode-atus/**`), `tests/e2e/` Node `@playwright/test` suite (`9/9` passing), and `.github/workflows/ci.yml` `playwright-e2e` job.
   - Verified **306/306** total automated tests (`292` `.NET` + `5` `node:test` + `9` Playwright E2E), `impeccable detect --json --changed` → `[]`, and Python YAML validation `OK`. Local environment caveats: `net10.0-android` APK build fails with `XA5300` (Java JDK not installed), and `helm` CLI is not installed locally (`helm lint --strict` runs in CI).
 
+### Wave 12 — Phase 37 Post-MVP Hardening, Full EN Parity, TOTP MFA, Nonce CSP & Worker Isolation (`2026-12-25`)
+- Diagnosed failed GitHub Actions CI runs on `d12a328` (`helm-lint` & `helm-deploy.yml`) caused by unescaped Prometheus `{{ $labels.* }}` expressions inside `deploy/helm/nettutos/templates/observability.yaml`; escaped cleanly as `{{ "{{ $labels.* }}" }}` and added a regression test in `GatewayRoutingTests.cs`.
+- Stabilized Roslyn unit tests under parallel execution with `[Collection("RoslynExecution")]` (`RoslynExecutionCollection.cs`) across all 6 `CodeExecutionService` unit test classes, and cleaned stale `MassTransit 9.2.6` note in `docs/10_project_roadmap_and_ai_memory.md`.
+- Completed full English Markdown translations for all **39** remaining tutorials (`TutorialContentTranslations.{Additional1,Additional2,Senior}.cs`, **50/50** slugs verified), reconciled 101-topic syllabus UI labels with **49** active tutorials (`CurriculumViewModels`, `CurriculumService`, `Curriculum/Index.cshtml`, `_Layout.cshtml`), and expanded the practice bank via `PracticeBankExpansionSeeder.cs` (+5 Coding Challenges / +20 Test Cases verified in Roslyn, +15 Quiz Questions + `ByQuestionText` EN lookup in `QuizTranslations.cs`, +10 Flashcards) plus +3 SQL Playground challenges (`8` total, all verified against ephemeral SQLite).
+- Implemented RFC 6238 **TOTP MFA** (`AccountController`, `AccountViewModels` with aligned 8-char min length, 5 bilingual MFA views, zero external QR API leak, `Security:RequireAdminMfa` middleware + Helm toggle).
+- Enforced per-request **nonce-based `Content-Security-Policy`** (`CspNonceTagHelper`, `wwwroot/js/csp-delegates.js`, `wwwroot/js/offline.js`, 9 Razor views cleaned of inline handlers, `frame-src https://www.youtube-nocookie.com`, `font-src https://cdnjs.cloudflare.com`), and fixed `wwwroot/sw.js` (`nettutos-v3`) so cross-origin CDN GETs bypass Service Worker `connect-src` checks *(4 large dynamic template views remain under `script-src-attr 'unsafe-inline'`)*.
+- Built isolated out-of-process **`NET-Tutos.CodeRunner.Worker`** + `OutOfProcessSandboxRunner` (stripped host secrets, isolated temp working dir, UTF-8 no-BOM stdio, hard process-tree kill on timeout, non-root `USER $APP_UID` Dockerfile), wired into `NET-Tutos.slnx`, `RoslynCodeRunnerEngine`, `CodeExecutionService`, `ci.yml`, and Helm values.
+- Added `.github/workflows/mobile-android.yml` (`net10.0-android` APK build on Temurin JDK 17) and verified **322/322** automated tests (`308` `.NET` + `5` `node:test` + `9` Playwright E2E) + YAML checks.
+
 ---
 
-## 4. Verified Project Snapshot (as of `2026-12-25`, Phase 36 MVP Core)
+## 4. Verified Project Snapshot (as of `2026-12-25`, Phase 37)
 
 | Metric | Verified Value | Source |
 | :--- | :--- | :--- |
-| Total Git Commits | **225** (`2026-09-29` → `2026-12-25`) | `git rev-list --count HEAD` |
-| Solution Projects | **31** across 6 folders (`00..05`) | `NET-Tutos.slnx` |
+| Total Git Commits | **226** (`2026-09-29` → `2026-12-25`) | `git rev-list --count HEAD` |
+| Solution Projects | **32** across 6 folders (`00..05`, added `NET-Tutos.CodeRunner.Worker`) | `NET-Tutos.slnx` |
 | Docker Compose Services | **13** (`postgres`, `redis`, `rabbitmq`, `kafka`, `coderunner`, `gamification`, `aitutor`, `catalog`, `web`, `gateway`, `prometheus`, `grafana`, `tempo`) | `docker-compose.yml` |
 | Helm Templates | **5** (`_helpers.tpl`, `infrastructure.yaml`, `microservices.yaml`, `observability.yaml`, `cert-manager.yaml`) + `dashboards/nettutos-observability.json` | `deploy/helm/nettutos/` |
-| Live SQLite Catalog | **8** Categories, **49** Tutorials, **35** Quiz Questions, **5** Coding Challenges (**20** Test Cases), **20** Flashcards, **3** Capstone Projects, **1,000** Users | `src/Presentation/Web/dotnet_tutorials.db` |
-| Automated Test Suite | **306/306** passing — `.NET` **292/292** (`AiTutor 16`, `Catalog 17`, `CodeRunner 20`, `Gamification 16`, `Gateway 11`, `Integration 62`, `Mobile 13`, `Unit 137`) + VS Code `node:test` **5/5** + Playwright E2E **9/9** | `dotnet test` + `npm test` + `npx playwright test` (2026-12-25) |
+| Seeded Learning Catalog | **8** Categories, **49** Active Tutorials (**50/50** EN Markdown bodies), **50** Quiz Questions, **10** Coding Challenges (**40** Test Cases), **30** Flashcards, **8** SQL Challenges, **3** Capstone Projects, **1,000** Users | `DbInitializer`, `PracticeBankExpansionSeeder`, `SqlPlaygroundService` |
+| Automated Test Suite | **322/322** passing — `.NET` **308/308** (`AiTutor 16`, `Catalog 17`, `CodeRunner 24`, `Gamification 16`, `Gateway 11`, `Integration 64`, `Mobile 13`, `Unit 147`) + VS Code `node:test` **5/5** + Playwright E2E **9/9** | `dotnet test` + `npm test` + `npx playwright test` (2026-12-25) |
 | NuGet CVEs (`30/30` non-MAUI `.csproj`s) | **0** vulnerable packages (`MassTransit 8.3.7` Apache 2.0, `YamlDotNet 18.1.2`) | `dotnet list ... --vulnerable --include-transitive` |
 | `impeccable detect --changed` | **`[]`** (0 violations) | Phase 29, 30 & 36 |
 

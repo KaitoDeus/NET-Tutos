@@ -9,6 +9,7 @@ using Xunit;
 
 namespace NET_Tutos.UnitTests.Services;
 
+[Collection("RoslynExecution")]
 public class CodingArenaServiceTests
 {
     private static Mock<ICodeExecutionService> CreateExecutor(string output, bool success = true)

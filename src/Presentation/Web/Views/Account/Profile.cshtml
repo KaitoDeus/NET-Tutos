@@ -90,13 +90,21 @@
                             <a asp-controller="Project" asp-action="MyProjects" class="btn btn-outline-primary rounded-pill px-3 shadow-sm fw-semibold">
                                 <i class="bi bi-folder-check me-1"></i> @(isEn ? "My Capstones" : "Đồ án của tôi")
                             </a>
+                            <a asp-controller="Account" asp-action="TwoFactorAuthentication" class="btn btn-sm @(Model.TwoFactorEnabled ? "btn-outline-success" : "btn-outline-warning") rounded-pill px-3 shadow-sm fw-semibold align-self-center">
+                                <i class="bi bi-shield-lock me-1"></i> @(Model.TwoFactorEnabled ? (isEn ? "MFA On" : "MFA Bật") : (isEn ? "Enable MFA" : "Bật MFA"))
+                            </a>
                         </div>
                     }
                     else
                     {
-                        <a asp-controller="Project" asp-action="MyProjects" class="btn btn-outline-primary rounded-pill px-3 shadow-sm fw-semibold">
-                            <i class="bi bi-folder-check me-1"></i> @(isEn ? "My Capstones" : "Đồ án của tôi")
-                        </a>
+                        <div class="d-flex gap-2 justify-content-center justify-content-md-end flex-wrap">
+                            <a asp-controller="Project" asp-action="MyProjects" class="btn btn-outline-primary rounded-pill px-3 shadow-sm fw-semibold">
+                                <i class="bi bi-folder-check me-1"></i> @(isEn ? "My Capstones" : "Đồ án của tôi")
+                            </a>
+                            <a asp-controller="Account" asp-action="TwoFactorAuthentication" class="btn @(Model.TwoFactorEnabled ? "btn-outline-success" : "btn-outline-warning") rounded-pill px-3 shadow-sm fw-semibold">
+                                <i class="bi bi-shield-lock me-1"></i> @(Model.TwoFactorEnabled ? (isEn ? "MFA On" : "MFA Bật") : (isEn ? "Enable MFA" : "Bật MFA"))
+                            </a>
+                        </div>
                     }
                 </div>
             </div>

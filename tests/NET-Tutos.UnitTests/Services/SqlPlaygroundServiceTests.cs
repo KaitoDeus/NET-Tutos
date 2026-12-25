@@ -16,7 +16,27 @@ public class SqlPlaygroundServiceTests
 
         schema.Should().HaveCount(4);
         schema.Select(s => s.TableName).Should().Contain(["Students", "Tracks", "Enrollments", "Submissions"]);
-        challenges.Should().HaveCountGreaterThanOrEqualTo(5);
+        challenges.Should().HaveCount(8);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(6)]
+    [InlineData(7)]
+    [InlineData(8)]
+    public async Task ExecuteQueryAsync_AllStarterChallenges_PassVerification(int challengeId)
+    {
+        var challenge = _service.GetChallenges().First(c => c.Id == challengeId);
+
+        var result = await _service.ExecuteQueryAsync(challenge.StarterQuery, challengeId: challengeId, isEnglish: true);
+
+        result.IsSuccess.Should().BeTrue();
+        result.RowCount.Should().BeGreaterThan(0);
+        result.ChallengePassed.Should().BeTrue();
     }
 
     [Fact]

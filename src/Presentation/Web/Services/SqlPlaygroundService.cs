@@ -129,7 +129,43 @@ public sealed partial class SqlPlaygroundService : ISqlPlaygroundService
             HintVi: "Khai báo `WITH AcademyStats AS (SELECT AVG(XpPoints) AS AvgXp FROM Students)` rồi join/so sánh.",
             HintEn: "Define `WITH AcademyStats AS (SELECT AVG(XpPoints) AS AvgXp FROM Students)` and filter `XpPoints > AvgXp`.",
             StarterQuery: "WITH AcademyStats AS (\n    SELECT AVG(XpPoints) AS AvgXp FROM Students\n)\nSELECT s.FullName, s.XpPoints, s.StreakDays\nFROM Students s, AcademyStats a\nWHERE s.XpPoints > a.AvgXp\nORDER BY s.XpPoints DESC;",
-            ExpectedQuery: "WITH AcademyStats AS (SELECT AVG(XpPoints) AS AvgXp FROM Students) SELECT s.FullName, s.XpPoints, s.StreakDays FROM Students s, AcademyStats a WHERE s.XpPoints > a.AvgXp ORDER BY s.XpPoints DESC")
+            ExpectedQuery: "WITH AcademyStats AS (SELECT AVG(XpPoints) AS AvgXp FROM Students) SELECT s.FullName, s.XpPoints, s.StreakDays FROM Students s, AcademyStats a WHERE s.XpPoints > a.AvgXp ORDER BY s.XpPoints DESC"),
+        new(
+            Id: 6,
+            Slug: "window-rank-students",
+            TitleVi: "Window Function: Xếp hạng học viên bằng RANK()",
+            TitleEn: "Window Function: Rank Learners with RANK()",
+            Difficulty: "Advanced",
+            PromptVi: "Dùng `RANK() OVER (ORDER BY XpPoints DESC)` để hiển thị `FullName`, `Country`, `XpPoints` và cột `XpRank`.",
+            PromptEn: "Use `RANK() OVER (ORDER BY XpPoints DESC)` to return `FullName`, `Country`, `XpPoints`, and `XpRank`.",
+            HintVi: "Dùng `SELECT FullName, Country, XpPoints, RANK() OVER (ORDER BY XpPoints DESC) AS XpRank FROM Students;`.",
+            HintEn: "Use `SELECT FullName, Country, XpPoints, RANK() OVER (ORDER BY XpPoints DESC) AS XpRank FROM Students;`.",
+            StarterQuery: "SELECT FullName, Country, XpPoints, RANK() OVER (ORDER BY XpPoints DESC) AS XpRank\nFROM Students\nORDER BY XpRank ASC, FullName ASC;",
+            ExpectedQuery: "SELECT FullName, Country, XpPoints, RANK() OVER (ORDER BY XpPoints DESC) AS XpRank FROM Students ORDER BY XpRank ASC, FullName ASC"),
+        new(
+            Id: 7,
+            Slug: "students-without-submissions",
+            TitleVi: "LEFT JOIN: Học viên chưa có bài nộp nào",
+            TitleEn: "LEFT JOIN: Learners With No Submissions",
+            Difficulty: "Beginner",
+            PromptVi: "Tìm `FullName` và `Country` của những học viên chưa từng nộp bài trong bảng `Submissions`.",
+            PromptEn: "Find `FullName` and `Country` for learners who have zero rows in `Submissions`.",
+            HintVi: "Dùng `LEFT JOIN Submissions s ON s.StudentId = st.Id WHERE s.Id IS NULL`.",
+            HintEn: "Use `LEFT JOIN Submissions s ON s.StudentId = st.Id WHERE s.Id IS NULL`.",
+            StarterQuery: "SELECT st.FullName, st.Country\nFROM Students st\nLEFT JOIN Submissions s ON s.StudentId = st.Id\nWHERE s.Id IS NULL\nORDER BY st.FullName ASC;",
+            ExpectedQuery: "SELECT st.FullName, st.Country FROM Students st LEFT JOIN Submissions s ON s.StudentId = st.Id WHERE s.Id IS NULL ORDER BY st.FullName ASC"),
+        new(
+            Id: 8,
+            Slug: "case-when-xp-tiers",
+            TitleVi: "CASE WHEN: Phân loại hạng học viên theo XP",
+            TitleEn: "CASE WHEN: Group Learners by XP Tier",
+            Difficulty: "Intermediate",
+            PromptVi: "Phân loại mỗi học viên thành `'Master'` (`>= 2500`), `'Pro'` (`>= 1500`) hoặc `'Starter'` (`< 1500`), rồi đếm số lượng theo từng `Tier`.",
+            PromptEn: "Bucket students into `'Master'` (`>= 2500`), `'Pro'` (`>= 1500`), or `'Starter'` (`< 1500`), and count learners per `Tier`.",
+            HintVi: "Dùng `CASE WHEN XpPoints >= 2500 ... END AS Tier` kết hợp `GROUP BY Tier`.",
+            HintEn: "Use `CASE WHEN XpPoints >= 2500 ... END AS Tier` with `GROUP BY Tier`.",
+            StarterQuery: "SELECT CASE\n    WHEN XpPoints >= 2500 THEN 'Master'\n    WHEN XpPoints >= 1500 THEN 'Pro'\n    ELSE 'Starter'\nEND AS Tier,\nCOUNT(*) AS StudentCount\nFROM Students\nGROUP BY Tier\nORDER BY StudentCount DESC, Tier ASC;",
+            ExpectedQuery: "SELECT CASE WHEN XpPoints >= 2500 THEN 'Master' WHEN XpPoints >= 1500 THEN 'Pro' ELSE 'Starter' END AS Tier, COUNT(*) AS StudentCount FROM Students GROUP BY Tier ORDER BY StudentCount DESC, Tier ASC")
     ];
 
     public IReadOnlyList<SqlTableSchemaDto> GetSchemaOverview() => SchemaTables;

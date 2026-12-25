@@ -1313,6 +1313,8 @@ public class UsersController : ControllerBase
         {
             await InterviewFlashcardSeeder.SeedInterviewFlashcardsAsync(context);
         }
+
+        await PracticeBankExpansionSeeder.SeedAsync(context);
     }
 
     private static async Task SeedCodingChallengesAsync(AppDbContext context)

@@ -1,0 +1,65 @@
+@model NET_Tutos.Models.ViewModels.EnableAuthenticatorViewModel
+@{
+    bool isEn = Context.IsEnglish();
+    ViewData["Title"] = isEn ? "Configure Authenticator App" : "Thiết lập ứng dụng xác thực TOTP";
+}
+
+<div class="container py-5" style="max-width: 680px;">
+    <div class="card border shadow-sm rounded-4 p-4 p-md-5 bg-body">
+        <h1 class="h3 fw-bold mb-2">
+            <i class="bi bi-phone-fill text-primary me-2"></i>@(isEn ? "Configure Authenticator App" : "Thiết lập ứng dụng xác thực")
+        </h1>
+        <p class="text-muted small mb-4">
+            @(isEn
+                ? "For security, the secret stays strictly between this server and your device (never sent to external QR APIs). Enter the manual key below or tap the otpauth link on mobile."
+                : "Vì lý do bảo mật, khóa bí mật chỉ hiển thị trực tiếp giữa máy chủ và thiết bị của bạn (không gửi ra API tạo QR bên thứ ba). Hãy nhập khóa thủ công hoặc mở liên kết otpauth trên điện thoại.")
+        </p>
+
+        <div class="p-3 rounded-3 bg-body-tertiary border mb-3">
+            <div class="small text-muted fw-semibold mb-1">@(isEn ? "1. Manual Base32 Setup Key" : "1. Khóa thiết lập thủ công (Base32)")</div>
+            <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                <code id="totpSharedKey" class="fs-5 fw-bold text-primary user-select-all">@Model.SharedKey</code>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" id="copyTotpKeyBtn">
+                    <i class="bi bi-clipboard me-1"></i>@(isEn ? "Copy Key" : "Sao chép khóa")
+                </button>
+            </div>
+        </div>
+
+        <div class="p-3 rounded-3 bg-body-tertiary border mb-4">
+            <div class="small text-muted fw-semibold mb-1">@(isEn ? "2. Direct Authenticator URI" : "2. Liên kết ứng dụng xác thực (otpauth)")</div>
+            <a href="@Model.AuthenticatorUri" class="small text-break text-decoration-none fw-medium">@Model.AuthenticatorUri</a>
+        </div>
+
+        <form method="post" asp-action="EnableAuthenticator">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small rounded-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Code" class="form-label fw-semibold small">@(isEn ? "3. Enter the 6-digit verification code" : "3. Nhập mã xác thực 6 chữ số")</label>
+                <input asp-for="Code" class="form-control form-control-lg font-monospace" autocomplete="one-time-code" inputmode="numeric" placeholder="123456" />
+                <span asp-validation-for="Code" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                    <i class="bi bi-check-circle me-1"></i>@(isEn ? "Verify & Enable MFA" : "Xác minh & Bật MFA")
+                </button>
+                <a asp-action="TwoFactorAuthentication" class="btn btn-outline-secondary rounded-pill px-4">
+                    @(isEn ? "Cancel" : "Hủy")
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('copyTotpKeyBtn')?.addEventListener('click', function () {
+            const keyEl = document.getElementById('totpSharedKey');
+            if (!keyEl || !navigator.clipboard) return;
+            navigator.clipboard.writeText(keyEl.textContent.replace(/\s+/g, ''));
+            this.textContent = '@(isEn ? "Copied!" : "Đã sao chép!")';
+        });
+    </script>
+}
