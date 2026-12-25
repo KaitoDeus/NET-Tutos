@@ -14,7 +14,12 @@ public partial class TutorialDetailViewModel : BaseViewModel, IQueryAttributable
     private string slug = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPreviousTutorial))]
+    [NotifyPropertyChangedFor(nameof(HasNextTutorial))]
     private TutorialDetail? tutorial;
+
+    public bool HasPreviousTutorial => Tutorial?.PreviousTutorial != null;
+    public bool HasNextTutorial => Tutorial?.NextTutorial != null;
 
     [ObservableProperty]
     private bool isCompleted;

@@ -36,6 +36,7 @@ services:
     port: 5000
     replicas: 2
     environment: Production
+    dataProtectionStorage: 256Mi
     resources:
       requests: { cpu: 250m, memory: 384Mi }
       limits: { cpu: "1", memory: 768Mi }
@@ -83,6 +84,10 @@ services:
     autoscaling: { enabled: false }
 
 # Backing infrastructure (single-replica StatefulSets; use managed cloud services in production if available)
+persistence:
+  enabled: true
+  accessMode: ReadWriteOnce
+
 postgres:
   enabled: true
   image: pgvector/pgvector:pg17
@@ -94,12 +99,15 @@ redis:
   enabled: true
   image: redis:7-alpine
   maxMemory: 256mb
+  storage: 1Gi
 rabbitmq:
   enabled: true
   image: rabbitmq:3-management-alpine
+  storage: 2Gi
 kafka:
   enabled: true
   image: apache/kafka:latest
+  storage: 5Gi
   resources:
     requests: { cpu: 150m, memory: 384Mi }
     limits: { cpu: "1", memory: 768Mi }
@@ -109,18 +117,21 @@ prometheus:
   enabled: true
   image: prom/prometheus:latest
   retention: 15d
+  storage: 5Gi
   resources:
     requests: { cpu: 100m, memory: 192Mi }
     limits: { cpu: 500m, memory: 512Mi }
 grafana:
   enabled: true
   image: grafana/grafana:latest
+  storage: 1Gi
   resources:
     requests: { cpu: 100m, memory: 128Mi }
     limits: { cpu: 500m, memory: 384Mi }
 tempo:
   enabled: true
   image: grafana/tempo:latest
+  storage: 5Gi
   resources:
     requests: { cpu: 100m, memory: 192Mi }
     limits: { cpu: 500m, memory: 512Mi }

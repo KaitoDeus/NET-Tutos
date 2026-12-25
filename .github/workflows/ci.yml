@@ -206,3 +206,54 @@ jobs:
       run: |
         helm lint deploy/helm/nettutos --strict
         helm template nettutos deploy/helm/nettutos > /tmp/nettutos-rendered.yaml
+
+  playwright-e2e:
+    name: Playwright E2E Smoke & Security Suite
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v7
+
+    - name: Setup .NET SDK (10.0)
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: '10.0.x'
+
+    - name: Setup Node.js 22
+      uses: actions/setup-node@v7
+      with:
+        node-version: '22'
+
+    - name: Install Playwright & Chromium
+      working-directory: tests/e2e
+      run: |
+        npm install
+        npx playwright install --with-deps chromium
+
+    - name: Start Web BFF & Run E2E Tests
+      env:
+        ASPNETCORE_ENVIRONMENT: Testing
+        DatabaseProvider: Sqlite
+        ConnectionStrings__SqliteConnection: Data Source=ci_e2e.db
+        BASE_URL: http://127.0.0.1:5262
+      run: |
+        dotnet run --project src/Presentation/Web/web.csproj --no-launch-profile --urls http://127.0.0.1:5262 > /tmp/web-e2e.log 2>&1 &
+        WEB_PID=$!
+        trap "kill $WEB_PID 2>/dev/null || true" EXIT
+        for i in $(seq 1 30); do
+          if curl -fsS http://127.0.0.1:5262/healthz > /dev/null; then
+            break
+          fi
+          sleep 2
+        done
+        curl -fsS http://127.0.0.1:5262/healthz
+        npm --prefix tests/e2e test
+
+    - name: Upload Playwright Report on Failure
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: playwright-report
+        path: tests/e2e/playwright-report/
+        retention-days: 7

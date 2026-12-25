@@ -10,7 +10,7 @@
 [![VS Code Extension](https://img.shields.io/badge/VS_Code-Atus_Pair_Programmer-007ACC?logo=visualstudiocode&logoColor=white)](extensions/vscode-atus)
 [![.NET MAUI](https://img.shields.io/badge/.NET_MAUI-10.0_Phase_27-512BD4?logo=dotnet)](src/Presentation/Mobile)
 [![.NET Aspire](https://img.shields.io/badge/.NET_Aspire-13.6.5-512BD4?logo=dotnet)](src/Orchestration/NET-Tutos.AppHost)
-[![Tests](https://img.shields.io/badge/Tests-255%2F255_Passing-10B981)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-306%2F306_Passing-10B981)](tests/)
 [![Cache](https://img.shields.io/badge/Cache-Hybrid_L1_%2B_Redis_7-DC382D?logo=redis&logoColor=white)](docker-compose.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -38,7 +38,7 @@
   - [Option B: Run Standalone Web App with Automatic Resilient Fallback](#option-b-run-standalone-web-app-with-automatic-resilient-fallback)
   - [Option C: Run the .NET MAUI 10 Mobile Application & Shared Core (Phase 27)](#option-c-run-the-net-maui-10-mobile-application--shared-core-phase-27)
   - [Option D: Run the VS Code Extension (Atus .NET Pair Programmer)](#option-d-run-the-vs-code-extension-atus-net-pair-programmer)
-- [8. Automated Testing & CI Quality Gates (255/255 Passing)](#8-automated-testing--ci-quality-gates-255255-passing)
+- [8. Automated Testing & CI Quality Gates (306/306 Passing)](#8-automated-testing--ci-quality-gates-306306-passing)
 - [9. Master Project Freeze, Turnkey Control Kit & Handover (Phase 28)](#9-master-project-freeze-turnkey-control-kit--handover-phase-28)
 - [10. Enterprise Documentation Suite (`docs/`)](#10-enterprise-documentation-suite-docs)
 - [11. License](#11-license)
@@ -136,15 +136,16 @@ d:\NET-Tutos\
 │       ├── Common/                             # ApiResponse<T>, Result<T>, OpenTelemetry OTLP, PrometheusMetricsBuilder & SandboxGuardrails
 │       └── EventBus/                           # Integration events (RabbitMQ/MassTransit) & Apache Kafka streams
 │
-└── tests/                                      # [04. Tests Layer — 250 .NET Tests + 5 VS Code Node Tests = 255]
+└── tests/                                      # [04. Tests Layer — 292 .NET + 5 VS Code Node + 9 Playwright E2E = 306]
     ├── NET-Tutos.Gateway.Tests/                # YARP Gateway routing, status, /metrics & X-Correlation-ID tests
-    ├── NET-Tutos.CodeRunner.Tests/             # Roslyn sandbox, AST security blacklist & timeout tests
+    ├── NET-Tutos.CodeRunner.Tests/             # Roslyn sandbox, semantic allowlist & timeout tests
     ├── NET-Tutos.Gamification.Tests/           # Streak domain rules, XP ledger & MassTransit consumer tests
     ├── NET-Tutos.AiTutor.Tests/                # Big-O complexity rules, 3D rubric value objects & AI engine tests
     ├── NET-Tutos.Catalog.Tests/                # 7-stage curriculum, learning track estimation & certificate tests
-    ├── NET-Tutos.UnitTests/                    # Web BFF, Prometheus Exporter, Multi-Source RAG, TTS, Kafka, Stage Lock & Arena tests
-    ├── NET-Tutos.Mobile.Tests/                 # Leitner spaced repetition, offline batch sync queue, Atus SSE parser, voice rubric & TTS cache tests
-    └── NET-Tutos.IntegrationTests/             # End-to-end HTTP pipeline, /metrics, /api/v1/ide/*, /api/mobile/atus/*, Stage Lock & Whiteboard tests
+    ├── NET-Tutos.UnitTests/                    # Web BFF, Arena caps, Prometheus Exporter, Multi-Source RAG, TTS, Kafka & Stage Lock tests
+    ├── NET-Tutos.Mobile.Tests/                 # Leitner spaced repetition, offline batch sync outbox safety, Atus SSE parser, voice rubric & TTS cache tests
+    ├── NET-Tutos.IntegrationTests/             # End-to-end HTTP pipeline, OWASP Top 10:2025, AccessDenied 403, CSP-Report-Only, /metrics, /api/v1/ide/* & Whiteboard tests
+    └── e2e/                                    # Playwright E2E live browser smoke suite (9 tests, tests/e2e/tests/mvp-smoke.spec.ts)
 ```
 
 ---
@@ -346,15 +347,15 @@ Learners can sign in or register directly via **GitHub OAuth 2.0** (`/signin-git
 
 ---
 
-## 8. Automated Testing & CI Quality Gates (255/255 Passing)
+## 8. Automated Testing & CI Quality Gates (306/306 Passing)
 
-Every microservice, gateway route, distributed rate-limit partition, `.NET Aspire` AppHost & Kubernetes Cert-Manager Helm deployment manifest, OpenTelemetry OTLP exporter, Redis scale-out backplane, domain value object, hybrid Redis cache, SQL Playground sandbox, Geo-IP detector, SEO engine, OAuth 2.0 SSO flow, Prometheus OpenMetrics exporter, Kafka analytics store, Neural TTS proxy, Persistent PostgreSQL SignalR coding arena, Hybrid `pgvector` Neural RAG engine, Stage-by-Stage Lock progression, Responsive Web Design, IDE Bridge API, `.NET MAUI 10` Mobile Core (`AtusSseStreamParser`, `OfflineFlashcardStore`, `VoiceTrainingEvaluator`, `NeuralTtsCacheService`), Phase 28 Freeze & Health Matrix endpoints, and VS Code extension client is verified by **255 automated tests** (**250 `.NET` tests across 8 projects + 5 VS Code Node tests**, enforced via [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and [`.github/workflows/helm-deploy.yml`](.github/workflows/helm-deploy.yml)):
+Every microservice, gateway route, distributed rate-limit partition, `.NET Aspire` AppHost & Kubernetes Cert-Manager Helm deployment manifest (with PVCs & Grafana dashboards), OpenTelemetry OTLP exporter, Redis scale-out backplane, domain value object, hybrid Redis cache, SQL Playground sandbox, Geo-IP detector, SEO engine, OAuth 2.0 SSO flow, OWASP Top 10:2025 `RoslynSemanticSandbox`, `AccessDenied 403` & `CSP-Report-Only`, Arena room-capacity eviction, Prometheus OpenMetrics exporter, Kafka analytics store, Neural TTS proxy, Persistent PostgreSQL SignalR coding arena, Hybrid `pgvector` Neural RAG engine, Stage-by-Stage Lock progression, Responsive Web Design, IDE Bridge API, `.NET MAUI 10` Mobile Core, Phase 28 Freeze & Health Matrix endpoints, VS Code extension client, and Playwright E2E live browser suite is verified by **306 automated tests** (**292 `.NET` tests across 8 projects + 5 VS Code Node tests + 9 Playwright E2E tests**, enforced via [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and [`.github/workflows/helm-deploy.yml`](.github/workflows/helm-deploy.yml)):
 
 ```powershell
 # 1. YARP API Gateway routing, distributed rate limiting, OTLP/Tempo, /metrics, X-Correlation-ID & Aspire/Helm specs (11 tests)
 dotnet test tests/NET-Tutos.Gateway.Tests/NET-Tutos.Gateway.Tests.csproj
 
-# 2. CodeRunner microservice domain rules, Roslyn sandbox & guardrail tests (13 tests)
+# 2. CodeRunner microservice domain rules, Roslyn semantic allowlist sandbox & guardrail tests (20 tests)
 dotnet test tests/NET-Tutos.CodeRunner.Tests/NET-Tutos.CodeRunner.Tests.csproj
 
 # 3. Gamification microservice domain, streak & MassTransit consumer tests (16 tests)
@@ -366,17 +367,20 @@ dotnet test tests/NET-Tutos.AiTutor.Tests/NET-Tutos.AiTutor.Tests.csproj
 # 5. Catalog & Assessment microservice domain, 7-stage curriculum & certification tests (17 tests)
 dotnet test tests/NET-Tutos.Catalog.Tests/NET-Tutos.Catalog.Tests.csproj
 
-# 6. Web BFF unit tests (Redis Scale-Out, OTLP Collector, Sandbox Guardrails, SQL Playground, Cache, Geo-IP, SEO, Observability, RAG, TTS, Kafka) (123 tests)
+# 6. Web BFF unit tests (Arena room eviction, Redis Scale-Out, OTLP Collector, Sandbox Guardrails, SQL Playground, Cache, Geo-IP, SEO, Observability, RAG, TTS, Kafka) (137 tests)
 dotnet test tests/NET-Tutos.UnitTests/NET-Tutos.UnitTests.csproj
 
-# 7. End-to-End HTTP integration pipeline (/api/scaleout/diagnostics, /api/telemetry/otlp, /sql-playground, /api/sql/*, /metrics, /api/v1/ide/*, /api/mobile/atus/*, /api/mobile/flashcards/review/batch, /Admin/FreezeOverview, /api/admin/system/health-matrix, /api/search/*, Arena, Stage Lock, Responsive UI, Whiteboard, TTS, OAuth, SEO) (42 tests)
+# 7. End-to-End HTTP integration pipeline (OWASP Top 10:2025, AccessDenied 403, CSP-Report-Only, Production guard, /api/scaleout/diagnostics, /api/telemetry/otlp, /sql-playground, /api/sql/*, /metrics, /api/v1/ide/*, /api/mobile/atus/*, Arena, Stage Lock, Responsive UI, Whiteboard, TTS, OAuth, SEO) (62 tests)
 dotnet test tests/NET-Tutos.IntegrationTests/NET-Tutos.IntegrationTests.csproj
 
-# 8. Mobile Core & Offline Sync unit tests (Leitner scheduler, offline store batch sync, Atus SSE parser, voice rubric & Neural TTS cache) (12 tests)
+# 8. Mobile Core & Offline Sync unit tests (Leitner scheduler, offline store batch sync & outbox safety, Atus SSE parser, voice rubric & Neural TTS cache) (13 tests)
 dotnet test tests/NET-Tutos.Mobile.Tests/NET-Tutos.Mobile.Tests.csproj
 
 # 9. VS Code Extension TypeScript client & C# review diagnostic mapper tests (5 tests)
 npm --prefix extensions/vscode-atus test
+
+# 10. Playwright E2E live browser smoke suite against running Web BFF (9 tests)
+npm --prefix tests/e2e test
 ```
 
 ---
@@ -398,7 +402,7 @@ The project has reached its permanent cold-storage freeze milestone. The entire 
 # 1-Click Android Emulator & .NET MAUI 10 mobile app launch
 ./scripts/nettutos.ps1 mobile
 
-# Run complete 255-test verification suite
+# Run complete .NET verification suite (see Section 8 for 306/306 including VS Code & Playwright E2E)
 ./scripts/nettutos.ps1 test
 
 # Package release artifacts (Android APK, VS Code VSIX, Helm chart) into dist/
@@ -433,6 +437,6 @@ Detailed architectural blueprints, sequence diagrams, ERDs, and requirements spe
 
 ## 10. License
 
-**NET-Tutos** (`NET-Tutos.slnx` — 28 `.NET` Projects + `extensions/vscode-atus` across YARP Gateway, ASP.NET Core 10 MVC BFF, `NET-Tutos.Mobile.Core` + `.NET MAUI 10` Mobile, `CodeRunner`, `Gamification`, `AiTutor`, `Catalog` Microservices, and Shared BuildingBlocks) is licensed under the **MIT License**.
+**NET-Tutos** (`NET-Tutos.slnx` — 31 `.NET` Projects + `extensions/vscode-atus` + `tests/e2e` across YARP Gateway, ASP.NET Core 10 MVC BFF, `NET-Tutos.Mobile.Core` + `.NET MAUI 10` Mobile, `CodeRunner`, `Gamification`, `AiTutor`, `Catalog` Microservices, `.NET Aspire` AppHost, and Shared BuildingBlocks) is licensed under the **MIT License**.
 
 **Copyright © 2026 Khải Võ & NET-Tutos Engineering.** All rights reserved under the terms of the [MIT License](LICENSE).

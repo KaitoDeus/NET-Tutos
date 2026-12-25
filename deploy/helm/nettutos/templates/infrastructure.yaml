@@ -62,6 +62,20 @@ spec:
   ports: [{ port: 5432, targetPort: 5432 }]
 {{- end }}
 {{- if .Values.redis.enabled }}
+{{- if and .Values.persistence .Values.persistence.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nettutos-redis-data
+  labels:
+    {{- include "nettutos.labels" . | nindent 4 }}
+spec:
+  accessModes: [{{ .Values.persistence.accessMode | default "ReadWriteOnce" | quote }}]
+  resources:
+    requests:
+      storage: {{ .Values.redis.storage | default "1Gi" }}
+{{- end }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -80,6 +94,16 @@ spec:
           readinessProbe:
             exec: { command: ["redis-cli", "ping"] }
             periodSeconds: 5
+          {{- if and .Values.persistence .Values.persistence.enabled }}
+          volumeMounts:
+            - { name: redis-data, mountPath: /data }
+          {{- end }}
+      {{- if and .Values.persistence .Values.persistence.enabled }}
+      volumes:
+        - name: redis-data
+          persistentVolumeClaim:
+            claimName: nettutos-redis-data
+      {{- end }}
 ---
 apiVersion: v1
 kind: Service
@@ -89,6 +113,20 @@ spec:
   ports: [{ port: 6379, targetPort: 6379 }]
 {{- end }}
 {{- if .Values.rabbitmq.enabled }}
+{{- if and .Values.persistence .Values.persistence.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nettutos-rabbitmq-data
+  labels:
+    {{- include "nettutos.labels" . | nindent 4 }}
+spec:
+  accessModes: [{{ .Values.persistence.accessMode | default "ReadWriteOnce" | quote }}]
+  resources:
+    requests:
+      storage: {{ .Values.rabbitmq.storage | default "2Gi" }}
+{{- end }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -103,6 +141,16 @@ spec:
         - name: rabbitmq
           image: {{ .Values.rabbitmq.image }}
           ports: [{ containerPort: 5672 }, { containerPort: 15672 }]
+          {{- if and .Values.persistence .Values.persistence.enabled }}
+          volumeMounts:
+            - { name: rabbitmq-data, mountPath: /var/lib/rabbitmq }
+          {{- end }}
+      {{- if and .Values.persistence .Values.persistence.enabled }}
+      volumes:
+        - name: rabbitmq-data
+          persistentVolumeClaim:
+            claimName: nettutos-rabbitmq-data
+      {{- end }}
 ---
 apiVersion: v1
 kind: Service
@@ -114,6 +162,20 @@ spec:
     - { name: management, port: 15672, targetPort: 15672 }
 {{- end }}
 {{- if .Values.kafka.enabled }}
+{{- if and .Values.persistence .Values.persistence.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nettutos-kafka-data
+  labels:
+    {{- include "nettutos.labels" . | nindent 4 }}
+spec:
+  accessModes: [{{ .Values.persistence.accessMode | default "ReadWriteOnce" | quote }}]
+  resources:
+    requests:
+      storage: {{ .Values.kafka.storage | default "5Gi" }}
+{{- end }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -150,8 +212,18 @@ spec:
             tcpSocket: { port: 9092 }
             initialDelaySeconds: 15
             periodSeconds: 10
+          {{- if and .Values.persistence .Values.persistence.enabled }}
+          volumeMounts:
+            - { name: kafka-data, mountPath: /tmp/kraft-combined-logs }
+          {{- end }}
           resources:
             {{- toYaml .Values.kafka.resources | nindent 12 }}
+      {{- if and .Values.persistence .Values.persistence.enabled }}
+      volumes:
+        - name: kafka-data
+          persistentVolumeClaim:
+            claimName: nettutos-kafka-data
+      {{- end }}
 ---
 apiVersion: v1
 kind: Service

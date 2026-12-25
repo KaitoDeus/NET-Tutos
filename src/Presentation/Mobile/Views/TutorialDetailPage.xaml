@@ -168,6 +168,32 @@
                     </CollectionView.ItemTemplate>
                 </CollectionView>
             </VerticalStackLayout>
+
+            <!-- Previous / Next Lesson Navigation -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,4,0,0">
+                <Button Grid.Column="0"
+                        Text="← Bài trước"
+                        Command="{Binding NavigatePrevCommand}"
+                        IsEnabled="{Binding HasPreviousTutorial}"
+                        BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#111827}"
+                        BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#334155}"
+                        BorderWidth="1"
+                        TextColor="{AppThemeBinding Light=#334155, Dark=#E2E8F0}"
+                        FontSize="13"
+                        FontAttributes="Bold"
+                        CornerRadius="12"
+                        HeightRequest="44" />
+                <Button Grid.Column="1"
+                        Text="Bài tiếp theo →"
+                        Command="{Binding NavigateNextCommand}"
+                        IsEnabled="{Binding HasNextTutorial}"
+                        BackgroundColor="#512BD4"
+                        TextColor="White"
+                        FontSize="13"
+                        FontAttributes="Bold"
+                        CornerRadius="12"
+                        HeightRequest="44" />
+            </Grid>
         </VerticalStackLayout>
     </ScrollView>
 

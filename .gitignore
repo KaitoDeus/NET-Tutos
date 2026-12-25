@@ -520,3 +520,9 @@ skills/
 skills-lock.json
 AGENTS.local.md
 CLAUDE.local.md
+
+# Playwright E2E artifacts & local PID file
+tests/e2e/node_modules/
+tests/e2e/playwright-report/
+tests/e2e/test-results/
+.nettutos-web.pid

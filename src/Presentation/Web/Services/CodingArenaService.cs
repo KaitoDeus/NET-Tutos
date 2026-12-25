@@ -32,6 +32,7 @@ public sealed class ArenaRoomViewModel
     public string? WinnerName { get; set; }
     public DateTime? StartedAtUtc { get; set; }
     public DateTime? CompletedAtUtc { get; set; }
+    public DateTime LastActivityUtc { get; set; } = DateTime.UtcNow;
     public List<ArenaPlayerViewModel> Players { get; set; } = [];
 }
 
@@ -167,6 +168,7 @@ public sealed class CodingArenaService : ICodingArenaService
             {
                 room.Status = "InProgress";
             }
+            room.LastActivityUtc = DateTime.UtcNow;
         }
 
         PersistRoomAndPlayerSnapshot(room, normalizedPlayer, _playerElo.GetValueOrDefault(normalizedPlayer, 1200));
@@ -185,6 +187,7 @@ public sealed class CodingArenaService : ICodingArenaService
             room.WinnerName = null;
             room.StartedAtUtc = null;
             room.CompletedAtUtc = null;
+            room.LastActivityUtc = DateTime.UtcNow;
             room.Players.Clear();
         }
 
@@ -418,8 +421,47 @@ public sealed class CodingArenaService : ICodingArenaService
         };
     }
 
+    private static readonly HashSet<string> SeededRoomCodes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "ARENA-LINQ-01",
+        "ARENA-ALGO-02",
+        "ARENA-CS14-03"
+    };
+
+    public const int MaxCustomRooms = 50;
+    public static readonly TimeSpan RoomTtl = TimeSpan.FromHours(2);
+
+    private void EvictExpiredCustomRooms(DateTime nowUtc)
+    {
+        foreach (var kvp in _rooms)
+        {
+            if (SeededRoomCodes.Contains(kvp.Key)) continue;
+            if (nowUtc - kvp.Value.LastActivityUtc > RoomTtl)
+            {
+                _rooms.TryRemove(kvp.Key, out _);
+            }
+        }
+    }
+
     private ArenaRoomViewModel GetOrCreateRoomModel(string normalizedCode)
     {
+        if (_rooms.TryGetValue(normalizedCode, out var existing))
+        {
+            existing.LastActivityUtc = DateTime.UtcNow;
+            return existing;
+        }
+
+        if (!SeededRoomCodes.Contains(normalizedCode))
+        {
+            var nowUtc = DateTime.UtcNow;
+            EvictExpiredCustomRooms(nowUtc);
+            int customRoomCount = _rooms.Keys.Count(k => !SeededRoomCodes.Contains(k));
+            if (customRoomCount >= MaxCustomRooms)
+            {
+                throw new InvalidOperationException($"Arena room capacity reached ({MaxCustomRooms} active custom rooms). Please join an existing room or retry later.");
+            }
+        }
+
         return _rooms.GetOrAdd(normalizedCode, code => new ArenaRoomViewModel
         {
             RoomCode = code,
@@ -430,7 +472,8 @@ public sealed class CodingArenaService : ICodingArenaService
             Difficulty = "Beginner",
             StarterCode = "int sum = Enumerable.Range(1, 10).Where(x => x % 2 == 0).Sum();\nConsole.WriteLine(sum);",
             ExpectedOutput = "30",
-            RewardXp = 100
+            RewardXp = 100,
+            LastActivityUtc = DateTime.UtcNow
         });
     }
 

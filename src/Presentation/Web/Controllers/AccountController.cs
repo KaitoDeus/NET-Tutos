@@ -509,6 +509,15 @@ public class AccountController : Controller
         return RedirectToAction(nameof(Profile));
     }
 
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult AccessDenied(string? returnUrl = null)
+    {
+        Response.StatusCode = StatusCodes.Status403Forbidden;
+        ViewBag.ReturnUrl = returnUrl;
+        return View();
+    }
+
     private static string? NormalizeProviderName(string? provider)
     {
         if (string.IsNullOrWhiteSpace(provider)) return null;

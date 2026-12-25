@@ -1,0 +1,44 @@
+@{
+    bool isEn = Context.IsEnglish();
+    ViewData["Title"] = isEn ? "Access Denied | NET-Tutos" : "Không có quyền truy cập | NET-Tutos";
+}
+
+<section class="container py-5" aria-labelledby="accessDeniedHeading">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+            <div class="card border rounded-3 bg-body p-4 p-md-5">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <i class="bi bi-shield-lock text-danger fs-2 flex-shrink-0" aria-hidden="true"></i>
+                    <div>
+                        <p class="small text-muted mb-0 font-monospace">HTTP 403</p>
+                        <h1 id="accessDeniedHeading" class="h4 fw-bold mb-0">
+                            @(isEn ? "Access denied" : "Không có quyền truy cập")
+                        </h1>
+                    </div>
+                </div>
+                <p class="text-body-secondary small mb-4">
+                    @(isEn
+                        ? "Your account does not have permission to view this page. If you need administrator access, sign in with an authorized account or return to your learning dashboard."
+                        : "Tài khoản của bạn không có quyền truy cập trang này. Nếu cần quyền quản trị, hãy đăng nhập bằng tài khoản được cấp phép hoặc quay lại trang học tập.")
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-sm rounded-2 px-3 fw-semibold">
+                        <i class="bi bi-house-door me-1" aria-hidden="true"></i>@(isEn ? "Back to Home" : "Về trang chủ")
+                    </a>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-controller="Account" asp-action="Profile" class="btn btn-outline-secondary btn-sm rounded-2 px-3">
+                            @(isEn ? "My Profile" : "Hồ sơ của tôi")
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary btn-sm rounded-2 px-3">
+                            @(isEn ? "Sign In" : "Đăng nhập")
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

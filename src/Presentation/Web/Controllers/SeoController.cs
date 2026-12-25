@@ -22,8 +22,12 @@ public class SeoController : Controller
     }
 
     [HttpGet("/api/cache/diagnostics")]
-    public async Task<IActionResult> CacheDiagnostics()
+    public async Task<IActionResult> CacheDiagnostics([FromServices] IHostEnvironment env)
     {
+        if (!env.IsDevelopment() && !env.IsEnvironment("Testing") && !User.IsInRole("Admin"))
+        {
+            return User.Identity?.IsAuthenticated == true ? Forbid() : Unauthorized();
+        }
         if (_cache == null)
         {
             return Ok(new { activeProvider = "None" });
@@ -71,8 +75,12 @@ public class SeoController : Controller
     }
 
     [HttpGet("/api/seo/diagnostics")]
-    public async Task<IActionResult> Diagnostics()
+    public async Task<IActionResult> Diagnostics([FromServices] IHostEnvironment env)
     {
+        if (!env.IsDevelopment() && !env.IsEnvironment("Testing") && !User.IsInRole("Admin"))
+        {
+            return User.Identity?.IsAuthenticated == true ? Forbid() : Unauthorized();
+        }
         var baseUrl = SeoMetadataService.GetBaseUrl(HttpContext);
         bool isEn = HttpContext.IsEnglish();
         string country = HttpContext.GetDetectedCountry();

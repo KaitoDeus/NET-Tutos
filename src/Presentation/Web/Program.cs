@@ -349,11 +349,11 @@ else
 // Register Identity
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
-    options.Password.RequireDigit = false;
-    options.Password.RequireLowercase = false;
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = true;
     options.Password.RequireNonAlphanumeric = false;
-    options.Password.RequireUppercase = false;
-    options.Password.RequiredLength = 6;
+    options.Password.RequireUppercase = true;
+    options.Password.RequiredLength = 8;
     options.User.RequireUniqueEmail = true;
 })
 .AddEntityFrameworkStores<AppDbContext>()
@@ -363,7 +363,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
     options.LogoutPath = "/Account/Logout";
-    options.AccessDeniedPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
     options.ExpireTimeSpan = TimeSpan.FromDays(30);
 });
 
@@ -552,12 +552,15 @@ if (!app.Environment.IsDevelopment())
 
 app.UseForwardedHeaders();
 
-// Baseline security headers (CSP requires nonce migration for Razor/Monaco inline scripts)
+// Baseline security headers (CSP runs in Report-Only until inline Razor/Monaco scripts adopt nonces)
 app.Use(async (context, next) =>
 {
     context.Response.Headers.TryAdd("X-Content-Type-Options", "nosniff");
     context.Response.Headers.TryAdd("Referrer-Policy", "strict-origin-when-cross-origin");
     context.Response.Headers.TryAdd("Permissions-Policy", "camera=(), geolocation=(), microphone=(self)");
+    context.Response.Headers.TryAdd(
+        "Content-Security-Policy-Report-Only",
+        "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' ws: wss: https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'");
     context.Response.Headers.Remove("Server");
     await next();
 });
@@ -598,13 +601,17 @@ app.UseRouting();
 // Enable CORS for Next.js frontend and mobile
 app.UseCors("FrontendPolicy");
 
-// Enable Swagger API Documentation & Explorer UI
-app.UseSwagger();
-app.UseSwaggerUI(c =>
+// Enable Swagger API Documentation & Explorer UI only in Development/Testing
+bool allowPublicDiagnostics = app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing");
+if (allowPublicDiagnostics)
 {
-    c.SwaggerEndpoint("/swagger/v1/swagger.json", ".NET Tutos API Engine v1");
-    c.RoutePrefix = "swagger";
-});
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", ".NET Tutos API Engine v1");
+        c.RoutePrefix = "swagger";
+    });
+}
 
 // Authentication must be before Authorization
 app.UseAuthentication();
@@ -613,23 +620,29 @@ app.UseAuthorization();
 // Map Web API Controllers
 app.MapControllers();
 
-// OpenTelemetry & HTTP Resilience Diagnostics Endpoint
-app.MapGet("/api/telemetry/diagnostics", async (IObservabilityService observability, CancellationToken ct) =>
+// OpenTelemetry & HTTP Resilience Diagnostics Endpoints (public in Dev/Testing; Admin-only in Production)
+var telemetryDiag = app.MapGet("/api/telemetry/diagnostics", async (IObservabilityService observability, CancellationToken ct) =>
 {
     var snapshot = await observability.GetDiagnosticsAsync(ct);
     return Results.Ok(snapshot);
 });
-
-app.MapGet("/api/telemetry/otlp", (NET_Tutos.BuildingBlocks.Common.Telemetry.OtlpCollectorDiagnosticsDto otlp) =>
+var telemetryOtlp = app.MapGet("/api/telemetry/otlp", (NET_Tutos.BuildingBlocks.Common.Telemetry.OtlpCollectorDiagnosticsDto otlp) =>
 {
     return Results.Ok(otlp);
 });
 
 // Multi-Replica Redis Scale-Out Diagnostics Endpoint (DataProtection + SignalR Backplane)
-app.MapGet("/api/scaleout/diagnostics", (ScaleOutTopologyStatus scaleOut) =>
+var scaleOutDiag = app.MapGet("/api/scaleout/diagnostics", (ScaleOutTopologyStatus scaleOut) =>
 {
     return Results.Ok(scaleOut);
 });
+
+if (!allowPublicDiagnostics)
+{
+    telemetryDiag.RequireAuthorization(policy => policy.RequireRole("Admin"));
+    telemetryOtlp.RequireAuthorization(policy => policy.RequireRole("Admin"));
+    scaleOutDiag.RequireAuthorization(policy => policy.RequireRole("Admin"));
+}
 
 // Prometheus OpenMetrics Scrape Endpoint (v0.0.4)
 app.MapGet("/metrics", async (IPrometheusTelemetryExporter exporter, CancellationToken ct) =>
@@ -697,11 +710,15 @@ app.MapPost("/api/adaptive/challenge", async (AiAdaptiveChallengeRequest req, Ht
     return Results.Ok(challenge);
 });
 
-// Live Apache Kafka Consumer Stream Analytics Endpoint
-app.MapGet("/api/kafka/analytics", (IKafkaStreamAnalyticsStore analyticsStore) =>
+// Live Apache Kafka Consumer Stream Analytics Endpoint (public in Dev/Testing; Admin-only in Production)
+var kafkaAnalytics = app.MapGet("/api/kafka/analytics", (IKafkaStreamAnalyticsStore analyticsStore) =>
 {
     return Results.Ok(analyticsStore.GetSnapshot());
 });
+if (!allowPublicDiagnostics)
+{
+    kafkaAnalytics.RequireAuthorization(policy => policy.RequireRole("Admin"));
+}
 
 // Cached Neural Text-to-Speech Endpoint (Vietnamese & English voice fallback/stream)
 app.MapGet("/api/tts/speak", async (string? text, string? lang, ITtsService tts, CancellationToken ct) =>

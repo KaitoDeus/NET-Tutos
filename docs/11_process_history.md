@@ -2,7 +2,7 @@
 
 Document Type: Chronological Development History, Wave Log & Verified Snapshot  
 System: **NET-Tutos** — Enterprise Distributed .NET 10 & C# 14 Learning Ecosystem  
-Repository Span: **`2026-09-29` → `2026-12-25` (`219` commits on `main`, HEAD `6766828`)**  
+Repository Span: **`2026-09-29` → `2026-12-25` (`225` commits on `main`)**  
 Companion SSOT: [**10. Project Roadmap, Completed Phases & AI Context Memory**](file:///d:/NET-Tutos/docs/10_project_roadmap_and_ai_memory.md)
 
 ---
@@ -24,10 +24,10 @@ flowchart LR
     W5 --> W6["Wave 6 (Nov 9–10)\n22 commits\nTTS, Whiteboard,\nPrometheus & VS Code"]
     W6 --> W7["Wave 7 (Nov 12–14)\n15 commits\nPhases 20–28:\npgvector, Aspire, Freeze"]
     W7 --> W8["Wave 8 (Nov 16–17)\n8 commits\nDependabot Drift Wave"]
-    W8 --> W9["Wave 9 (Dec 25)\n2 commits\nPhases 29–30:\nAI Rules, unslop & Security"]
+    W8 --> W9["Wave 9 (Dec 25)\n8 commits\nPhases 29–36:\nAI Rules, unslop, Security,\nOWASP & MVP Core"]
 ```
 
-*(Wave counts include all non-merge and merge commits between dates; exact per-date breakdown from `git log` sums to **219** commits.)*
+*(Wave counts include all non-merge and merge commits between dates; exact per-date breakdown from `git log` sums to **225** commits including Dependabot `#50` and the Phase 36 MVP Core commit.)*
 
 ---
 
@@ -73,7 +73,7 @@ flowchart LR
 ### Wave 8 — Automated Dependency Wave & Drift (`2026-11-16` → `2026-11-17`, `8` commits)
 - Dependabot merged `coverlet.collector 10.1.1`, `MassTransit` / `MassTransit.RabbitMQ 9.2.6` (`808329d`, `4158d9c`), `JwtBearer 10.0.15`, `Mvc.Testing 10.0.15`, `EF Core Sqlite 10.0.15`, `azure/setup-helm 5` (`3249b9a`), and **`Microsoft.Extensions.Caching.StackExchangeRedis 11.0.0`** (`162397a`) — introducing major-version skew on `net10.0` (corrected in Wave 9).
 
-### Wave 9 — Audit, AI Governance, `unslop` UI & Security Hardening (`2026-12-25`, `2` commits)
+### Wave 9 — Audit, AI Governance, `unslop` UI, Security Hardening & MVP Core (`2026-12-25`, `8` commits)
 - **Phase 29 (`cd420c3`) — AI Rules & UI/UX/A11y Pass**:
   - Audited entire repository (`549` files) and live-inspected 9 routes at `http://127.0.0.1:5262`.
   - Created `AI_skills.md` and gitignored local agent folders to preserve GitHub C# Linguist stats; switched Standing Rule #2 to **Auto-Commit & Auto-Push**.
@@ -89,21 +89,34 @@ flowchart LR
   - Added all 39 missing `TutorialTranslations` + 25 `ViToEnTutorialSlugs` entries (**50/50** distinct English titles), `FormatInlineCode` (eliminating raw backticks on `/Interview/Mock` & `/sql-playground`), `System Administrator` EN display name, `Mock.cshtml` stepper layout, EN `PlaygroundController` templates, localized `AiTutor` starter prompts, and root `PRODUCT.md`.
   - Fixed `NET-Tutos.AppHost` wiring for `Gamification` & `Gateway`, added `--web.enable-remote-write-receiver` in `docker-compose.yml`, upgraded all 6 Dockerfiles off `10.0-preview` to `10.0`, switched Helm `web` probes to `/healthz` + secret env wiring, scoped `scripts/nettutos.ps1` cleanup to PID/port, fixed `OfflineFlashcardStore` outbox wipe, `vscode-atus` selection refactor range + `node --test` glob, Mobile `GoBackCommand`/`QuizItem`/`ClearCacheAsync`, `GeminiAgentService` `ragContext` + `content[0]` crash + header API key, pinned `MassTransit` back to Apache 2.0 `8.3.7` + Dependabot ignores, and pinned `YamlDotNet 18.1.2`.
   - Added regression test suites (`UnitTests` `136/136`, `Mobile.Tests` `13/13`, `IntegrationTests` `49/49` with Admin cookie+CSRF login), CI jobs (`vscode-extension`, `helm-lint`), failing `security-audit.yml` gate + `npm audit`, `IEmailSender` / `SmtpEmailSender`, and complete `.env.example` / Compose / Helm secret keys. Verified **276/276** total tests passing (`271` `.NET` + `5` `node:test`).
+- **Dependabot PR `#48` (`0f43062`)**:
+  - Bumped `actions/setup-node` from `4` to `7`; local commits rebased cleanly onto `origin/main`.
+- **OWASP Top 10:2025 TDD Pass (`4525391`)**:
+  - Discovered and fixed live **Critical Roslyn sandbox escapes** (`using System.IO;`, `using E = System.Environment;`, `using System.Diagnostics;`) via shared `src/Infrastructure/Common/Sandbox/RoslynSemanticSandbox.cs` (syntax + `SemanticModel` allowlist linked in both `CodeRunner.Infrastructure` and `web.csproj`, excluded from `Common.csproj`).
+  - Added baseline HTTP security headers (`X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, suppressed `Server: Kestrel`) and resolved `CS8601` in `QuizController.cs`. Verified `30/30` non-MAUI `.csproj`s = `0` CVEs, `8/8` Roslyn bypass probes blocked, `5/5` SQLi probes blocked, `4/4` XSS escaped, and **293/293** tests passing at commit `4525391`.
+- **Dependabot PR `#50` (`b62a62b`)**:
+  - Patch-bumped `Microsoft.EntityFrameworkCore` and `Microsoft.EntityFrameworkCore.InMemory` from `10.0.12` to `10.0.16` across `Gamification.Infrastructure`, `Gamification.Tests`, `UnitTests`, and `IntegrationTests` (matching `web.csproj`).
+- **Phase 36 — MVP Production-Ready Core (`2026-12-25`)**:
+  - Hardened Web BFF: password policy (`RequiredLength=8`, digit/uppercase/lowercase), bilingual `/Account/AccessDenied` (`403`, `Views/Account/AccessDenied.cshtml`), `Content-Security-Policy-Report-Only` header, Production Swagger & diagnostics (`telemetry`, `scaleout`, `kafka`, `cache/seo`) restricted to `Admin` while keeping `/healthz` and `/metrics` reachable, and `CodingArenaService` custom-room cap/eviction (`MaxCustomRooms=50`, `RoomTtl=2h`, HTTP `429`).
+  - Added Prometheus alert rules (`observability/prometheus/alerts.yml`, 4 rules aligned to `nettutos_web_http_avg_latency_ms`), mounted in `docker-compose.yml` & Helm; added Helm PVCs (`web` DataProtection keys, `redis`, `rabbitmq`, `kafka`, `prometheus`, `grafana`, `tempo`) and self-contained Grafana dashboard ConfigMap (`deploy/helm/nettutos/dashboards/nettutos-observability.json`).
+  - Wired `.NET MAUI 10` `TutorialDetailPage` Previous/Next lesson buttons via `HasPreviousTutorial`/`HasNextTutorial` (`[NotifyPropertyChangedFor]`).
+  - Added `.gitattributes` (`linguist-generated=true` for `tests/e2e/**` & `extensions/vscode-atus/**`), `tests/e2e/` Node `@playwright/test` suite (`9/9` passing), and `.github/workflows/ci.yml` `playwright-e2e` job.
+  - Verified **306/306** total automated tests (`292` `.NET` + `5` `node:test` + `9` Playwright E2E), `impeccable detect --json --changed` → `[]`, and Python YAML validation `OK`. Local environment caveats: `net10.0-android` APK build fails with `XA5300` (Java JDK not installed), and `helm` CLI is not installed locally (`helm lint --strict` runs in CI).
 
 ---
 
-## 4. Verified Project Snapshot (as of `2026-12-25`, HEAD `6766828`)
+## 4. Verified Project Snapshot (as of `2026-12-25`, Phase 36 MVP Core)
 
 | Metric | Verified Value | Source |
 | :--- | :--- | :--- |
-| Total Git Commits | **219** (`2026-09-29` → `2026-12-25`) | `git rev-list --count HEAD` |
+| Total Git Commits | **225** (`2026-09-29` → `2026-12-25`) | `git rev-list --count HEAD` |
 | Solution Projects | **31** across 6 folders (`00..05`) | `NET-Tutos.slnx` |
 | Docker Compose Services | **13** (`postgres`, `redis`, `rabbitmq`, `kafka`, `coderunner`, `gamification`, `aitutor`, `catalog`, `web`, `gateway`, `prometheus`, `grafana`, `tempo`) | `docker-compose.yml` |
-| Helm Templates | **5** (`_helpers.tpl`, `infrastructure.yaml`, `microservices.yaml`, `observability.yaml`, `cert-manager.yaml`) | `deploy/helm/nettutos/templates/` |
+| Helm Templates | **5** (`_helpers.tpl`, `infrastructure.yaml`, `microservices.yaml`, `observability.yaml`, `cert-manager.yaml`) + `dashboards/nettutos-observability.json` | `deploy/helm/nettutos/` |
 | Live SQLite Catalog | **8** Categories, **49** Tutorials, **35** Quiz Questions, **5** Coding Challenges (**20** Test Cases), **20** Flashcards, **3** Capstone Projects, **1,000** Users | `src/Presentation/Web/dotnet_tutorials.db` |
-| Automated `.NET` Tests | **271/271** passing (AiTutor `16`, Catalog `17`, CodeRunner `13`, Gamification `16`, Gateway `11`, Integration `49`, Mobile `13`, Unit `136`) + **5/5** VS Code `node:test` (**276/276 total**) | `dotnet test` + `npm test` (2026-12-25) |
-| NuGet CVEs (`AppHost`, `web`, `Gateway`, `EventBus`, `Gamification.Infrastructure`) | **0** vulnerable packages (`MassTransit 8.3.7` Apache 2.0, `YamlDotNet 18.1.2`) | `dotnet list ... --vulnerable --include-transitive` |
-| `impeccable detect --changed` | **`[]`** (0 violations) | Phase 29 & 30 |
+| Automated Test Suite | **306/306** passing — `.NET` **292/292** (`AiTutor 16`, `Catalog 17`, `CodeRunner 20`, `Gamification 16`, `Gateway 11`, `Integration 62`, `Mobile 13`, `Unit 137`) + VS Code `node:test` **5/5** + Playwright E2E **9/9** | `dotnet test` + `npm test` + `npx playwright test` (2026-12-25) |
+| NuGet CVEs (`30/30` non-MAUI `.csproj`s) | **0** vulnerable packages (`MassTransit 8.3.7` Apache 2.0, `YamlDotNet 18.1.2`) | `dotnet list ... --vulnerable --include-transitive` |
+| `impeccable detect --changed` | **`[]`** (0 violations) | Phase 29, 30 & 36 |
 
 ---
 

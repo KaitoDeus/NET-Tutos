@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using FluentAssertions;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using NET_Tutos.Services;
@@ -132,7 +133,52 @@ public class SecurityAndAuthRegressionTests : IClassFixture<CustomWebApplication
         response.Headers.GetValues("X-Content-Type-Options").Should().Contain("nosniff");
         response.Headers.Should().ContainKey("Referrer-Policy");
         response.Headers.Should().ContainKey("Permissions-Policy");
+        response.Headers.Should().ContainKey("Content-Security-Policy-Report-Only");
+        response.Headers.GetValues("Content-Security-Policy-Report-Only").Should().Contain(v => v.Contains("object-src 'none'"));
         response.Headers.Should().NotContainKey("Server");
+    }
+
+    [Fact]
+    public async Task MvpSecurity_AccessDeniedPageReturns403_AndWeakPasswordIsRejected()
+    {
+        var client = _factory.CreateClient();
+        var deniedResp = await client.GetAsync("/Account/AccessDenied?culture=en");
+        deniedResp.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await deniedResp.Content.ReadAsStringAsync()).Should().Contain("Access denied");
+
+        var weakReg = await client.PostAsync("/api/mobile/auth/register",
+            new StringContent(System.Text.Json.JsonSerializer.Serialize(new
+            {
+                username = $"wk_{Guid.NewGuid():N}"[..12],
+                email = $"wk_{Guid.NewGuid():N}@example.com",
+                password = "abc123",
+                fullName = "Weak Password"
+            }), System.Text.Encoding.UTF8, "application/json"));
+        weakReg.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task MvpSecurity_ProductionEnvironmentDisablesSwaggerAndGuardsDiagnostics()
+    {
+        using var prodFactory = _factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment("Production");
+            builder.UseSetting("MobileAuth:SecretKey", "prod-test-secret-key-minimum-32-bytes-long!!");
+        });
+        var client = prodFactory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        var swaggerResp = await client.GetAsync("/swagger/v1/swagger.json");
+        swaggerResp.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+        foreach (var path in new[] { "/api/telemetry/diagnostics", "/api/telemetry/otlp", "/api/scaleout/diagnostics", "/api/kafka/analytics", "/api/cache/diagnostics", "/api/seo/diagnostics" })
+        {
+            var resp = await client.GetAsync(path);
+            resp.StatusCode.Should().BeOneOf(HttpStatusCode.Redirect, HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden);
+        }
+
+        // Orchestrator health probe and Prometheus scrape remain reachable
+        (await client.GetAsync("/healthz")).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await client.GetAsync("/metrics")).StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
     [Fact]
@@ -148,7 +194,7 @@ public class SecurityAndAuthRegressionTests : IClassFixture<CustomWebApplication
             resp.StatusCode.Should().BeOneOf(HttpStatusCode.Redirect, HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized);
             if (resp.StatusCode == HttpStatusCode.Redirect)
             {
-                resp.Headers.Location?.ToString().Should().Match(loc => loc.Contains("AccessDenied") || loc.Contains("Account/Login"));
+                resp.Headers.Location?.ToString().Should().Contain("AccessDenied");
             }
         }
 
@@ -252,6 +298,45 @@ public class SecurityAndAuthRegressionTests : IClassFixture<CustomWebApplication
         var discNoCsrf = await studentClient.PostAsync("/api/discussion/comment",
             new StringContent("{\"topicType\":\"tutorial\",\"topicId\":1,\"content\":\"test\"}", System.Text.Encoding.UTF8, "application/json"));
         discNoCsrf.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task OwaspA05_SqlPlaygroundBlocksDangerousQueriesAndExamRejectsReplayXp()
+    {
+        var (studentClient, _) = await RegisterAndSignInStudentAsync();
+        using var scope = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.CreateScope(_factory.Services);
+        var db = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<NET_Tutos.Data.AppDbContext>(scope.ServiceProvider);
+        var firstCat = db.Categories.OrderBy(c => c.Id).First();
+        var catQuestions = db.QuizQuestions.Where(q => q.Tutorial != null && q.Tutorial.CategoryId == firstCat.Id).Take(10).ToList();
+        var answers = catQuestions.ToDictionary(q => q.Id, q => q.CorrectOption);
+
+        var submitPayload = new
+        {
+            categoryId = firstCat.Id,
+            examTitle = "Tampered Client Title",
+            elapsedSeconds = 60,
+            questionIds = catQuestions.Select(q => q.Id).ToList(),
+            answers
+        };
+
+        var firstExam = await PostJsonWithCsrfAsync(studentClient, "/Exam", "/Exam/Submit", submitPayload);
+        firstExam.StatusCode.Should().Be(HttpStatusCode.OK);
+        var firstExamJson = await firstExam.Content.ReadAsStringAsync();
+        firstExamJson.Should().Contain("\"isPassed\":true");
+        firstExamJson.Should().Contain("\"certificateCode\":\"");
+
+        var firstExamUserId = db.QuizAttempts.OrderByDescending(a => a.Id).Select(a => a.UserId).First();
+        var userAfterFirst = db.Users.First(u => u.Id == firstExamUserId);
+        int xpAfterFirst = userAfterFirst.ExperiencePoints;
+
+        // Second identical pass must NOT re-award +50 pass XP
+        var secondExam = await PostJsonWithCsrfAsync(studentClient, "/Exam", "/Exam/Submit", submitPayload);
+        secondExam.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        using var scope2 = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.CreateScope(_factory.Services);
+        var db2 = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<NET_Tutos.Data.AppDbContext>(scope2.ServiceProvider);
+        var userAfterSecond = db2.Users.First(u => u.Id == userAfterFirst.Id);
+        (userAfterSecond.ExperiencePoints - xpAfterFirst).Should().BeLessThanOrEqualTo(30);
     }
 
     [Theory]

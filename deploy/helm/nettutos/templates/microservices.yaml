@@ -1,6 +1,20 @@
 {{- $root := . -}}
 {{- range $name, $svc := .Values.services }}
 {{- if $svc.enabled }}
+{{- if and (eq $name "web") $root.Values.persistence $root.Values.persistence.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nettutos-web-keys
+  labels:
+    {{- include "nettutos.labels" $root | nindent 4 }}
+spec:
+  accessModes: [{{ $root.Values.persistence.accessMode | default "ReadWriteOnce" | quote }}]
+  resources:
+    requests:
+      storage: {{ $svc.dataProtectionStorage | default "256Mi" }}
+{{- end }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -108,8 +122,18 @@ spec:
               port: {{ $svc.port }}
             initialDelaySeconds: 30
             periodSeconds: 20
+          {{- if and (eq $name "web") $root.Values.persistence $root.Values.persistence.enabled }}
+          volumeMounts:
+            - { name: dp-keys, mountPath: /app/.keys }
+          {{- end }}
           resources:
             {{- toYaml $svc.resources | nindent 12 }}
+      {{- if and (eq $name "web") $root.Values.persistence $root.Values.persistence.enabled }}
+      volumes:
+        - name: dp-keys
+          persistentVolumeClaim:
+            claimName: nettutos-web-keys
+      {{- end }}
 ---
 apiVersion: v1
 kind: Service

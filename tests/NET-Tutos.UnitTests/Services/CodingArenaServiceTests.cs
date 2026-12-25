@@ -125,4 +125,28 @@ public class CodingArenaServiceTests
         resetRoom.WinnerName.Should().BeNull();
         service2.GetLeaderboard(10).Should().ContainSingle(p => p.PlayerName == "persistentCoder" && p.EloRating == 1225);
     }
+
+    [Fact]
+    public void JoinRoom_EnforcesMaxCustomRoomsAndEvictsExpiredRooms()
+    {
+        var service = new CodingArenaService(CreateExecutor("30").Object);
+
+        for (int i = 0; i < CodingArenaService.MaxCustomRooms; i++)
+        {
+            service.JoinRoom($"CUSTOM-{i:D2}", "tester");
+        }
+
+        // Reaching capacity rejects creating an additional custom room
+        Action overflow = () => service.JoinRoom("CUSTOM-OVERFLOW", "tester");
+        overflow.Should().Throw<InvalidOperationException>().WithMessage("*capacity*");
+
+        // Mark one room expired and verify eviction opens a slot
+        var stale = service.GetRoom("CUSTOM-00");
+        stale.Should().NotBeNull();
+        stale!.LastActivityUtc = DateTime.UtcNow - CodingArenaService.RoomTtl - TimeSpan.FromMinutes(1);
+
+        var replacement = service.JoinRoom("CUSTOM-REUSED", "tester");
+        replacement.RoomCode.Should().Be("CUSTOM-REUSED");
+        service.GetRoom("CUSTOM-00").Should().BeNull();
+    }
 }

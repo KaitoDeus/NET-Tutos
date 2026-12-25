@@ -49,9 +49,16 @@ public class ArenaController : Controller
     [HttpPost("/api/arena/join")]
     public async Task<IActionResult> Join([FromBody] ArenaJoinDto dto)
     {
-        var room = _arenaService.JoinRoom(dto.RoomCode, dto.PlayerName);
-        await _hubContext.Clients.Group(room.RoomCode).SendAsync("ArenaStateUpdated", room);
-        return Ok(room);
+        try
+        {
+            var room = _arenaService.JoinRoom(dto.RoomCode, dto.PlayerName);
+            await _hubContext.Clients.Group(room.RoomCode).SendAsync("ArenaStateUpdated", room);
+            return Ok(room);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return StatusCode(StatusCodes.Status429TooManyRequests, new { success = false, message = ex.Message });
+        }
     }
 
     [HttpPost("/api/arena/reset")]
