@@ -1,6 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Maui.Graphics;
+using NET_Tutos.Mobile.Core.Services;
+using NET_Tutos.Mobile.Services;
 
 namespace NET_Tutos.Mobile.Models;
 
@@ -64,6 +66,7 @@ public partial class CategoryItem : ObservableObject
     public Color ChipBorderColor => IsSelected ? Color.FromArgb("#818CF8") : Color.FromArgb("#334155");
     public Color ChipTextColor => IsSelected ? Colors.White : Color.FromArgb("#CBD5E1");
     public Color IconBgColor => Color.FromArgb(GradientStart);
+    public string LessonCountDisplay => MobileTextFormatter.FormatLessonCount(TutorialCount, MobileLocalizationService.CurrentLanguage);
 }
 
 public class TutorialSummary
@@ -80,18 +83,14 @@ public class TutorialSummary
     public int ViewCount { get; set; }
     public bool IsCompleted { get; set; }
 
-    public string ReadingTimeDisplay => $"{EstimatedReadingMinutes} phút đọc";
-    public string StatusBadge => IsCompleted ? "✓ Đã học" : "";
+    public string ReadingTimeDisplay => MobileTextFormatter.FormatReadingMinutes(EstimatedReadingMinutes, MobileLocalizationService.CurrentLanguage);
+    public string StatusBadge => MobileTextFormatter.FormatCompletedBadge(IsCompleted, MobileLocalizationService.CurrentLanguage);
+    public string CompletedBadgeText => MobileTextFormatter.FormatCompletedBadge(IsCompleted, MobileLocalizationService.CurrentLanguage);
+    public string ExploreCtaText => MobileTextFormatter.FormatExploreCta(MobileLocalizationService.CurrentLanguage);
     public bool IsNotCompleted => !IsCompleted;
 
-    // Professional Clean Difficulty Labels
-    public string DifficultyText => Difficulty?.ToLower() switch
-    {
-        "beginner" => "Cơ bản",
-        "intermediate" => "Trung cấp",
-        "advanced" => "Nâng cao",
-        _ => Difficulty ?? "Cơ bản"
-    };
+    // Localized difficulty label
+    public string DifficultyText => MobileTextFormatter.FormatDifficulty(Difficulty, MobileLocalizationService.CurrentLanguage);
 
     public Color DifficultyColor => Difficulty?.ToLower() switch
     {
@@ -164,13 +163,7 @@ public class TutorialDetail
     public TutorialSummary? PreviousTutorial { get; set; }
     public TutorialSummary? NextTutorial { get; set; }
 
-    public string DifficultyText => Difficulty?.ToLower() switch
-    {
-        "beginner" => "Cơ bản",
-        "intermediate" => "Trung cấp",
-        "advanced" => "Nâng cao",
-        _ => Difficulty ?? "Cơ bản"
-    };
+    public string DifficultyText => MobileTextFormatter.FormatDifficulty(Difficulty, MobileLocalizationService.CurrentLanguage);
 
     public Color DifficultyColor => Difficulty?.ToLower() switch
     {
@@ -246,7 +239,7 @@ public class RoadmapModule
     public List<TutorialSummary> Lessons { get; set; } = new();
 
     public double ProgressPercent => TotalLessons > 0 ? (double)CompletedLessons / TotalLessons : 0;
-    public string ProgressText => $"{CompletedLessons}/{TotalLessons} bài ({Math.Round(ProgressPercent * 100)}%)";
+    public string ProgressText => MobileTextFormatter.FormatProgress(CompletedLessons, TotalLessons, MobileLocalizationService.CurrentLanguage);
 
     public Color ModuleAccentColor => (ModuleNumber % 4) switch
     {
@@ -328,11 +321,7 @@ public partial class FlashcardItem : ObservableObject
     [ObservableProperty]
     private bool isDue = true;
 
-    public string DueStatusText => IsDue
-        ? "Đến hạn ôn"
-        : NextReviewDate.HasValue
-            ? $"Ôn lại: {NextReviewDate.Value.ToLocalTime():dd/MM}"
-            : "Đã lên lịch";
+    public string DueStatusText => MobileTextFormatter.FormatDueStatus(IsDue, NextReviewDate, MobileLocalizationService.CurrentLanguage);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsQuestionSide))]
@@ -340,15 +329,7 @@ public partial class FlashcardItem : ObservableObject
 
     public bool IsQuestionSide => !IsAnswerRevealed;
 
-    public string BoxLevelText => BoxLevel switch
-    {
-        1 => "Hộp 1 (Mới học)",
-        2 => "Hộp 2 (Ôn 3 ngày)",
-        3 => "Hộp 3 (Ôn 7 ngày)",
-        4 => "Hộp 4 (Ôn 16 ngày)",
-        5 => "Hộp 5 (Thành thạo)",
-        _ => $"Hộp {BoxLevel}"
-    };
+    public string BoxLevelText => MobileTextFormatter.FormatBoxLevel(BoxLevel, MobileLocalizationService.CurrentLanguage);
 
     public Color BoxBadgeBgColor => BoxLevel switch
     {
@@ -392,13 +373,7 @@ public partial class FlashcardItem : ObservableObject
         _ => Color.FromArgb("#1E1B4B")
     };
 
-    public string DifficultyText => Difficulty?.ToLower() switch
-    {
-        "beginner" => "Cơ bản",
-        "intermediate" => "Trung cấp",
-        "advanced" => "Nâng cao",
-        _ => Difficulty ?? "Cơ bản"
-    };
+    public string DifficultyText => MobileTextFormatter.FormatDifficulty(Difficulty, MobileLocalizationService.CurrentLanguage);
 
     public Color DifficultyColor => Difficulty?.ToLower() switch
     {
@@ -471,7 +446,90 @@ public class AtusChatMessageItem : ObservableObject
         set => SetProperty(ref isStreaming, value);
     }
 
-    public string RoleLabel => IsUser ? "Bạn" : "Atus AI";
+    public string RoleLabel => MobileTextFormatter.FormatRoleLabel(IsUser, MobileLocalizationService.CurrentLanguage);
     public Color BubbleBgColor => IsUser ? Color.FromArgb("#4F46E5") : Color.FromArgb("#1E293B");
     public Color BubbleTextColor => Colors.White;
+}
+
+public class SqlTableSchemaItem
+{
+    public string TableName { get; set; } = string.Empty;
+    public List<string> Columns { get; set; } = new();
+
+    public string ColumnsSummary => string.Join("  •  ", Columns);
+}
+
+public partial class SqlChallengeItem : ObservableObject
+{
+    public int Id { get; set; }
+    public string Slug { get; set; } = string.Empty;
+    public string TitleVi { get; set; } = string.Empty;
+    public string TitleEn { get; set; } = string.Empty;
+    public string Difficulty { get; set; } = "Beginner";
+    public string PromptVi { get; set; } = string.Empty;
+    public string PromptEn { get; set; } = string.Empty;
+    public string HintVi { get; set; } = string.Empty;
+    public string HintEn { get; set; } = string.Empty;
+    public string StarterQuery { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ChipBgColor))]
+    [NotifyPropertyChangedFor(nameof(ChipBorderColor))]
+    [NotifyPropertyChangedFor(nameof(ChipTextColor))]
+    private bool isSelected;
+
+    public string ChipLabel => $"#{Id}";
+    public string DisplayTitle => MobileTextFormatter.T(MobileLocalizationService.CurrentLanguage, TitleVi, TitleEn);
+    public string DisplayPrompt => MobileTextFormatter.T(MobileLocalizationService.CurrentLanguage, PromptVi, PromptEn);
+    public string DisplayHint => MobileTextFormatter.T(MobileLocalizationService.CurrentLanguage, HintVi, HintEn);
+    public string DifficultyText => MobileTextFormatter.FormatDifficulty(Difficulty, MobileLocalizationService.CurrentLanguage);
+
+    public Color ChipBgColor => IsSelected ? Color.FromArgb("#4F46E5") : Color.FromArgb("#1E293B");
+    public Color ChipBorderColor => IsSelected ? Color.FromArgb("#818CF8") : Color.FromArgb("#334155");
+    public Color ChipTextColor => IsSelected ? Colors.White : Color.FromArgb("#CBD5E1");
+
+    public Color DifficultyColor => Difficulty?.ToLowerInvariant() switch
+    {
+        "beginner" => Color.FromArgb("#34D399"),
+        "intermediate" => Color.FromArgb("#FBBF24"),
+        "advanced" => Color.FromArgb("#FB7185"),
+        _ => Color.FromArgb("#38BDF8")
+    };
+
+    public Color DifficultyBgColor => Difficulty?.ToLowerInvariant() switch
+    {
+        "beginner" => Color.FromArgb("#064E3B"),
+        "intermediate" => Color.FromArgb("#451A03"),
+        "advanced" => Color.FromArgb("#4C0519"),
+        _ => Color.FromArgb("#082F49")
+    };
+
+    public Color DifficultyBorderColor => Difficulty?.ToLowerInvariant() switch
+    {
+        "beginner" => Color.FromArgb("#059669"),
+        "intermediate" => Color.FromArgb("#D97706"),
+        "advanced" => Color.FromArgb("#BE123C"),
+        _ => Color.FromArgb("#0284C7")
+    };
+
+    public void RefreshLocalizedProperties()
+    {
+        OnPropertyChanged(nameof(DisplayTitle));
+        OnPropertyChanged(nameof(DisplayPrompt));
+        OnPropertyChanged(nameof(DisplayHint));
+        OnPropertyChanged(nameof(DifficultyText));
+    }
+}
+
+public class SqlExecutionResult
+{
+    public bool IsSuccess { get; set; }
+    public string? Error { get; set; }
+    public List<string> Columns { get; set; } = new();
+    public List<List<string>> Rows { get; set; } = new();
+    public int RowCount { get; set; }
+    public bool Truncated { get; set; }
+    public long ExecutionTimeMs { get; set; }
+    public bool? ChallengePassed { get; set; }
+    public string? ChallengeMessage { get; set; }
 }

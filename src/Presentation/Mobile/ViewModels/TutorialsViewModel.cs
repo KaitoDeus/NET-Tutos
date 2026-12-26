@@ -16,15 +16,42 @@ public partial class TutorialsViewModel : BaseViewModel, IQueryAttributable
     [ObservableProperty]
     private string selectedCategorySlug = string.Empty;
 
+    [ObservableProperty]
+    private string headerTitleText = string.Empty;
+
+    [ObservableProperty]
+    private string headerSubtitleText = string.Empty;
+
+    [ObservableProperty]
+    private string searchPlaceholderText = string.Empty;
+
     public ObservableCollection<CategoryItem> Categories { get; } = new();
     public ObservableCollection<TutorialSummary> Tutorials { get; } = new();
 
-    private bool IsEnglish => string.Equals(_apiService.Language, "en", StringComparison.OrdinalIgnoreCase);
+    private bool IsEnglish => MobileLocalizationService.IsCurrentEnglish;
 
     public TutorialsViewModel(IApiService apiService)
     {
         _apiService = apiService;
-        Title = IsEnglish ? "Tutorials Library" : "Kho Bài Học";
+        RefreshLocalization();
+    }
+
+    public void RefreshLocalization()
+    {
+        var loc = MobileLocalizationService.Shared;
+        Title = loc.T("Kho Bài Học", "Tutorials Library");
+        HeaderTitleText = loc.T("Kho Bài Học Thực Chiến", "Hands-On Tutorials");
+        HeaderSubtitleText = loc.T(
+            "Khám phá các bài học chuyên sâu C# 14 & .NET 10",
+            "Explore in-depth C# 14 & .NET 10 lessons");
+        SearchPlaceholderText = loc.T(
+            "Tìm kiếm bài học C#, cú pháp...",
+            "Search C# tutorials, syntax...");
+
+        if (Categories.Count > 0 && string.IsNullOrEmpty(Categories[0].Slug))
+        {
+            Categories[0].Name = loc.T("Tất cả", "All");
+        }
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -41,7 +68,7 @@ public partial class TutorialsViewModel : BaseViewModel, IQueryAttributable
     {
         try
         {
-            Title = IsEnglish ? "Tutorials Library" : "Kho Bài Học";
+            RefreshLocalization();
             var cats = await _apiService.GetCategoriesAsync();
             Categories.Clear();
             var allCat = new CategoryItem { Id = 0, Name = IsEnglish ? "All" : "Tất cả", Slug = "", IsSelected = string.IsNullOrEmpty(SelectedCategorySlug) };

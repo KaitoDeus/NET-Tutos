@@ -13,8 +13,8 @@
         
         <!-- Header Title Bar -->
         <VerticalStackLayout Grid.Row="0" Spacing="4" Margin="0,0,0,16">
-            <Label Text="Kho Bài Học Thực Chiến" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" FontSize="22" FontAttributes="Bold" />
-            <Label Text="Khám phá các bài học chuyên sâu C# 14 &amp; .NET 10" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" FontSize="13" />
+            <Label Text="{Binding HeaderTitleText}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" FontSize="22" FontAttributes="Bold" />
+            <Label Text="{Binding HeaderSubtitleText}" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" FontSize="13" />
         </VerticalStackLayout>
 
         <!-- Modern Search Bar -->
@@ -25,7 +25,7 @@
                 Padding="12,0"
                 Margin="0,0,0,14">
             <SearchBar Text="{Binding SearchQuery}"
-                       Placeholder="Tìm kiếm bài học C#, cú pháp..."
+                       Placeholder="{Binding SearchPlaceholderText}"
                        PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
                        TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
                        SearchCommand="{Binding PerformSearchCommand}"
@@ -162,7 +162,7 @@
                                                 Stroke="#059669"
                                                 BackgroundColor="#064E3B"
                                                 Padding="8,3">
-                                            <Label Text="✓ Đã học"
+                                            <Label Text="{Binding CompletedBadgeText}"
                                                    TextColor="#6EE7B7"
                                                    FontSize="11"
                                                    FontAttributes="Bold" />
@@ -170,7 +170,7 @@
 
                                         <Label Grid.Column="2"
                                                IsVisible="{Binding IsNotCompleted}"
-                                               Text="Khám phá →"
+                                               Text="{Binding ExploreCtaText}"
                                                TextColor="{AppThemeBinding Light=#4338CA, Dark=#818CF8}"
                                                FontSize="12"
                                                FontAttributes="Bold"

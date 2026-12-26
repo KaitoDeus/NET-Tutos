@@ -46,6 +46,9 @@ public interface IApiService
     Task<AtusConversationDetail?> GetAtusConversationAsync(Guid conversationId);
     Task<VoiceEvaluationResult> EvaluateVoiceAnswerAsync(VoiceEvaluationRequest request, CancellationToken cancellationToken = default);
     Task<string?> GetTtsAudioFileAsync(string text, string language = "vi", CancellationToken cancellationToken = default);
+    Task<List<SqlTableSchemaItem>> GetSqlSchemaAsync(CancellationToken cancellationToken = default);
+    Task<List<SqlChallengeItem>> GetSqlChallengesAsync(CancellationToken cancellationToken = default);
+    Task<SqlExecutionResult> ExecuteSqlAsync(string query, int? challengeId = null, CancellationToken cancellationToken = default);
     void Logout();
 }
 
@@ -79,6 +82,7 @@ public class ApiService : IApiService
             var normalized = NormalizeLanguage(value);
             Preferences.Default.Set(LanguageKey, normalized);
             ApplyLanguageHeader(normalized);
+            MobileLocalizationService.Shared.SetLanguage(normalized);
         }
     }
 
@@ -643,6 +647,95 @@ public class ApiService : IApiService
         string language = "vi",
         CancellationToken cancellationToken = default)
         => _ttsCache.GetOrFetchAudioFileAsync(text, language, cancellationToken);
+
+    private Uri ResolveRootEndpoint(string relativePath)
+        => new(MobileEndpointResolver.ResolveServerRootUri(BaseUrl), relativePath.TrimStart('/'));
+
+    public async Task<List<SqlTableSchemaItem>> GetSqlSchemaAsync(CancellationToken cancellationToken = default)
+    {
+        LastErrorMessage = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, ResolveRootEndpoint("api/sql/schema"));
+            request.Headers.AcceptLanguage.Add(new StringWithQualityHeaderValue(Language));
+
+            using var response = await _httpClient.SendAsync(request, cancellationToken);
+            response.EnsureSuccessStatusCode();
+
+            var items = await response.Content.ReadFromJsonAsync<List<SqlTableSchemaItem>>(cancellationToken: cancellationToken);
+            return items ?? new List<SqlTableSchemaItem>();
+        }
+        catch (Exception ex)
+        {
+            LastErrorMessage = ex.Message;
+            return new List<SqlTableSchemaItem>();
+        }
+    }
+
+    public async Task<List<SqlChallengeItem>> GetSqlChallengesAsync(CancellationToken cancellationToken = default)
+    {
+        LastErrorMessage = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, ResolveRootEndpoint("api/sql/challenges"));
+            request.Headers.AcceptLanguage.Add(new StringWithQualityHeaderValue(Language));
+
+            using var response = await _httpClient.SendAsync(request, cancellationToken);
+            response.EnsureSuccessStatusCode();
+
+            var items = await response.Content.ReadFromJsonAsync<List<SqlChallengeItem>>(cancellationToken: cancellationToken);
+            return items ?? new List<SqlChallengeItem>();
+        }
+        catch (Exception ex)
+        {
+            LastErrorMessage = ex.Message;
+            return new List<SqlChallengeItem>();
+        }
+    }
+
+    public async Task<SqlExecutionResult> ExecuteSqlAsync(
+        string query,
+        int? challengeId = null,
+        CancellationToken cancellationToken = default)
+    {
+        LastErrorMessage = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, ResolveRootEndpoint("api/sql/execute"))
+            {
+                Content = JsonContent.Create(new { query, challengeId })
+            };
+            request.Headers.AcceptLanguage.Add(new StringWithQualityHeaderValue(Language));
+
+            using var response = await _httpClient.SendAsync(request, cancellationToken);
+            var payload = await response.Content.ReadFromJsonAsync<SqlExecutionResult>(cancellationToken: cancellationToken);
+            if (payload != null)
+            {
+                return payload;
+            }
+
+            return new SqlExecutionResult
+            {
+                IsSuccess = false,
+                Error = MobileTextFormatter.T(
+                    Language,
+                    $"Máy chủ trả về lỗi HTTP {(int)response.StatusCode}.",
+                    $"Server returned HTTP {(int)response.StatusCode}.")
+            };
+        }
+        catch (Exception ex)
+        {
+            LastErrorMessage = ex.Message;
+            return new SqlExecutionResult
+            {
+                IsSuccess = false,
+                Error = MobileTextFormatter.T(
+                    Language,
+                    $"Lỗi kết nối máy chủ: {ex.Message}",
+                    $"Server connection error: {ex.Message}")
+            };
+        }
+    }
 
     private static OfflineCategoryRecord MapToOfflineCategory(CategoryItem item) => new()
     {

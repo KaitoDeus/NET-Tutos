@@ -23,13 +23,16 @@ public static class MauiProgram
 #endif
 
 		// Services
+		builder.Services.AddSingleton(MobileLocalizationService.Shared);
 		builder.Services.AddSingleton<IApiService, ApiService>();
 		builder.Services.AddSingleton<IThemeService, ThemeService>();
 		builder.Services.AddSingleton<Core.Services.IAudioPlaybackService, Services.MauiAudioPlaybackService>();
 #if ANDROID
 		builder.Services.AddSingleton<Core.Services.ISpeechToTextService, Services.AndroidSpeechToTextService>();
+		builder.Services.AddSingleton<IStreakReminderService, AndroidStreakReminderService>();
 #else
 		builder.Services.AddSingleton<Core.Services.ISpeechToTextService, Services.FallbackSpeechToTextService>();
+		builder.Services.AddSingleton<IStreakReminderService, NoOpStreakReminderService>();
 #endif
 
 		// ViewModels
@@ -42,6 +45,7 @@ public static class MauiProgram
 		builder.Services.AddTransient<FlashcardsViewModel>();
 		builder.Services.AddTransient<AtusChatViewModel>();
 		builder.Services.AddTransient<VoiceTrainingViewModel>();
+		builder.Services.AddTransient<SqlSandboxViewModel>();
 
 		// Views
 		builder.Services.AddTransient<HomePage>();
@@ -53,6 +57,7 @@ public static class MauiProgram
 		builder.Services.AddTransient<FlashcardsPage>();
 		builder.Services.AddTransient<AtusChatPage>();
 		builder.Services.AddTransient<VoiceTrainingPage>();
+		builder.Services.AddTransient<SqlSandboxPage>();
 
 		return builder.Build();
 	}

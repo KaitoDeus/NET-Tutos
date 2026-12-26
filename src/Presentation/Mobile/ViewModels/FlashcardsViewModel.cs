@@ -26,6 +26,11 @@ public partial class FlashcardsViewModel : BaseViewModel
     private int currentIndex = 0;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CurrentQuestionPrimary))]
+    [NotifyPropertyChangedFor(nameof(CurrentQuestionSecondary))]
+    [NotifyPropertyChangedFor(nameof(HasQuestionSecondary))]
+    [NotifyPropertyChangedFor(nameof(CurrentAnswerMarkdown))]
+    [NotifyPropertyChangedFor(nameof(CurrentInterviewTip))]
     private FlashcardItem? currentCard;
 
     [ObservableProperty]
@@ -52,16 +57,129 @@ public partial class FlashcardsViewModel : BaseViewModel
     [ObservableProperty]
     private bool isEmpty;
 
-    public bool HasPendingSync => PendingSyncCount > 0;
-    public string DueFilterButtonText => DueOnly ? "Chỉ thẻ đến hạn: BẬT" : "Chỉ thẻ đến hạn: TẮT";
-    public string SyncButtonText => $"Đồng bộ ({PendingSyncCount})";
+    [ObservableProperty]
+    private string backButtonText = string.Empty;
 
-    public string ProgressText => Cards.Count > 0 
-        ? $"Thẻ {CurrentIndex + 1} / {Cards.Count}" 
+    [ObservableProperty]
+    private string headerTitleText = string.Empty;
+
+    [ObservableProperty]
+    private string speakButtonText = string.Empty;
+
+    [ObservableProperty]
+    private string emptyMessageText = string.Empty;
+
+    [ObservableProperty]
+    private string reloadAllButtonText = string.Empty;
+
+    [ObservableProperty]
+    private string questionBadgeText = string.Empty;
+
+    [ObservableProperty]
+    private string tapToRevealText = string.Empty;
+
+    [ObservableProperty]
+    private string answerBadgeText = string.Empty;
+
+    [ObservableProperty]
+    private string interviewTipLabelText = string.Empty;
+
+    [ObservableProperty]
+    private string tapToFlipBackText = string.Empty;
+
+    [ObservableProperty]
+    private string ratingPromptText = string.Empty;
+
+    [ObservableProperty]
+    private string rateAgainText = string.Empty;
+
+    [ObservableProperty]
+    private string rateHardText = string.Empty;
+
+    [ObservableProperty]
+    private string rateGoodText = string.Empty;
+
+    [ObservableProperty]
+    private string rateMasteredText = string.Empty;
+
+    [ObservableProperty]
+    private string previousButtonText = string.Empty;
+
+    [ObservableProperty]
+    private string nextButtonText = string.Empty;
+
+    public bool IsEnglish => MobileLocalizationService.IsCurrentEnglish;
+    public bool HasPendingSync => PendingSyncCount > 0;
+
+    public string DueFilterButtonText => DueOnly
+        ? MobileLocalizationService.Shared.T("Chỉ thẻ đến hạn: BẬT", "Due only: ON")
+        : MobileLocalizationService.Shared.T("Chỉ thẻ đến hạn: TẮT", "Due only: OFF");
+
+    public string SyncButtonText => MobileLocalizationService.Shared.T(
+        $"Đồng bộ ({PendingSyncCount})",
+        $"Sync ({PendingSyncCount})");
+
+    public string ProgressText => Cards.Count > 0
+        ? MobileLocalizationService.Shared.T(
+            $"Thẻ {CurrentIndex + 1} / {Cards.Count}",
+            $"Card {CurrentIndex + 1} / {Cards.Count}")
         : "0 / 0";
 
-    public double ProgressFraction => Cards.Count > 0 
-        ? (double)(CurrentIndex + 1) / Cards.Count 
+    public string CurrentQuestionPrimary
+    {
+        get
+        {
+            if (CurrentCard == null) return string.Empty;
+            return IsEnglish && !string.IsNullOrWhiteSpace(CurrentCard.QuestionEn)
+                ? CurrentCard.QuestionEn
+                : CurrentCard.QuestionVi;
+        }
+    }
+
+    public string CurrentQuestionSecondary
+    {
+        get
+        {
+            if (CurrentCard == null) return string.Empty;
+            if (IsEnglish)
+            {
+                return string.IsNullOrWhiteSpace(CurrentCard.QuestionEn)
+                    ? string.Empty
+                    : CurrentCard.QuestionVi;
+            }
+
+            return string.IsNullOrWhiteSpace(CurrentCard.QuestionEn)
+                ? string.Empty
+                : CurrentCard.QuestionEn;
+        }
+    }
+
+    public bool HasQuestionSecondary => !string.IsNullOrWhiteSpace(CurrentQuestionSecondary);
+
+    public string CurrentAnswerMarkdown
+    {
+        get
+        {
+            if (CurrentCard == null) return string.Empty;
+            return IsEnglish && !string.IsNullOrWhiteSpace(CurrentCard.AnswerMarkdownEn)
+                ? CurrentCard.AnswerMarkdownEn
+                : CurrentCard.AnswerMarkdownVi;
+        }
+    }
+
+    public string CurrentInterviewTip
+    {
+        get
+        {
+            if (CurrentCard == null) return string.Empty;
+            return IsEnglish && !string.IsNullOrWhiteSpace(CurrentCard.InterviewTipEn)
+                ? CurrentCard.InterviewTipEn
+                : CurrentCard.InterviewTipVi;
+        }
+    }
+
+    public double ProgressFraction => Cards.Count > 0
+        ? (double)(CurrentIndex + 1) / Cards.Count
         : 0;
 
     public bool CanGoPrevious => CurrentIndex > 0;
@@ -71,7 +189,46 @@ public partial class FlashcardsViewModel : BaseViewModel
     {
         _apiService = apiService;
         _audioPlayback = audioPlayback;
-        Title = "Thẻ Ôn Tập Phỏng Vấn";
+        RefreshLocalization();
+    }
+
+    public void RefreshLocalization()
+    {
+        var loc = MobileLocalizationService.Shared;
+        Title = loc.T("Thẻ Ôn Tập Phỏng Vấn", "Interview Flashcards");
+        BackButtonText = loc.T("← Quay lại", "← Back");
+        HeaderTitleText = loc.T("Thẻ Phỏng Vấn .NET", ".NET Interview Flashcards");
+        SpeakButtonText = loc.T("Nghe TTS", "Play TTS");
+        EmptyMessageText = loc.T("Không có thẻ câu hỏi nào trong chủ đề này.", "No flashcards found in this topic.");
+        ReloadAllButtonText = loc.T("Tải lại tất cả", "Reload all");
+        QuestionBadgeText = loc.T("CÂU HỎI PHỎNG VẤN", "INTERVIEW QUESTION");
+        TapToRevealText = loc.T("Chạm vào thẻ để xem đáp án chuẩn Senior", "Tap card to reveal senior-level answer");
+        AnswerBadgeText = loc.T("ĐÁP ÁN CHUẨN SENIOR", "SENIOR-LEVEL ANSWER");
+        InterviewTipLabelText = loc.T("Mẹo phỏng vấn từ Tech Lead:", "Tech Lead interview tip:");
+        TapToFlipBackText = loc.T("Chạm vào thẻ để lật lại câu hỏi", "Tap card to flip back to question");
+        RatingPromptText = loc.T("Đánh giá mức độ ghi nhớ:", "Rate your recall:");
+        RateAgainText = loc.T("Chưa nhớ", "Again");
+        RateHardText = loc.T("Hơi khó", "Hard");
+        RateGoodText = loc.T("Nhớ tốt", "Good");
+        RateMasteredText = loc.T("Thành thạo", "Mastered");
+        PreviousButtonText = loc.T("← Thẻ trước", "← Previous");
+        NextButtonText = loc.T("Thẻ tiếp theo →", "Next →");
+
+        if (Topics.Count > 0 && string.IsNullOrEmpty(Topics[0].Topic))
+        {
+            Topics[0].Name = loc.T("Tất cả chủ đề", "All topics");
+        }
+
+        OnPropertyChanged(nameof(IsEnglish));
+        OnPropertyChanged(nameof(DueFilterButtonText));
+        OnPropertyChanged(nameof(SyncButtonText));
+        OnPropertyChanged(nameof(ProgressText));
+        OnPropertyChanged(nameof(CurrentQuestionPrimary));
+        OnPropertyChanged(nameof(CurrentQuestionSecondary));
+        OnPropertyChanged(nameof(HasQuestionSecondary));
+        OnPropertyChanged(nameof(CurrentAnswerMarkdown));
+        OnPropertyChanged(nameof(CurrentInterviewTip));
+        OnPropertyChanged(nameof(CurrentCard));
     }
 
     [RelayCommand]
@@ -92,7 +249,7 @@ public partial class FlashcardsViewModel : BaseViewModel
             var allChip = new FlashcardTopicItem
             {
                 Topic = string.Empty,
-                Name = "Tất cả chủ đề",
+                Name = MobileLocalizationService.Shared.T("Tất cả chủ đề", "All topics"),
                 ColorClass = "#6366F1",
                 IsSelected = string.IsNullOrEmpty(SelectedTopic)
             };
@@ -139,7 +296,9 @@ public partial class FlashcardsViewModel : BaseViewModel
         }
         catch (Exception ex)
         {
-            ShowStatus($"Không thể tải danh sách thẻ: {ex.Message}");
+            ShowStatus(MobileLocalizationService.Shared.T(
+                $"Không thể tải danh sách thẻ: {ex.Message}",
+                $"Unable to load flashcards: {ex.Message}"));
         }
         finally
         {
@@ -187,7 +346,9 @@ public partial class FlashcardsViewModel : BaseViewModel
         }
         catch (Exception ex)
         {
-            ShowStatus($"Lỗi lọc chủ đề: {ex.Message}");
+            ShowStatus(MobileLocalizationService.Shared.T(
+                $"Lỗi lọc chủ đề: {ex.Message}",
+                $"Failed to filter topic: {ex.Message}"));
         }
         finally
         {
@@ -265,7 +426,9 @@ public partial class FlashcardsViewModel : BaseViewModel
                 card.IsDue = false;
                 ShowStatus(result.QueuedOffline
                     ? result.Message
-                    : $"+{result.XpEarned} XP! Đã ghi nhận vào {card.BoxLevelText}");
+                    : MobileLocalizationService.Shared.T(
+                        $"+{result.XpEarned} XP! Đã ghi nhận vào {card.BoxLevelText}",
+                        $"+{result.XpEarned} XP! Recorded in {card.BoxLevelText}"));
             }
         }
         catch
@@ -305,10 +468,10 @@ public partial class FlashcardsViewModel : BaseViewModel
     {
         if (CurrentCard == null) return;
         var text = CurrentCard.IsAnswerRevealed
-            ? $"{CurrentCard.AnswerMarkdownVi} {CurrentCard.InterviewTipVi}"
-            : CurrentCard.QuestionVi;
+            ? $"{CurrentAnswerMarkdown} {CurrentInterviewTip}"
+            : CurrentQuestionPrimary;
 
-        await _audioPlayback.SpeakAsync(text, "vi-VN");
+        await _audioPlayback.SpeakAsync(text, IsEnglish ? "en-US" : "vi-VN");
     }
 
     [RelayCommand]

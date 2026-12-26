@@ -335,6 +335,53 @@
                     </Border>
                 </Grid>
 
+                <!-- SQL Sandbox Quick Launch Card -->
+                <Border StrokeShape="RoundRectangle 18"
+                        Stroke="{AppThemeBinding Light=#DDD6FE, Dark=#7C3AED}"
+                        StrokeThickness="1.2"
+                        BackgroundColor="{AppThemeBinding Light=#F5F3FF, Dark=#2E1065}"
+                        Padding="14,12">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding OpenSqlSandboxCommand}" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" VerticalOptions="Center">
+                        <Border Grid.Column="0"
+                                StrokeShape="RoundRectangle 10"
+                                BackgroundColor="#7C3AED"
+                                WidthRequest="40"
+                                HeightRequest="40"
+                                VerticalOptions="Center">
+                            <Label Text="SQL"
+                                   TextColor="White"
+                                   FontSize="11"
+                                   FontAttributes="Bold"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                            <Label Text="{Binding SqlSandboxTitleText}"
+                                   TextColor="{AppThemeBinding Light=#5B21B6, Dark=#DDD6FE}"
+                                   FontSize="13.5"
+                                   FontAttributes="Bold" />
+                            <Label Text="{Binding SqlSandboxDescText}"
+                                   TextColor="{AppThemeBinding Light=#475569, Dark=#C4B5FD}"
+                                   FontSize="11"
+                                   LineHeight="1.25" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="2"
+                                StrokeShape="RoundRectangle 10"
+                                BackgroundColor="#6D28D9"
+                                Padding="10,6"
+                                VerticalOptions="Center">
+                            <Label Text="{Binding SqlSandboxCtaText}"
+                                   TextColor="White"
+                                   FontSize="11"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
+                </Border>
+
                 <!-- Featured Categories Section -->
                 <VerticalStackLayout Spacing="14">
                     <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
@@ -381,7 +428,7 @@
                                                 Padding="8,4"
                                                 HorizontalOptions="Start">
                                             <Label Text="{Binding CategoryCode}"
-                                                   TextColor="{Binding AccentColor}"
+                                                   TextColor="White"
                                                    FontSize="11"
                                                    FontAttributes="Bold"
                                                    HorizontalOptions="Center"
@@ -394,7 +441,7 @@
                                                LineHeight="1.2"
                                                MaxLines="2"
                                                LineBreakMode="TailTruncation" />
-                                        <Label Text="{Binding TutorialCount, StringFormat='{0} bài học'}"
+                                        <Label Text="{Binding LessonCountDisplay}"
                                                TextColor="{AppThemeBinding Light=#4F46E5, Dark=#818CF8}"
                                                FontSize="11"
                                                FontAttributes="Bold" />
@@ -525,7 +572,7 @@
                                                         Stroke="#059669"
                                                         BackgroundColor="#064E3B"
                                                         Padding="8,3">
-                                                    <Label Text="✓ Đã học"
+                                                    <Label Text="{Binding CompletedBadgeText}"
                                                            TextColor="#6EE7B7"
                                                            FontSize="11"
                                                            FontAttributes="Bold" />
@@ -533,7 +580,7 @@
 
                                                 <Label Grid.Column="2"
                                                         IsVisible="{Binding IsNotCompleted}"
-                                                        Text="Khám phá →"
+                                                        Text="{Binding ExploreCtaText}"
                                                         TextColor="{AppThemeBinding Light=#4338CA, Dark=#818CF8}"
                                                         FontSize="12"
                                                         FontAttributes="Bold"

@@ -8,8 +8,10 @@ public partial class SettingsViewModel : BaseViewModel
 {
     private readonly IThemeService _themeService;
     private readonly IApiService _apiService;
+    private readonly IStreakReminderService _streakReminderService;
+    private bool _suppressReminderToggle;
 
-    private bool IsEnglish => string.Equals(_apiService.Language, "en", StringComparison.OrdinalIgnoreCase);
+    private bool IsEnglish => MobileLocalizationService.IsCurrentEnglish;
 
     [ObservableProperty]
     private bool isSystemTheme;
@@ -113,20 +115,114 @@ public partial class SettingsViewModel : BaseViewModel
     [ObservableProperty]
     private string appTaglineText = "Học lập trình C# 14 & ASP.NET Core 10 Thực Chiến";
 
-    public SettingsViewModel(IThemeService themeService, IApiService apiService)
+    [ObservableProperty]
+    private string themeSystemTitle = "Tự động theo hệ thống";
+
+    [ObservableProperty]
+    private string themeSystemDesc = "Thích ứng linh hoạt theo cài đặt sáng / tối của máy điện thoại";
+
+    [ObservableProperty]
+    private string themeLightTitle = "Chế độ Sáng (Light Mode)";
+
+    [ObservableProperty]
+    private string themeLightDesc = "Nền sáng tinh tươm, tương phản cao, tối ưu đọc bài ban ngày";
+
+    [ObservableProperty]
+    private string themeDarkTitle = "Chế độ Tối (Dark Mode)";
+
+    [ObservableProperty]
+    private string themeDarkDesc = "Nền đen chàm cao cấp, dịu mắt ban đêm, tiết kiệm pin OLED";
+
+    [ObservableProperty]
+    private string fontSmallLabel = "Nhỏ";
+
+    [ObservableProperty]
+    private string fontNormalLabel = "Chuẩn";
+
+    [ObservableProperty]
+    private string fontLargeLabel = "Lớn";
+
+    [ObservableProperty]
+    private string vietnameseSubtitle = "VI • Mặc định";
+
+    [ObservableProperty]
+    private string englishSubtitle = "EN • API song ngữ";
+
+    [ObservableProperty]
+    private bool isStreakReminderEnabled;
+
+    [ObservableProperty]
+    private TimeSpan streakReminderTime = new(StreakReminderPreferences.DefaultHour, StreakReminderPreferences.DefaultMinute, 0);
+
+    [ObservableProperty]
+    private string streakSectionHeader = "NHẮC HỌC GIỮ STREAK";
+
+    [ObservableProperty]
+    private string streakToggleTitle = "Nhắc học hằng ngày";
+
+    [ObservableProperty]
+    private string streakToggleDesc = "Gửi thông báo cục bộ mỗi ngày để duy trì chuỗi học tập";
+
+    [ObservableProperty]
+    private string streakTimeLabel = "Giờ nhắc hằng ngày";
+
+    [ObservableProperty]
+    private string streakSaveButtonText = "Lưu lịch nhắc";
+
+    [ObservableProperty]
+    private string streakTestButtonText = "Gửi thử thông báo";
+
+    [ObservableProperty]
+    private string streakStatusText = string.Empty;
+
+    [ObservableProperty]
+    private bool hasStreakStatus;
+
+    public SettingsViewModel(
+        IThemeService themeService,
+        IApiService apiService,
+        IStreakReminderService streakReminderService)
     {
         _themeService = themeService;
         _apiService = apiService;
+        _streakReminderService = streakReminderService;
 
         LoadCurrentSettings();
+
+        var weakSelf = new WeakReference<SettingsViewModel>(this);
+        MobileLocalizationService.Shared.LanguageChanged += (_, _) =>
+        {
+            if (weakSelf.TryGetTarget(out var vm))
+            {
+                MainThread.BeginInvokeOnMainThread(vm.RefreshLocalizedState);
+            }
+        };
     }
 
     private void LoadCurrentSettings()
     {
+        _suppressReminderToggle = true;
+        try
+        {
+            IsStreakReminderEnabled = _streakReminderService.IsEnabled;
+            StreakReminderTime = _streakReminderService.ReminderTime;
+        }
+        finally
+        {
+            _suppressReminderToggle = false;
+        }
+
         UpdateLanguageState(_apiService.Language);
         UpdateThemeState(_themeService.CurrentTheme);
         UpdateFontSizeState(_themeService.ReaderFontSize);
         ServerUrl = _apiService.BaseUrl;
+        ApplyLocalizedLabels();
+    }
+
+    private void RefreshLocalizedState()
+    {
+        UpdateLanguageState(MobileLocalizationService.CurrentLanguage);
+        UpdateThemeState(_themeService.CurrentTheme);
         ApplyLocalizedLabels();
     }
 
@@ -151,9 +247,34 @@ public partial class SettingsViewModel : BaseViewModel
         Title = en ? "System Settings" : "Cài Đặt Hệ Thống";
         BackButtonText = en ? "← Back" : "← Quay lại";
         ThemeSectionHeader = en ? "APPEARANCE & THEME" : "GIAO DIỆN & MÀU SẮC";
+        ThemeSystemTitle = en ? "Follow System" : "Tự động theo hệ thống";
+        ThemeSystemDesc = en
+            ? "Automatically adapt to your device light or dark mode"
+            : "Thích ứng linh hoạt theo cài đặt sáng / tối của máy điện thoại";
+        ThemeLightTitle = en ? "Light Mode" : "Chế độ Sáng (Light Mode)";
+        ThemeLightDesc = en
+            ? "Crisp bright surfaces with high contrast for daytime reading"
+            : "Nền sáng tinh tươm, tương phản cao, tối ưu đọc bài ban ngày";
+        ThemeDarkTitle = en ? "Dark Mode" : "Chế độ Tối (Dark Mode)";
+        ThemeDarkDesc = en
+            ? "Deep indigo dark surfaces for comfortable night reading"
+            : "Nền đen chàm cao cấp, dịu mắt ban đêm, tiết kiệm pin OLED";
         InUseBadgeText = en ? "Active" : "Đang dùng";
         FontSectionHeader = en ? "READER FONT SIZE" : "CỠ CHỮ ĐỌC BÀI HỌC";
+        FontSmallLabel = en ? "Small" : "Nhỏ";
+        FontNormalLabel = en ? "Normal" : "Chuẩn";
+        FontLargeLabel = en ? "Large" : "Lớn";
         LanguageSectionHeader = en ? "LANGUAGE / NGÔN NGỮ" : "NGÔN NGỮ / LANGUAGE";
+        VietnameseSubtitle = en ? "VI • Default" : "VI • Mặc định";
+        EnglishSubtitle = en ? "EN • Bilingual API" : "EN • API song ngữ";
+        StreakSectionHeader = en ? "DAILY STREAK REMINDER" : "NHẮC HỌC GIỮ STREAK";
+        StreakToggleTitle = en ? "Daily Study Reminder" : "Nhắc học hằng ngày";
+        StreakToggleDesc = en
+            ? "Schedule a local notification each day to protect your learning streak"
+            : "Gửi thông báo cục bộ mỗi ngày để duy trì chuỗi học tập";
+        StreakTimeLabel = en ? "Reminder Time" : "Giờ nhắc hằng ngày";
+        StreakSaveButtonText = en ? "Save Schedule" : "Lưu lịch nhắc";
+        StreakTestButtonText = en ? "Send Test Notification" : "Gửi thử thông báo";
         ApiSectionHeader = en ? "API SERVER CONNECTION" : "KẾT NỐI MÁY CHỦ API";
         ApiAddressLabel = en ? "Backend API Address" : "Địa chỉ Backend API";
         SaveUrlButtonText = en ? "Save Address" : "Lưu địa chỉ";
@@ -261,13 +382,110 @@ public partial class SettingsViewModel : BaseViewModel
             : "vi";
 
         _apiService.Language = normalized;
+        MobileLocalizationService.Shared.SetLanguage(normalized);
         UpdateLanguageState(normalized);
         UpdateThemeState(_themeService.CurrentTheme);
         ApplyLocalizedLabels();
 
+        if (IsStreakReminderEnabled)
+        {
+            _ = _streakReminderService.ScheduleDailyAsync(StreakReminderTime, normalized == "en");
+        }
+
         ShowStatus(normalized == "en"
-            ? "Language switched to English. Return to Home to refresh."
-            : "Đã chuyển sang Tiếng Việt. Quay lại Trang chủ để làm mới.");
+            ? "Language switched to English immediately."
+            : "Đã chuyển sang Tiếng Việt ngay lập tức.");
+    }
+
+    partial void OnIsStreakReminderEnabledChanged(bool value)
+    {
+        if (_suppressReminderToggle)
+        {
+            return;
+        }
+
+        _ = ApplyStreakReminderToggleAsync(value);
+    }
+
+    private async Task ApplyStreakReminderToggleAsync(bool enable)
+    {
+        var en = IsEnglish;
+        if (!enable)
+        {
+            await _streakReminderService.CancelAsync();
+            ShowStreakStatus(en
+                ? "Daily streak reminder turned off."
+                : "Đã tắt nhắc học hằng ngày.");
+            return;
+        }
+
+        var granted = await _streakReminderService.EnsurePermissionAsync();
+        if (!granted)
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                _suppressReminderToggle = true;
+                IsStreakReminderEnabled = false;
+                _suppressReminderToggle = false;
+                ShowStreakStatus(en
+                    ? "Notification permission was denied or is unsupported on this device."
+                    : "Chưa được cấp quyền thông báo (hoặc thiết bị không hỗ trợ).");
+            });
+            return;
+        }
+
+        await _streakReminderService.ScheduleDailyAsync(StreakReminderTime, en);
+        MainThread.BeginInvokeOnMainThread(() =>
+            ShowStreakStatus(en
+                ? $"Daily reminder scheduled for {StreakReminderTime:hh\\:mm}."
+                : $"Đã lên lịch nhắc học hằng ngày lúc {StreakReminderTime:hh\\:mm}."));
+    }
+
+    [RelayCommand]
+    private async Task SaveStreakReminderAsync()
+    {
+        var en = IsEnglish;
+        var granted = await _streakReminderService.EnsurePermissionAsync();
+        if (!granted)
+        {
+            _suppressReminderToggle = true;
+            IsStreakReminderEnabled = false;
+            _suppressReminderToggle = false;
+            ShowStreakStatus(en
+                ? "Notification permission is required to schedule daily reminders."
+                : "Cần cấp quyền thông báo để lên lịch nhắc học hằng ngày.");
+            return;
+        }
+
+        await _streakReminderService.ScheduleDailyAsync(StreakReminderTime, en);
+        _suppressReminderToggle = true;
+        IsStreakReminderEnabled = true;
+        _suppressReminderToggle = false;
+
+        ShowStreakStatus(en
+            ? $"Saved daily reminder at {StreakReminderTime:hh\\:mm}."
+            : $"Đã lưu lịch nhắc học hằng ngày lúc {StreakReminderTime:hh\\:mm}.");
+    }
+
+    [RelayCommand]
+    private async Task SendTestReminderAsync()
+    {
+        var en = IsEnglish;
+        var sent = await _streakReminderService.SendTestNotificationAsync(en);
+        ShowStreakStatus(sent
+            ? (en
+                ? "Test notification sent! Check your notification shade."
+                : "Đã gửi thông báo thử! Kiểm tra thanh thông báo.")
+            : (en
+                ? "Could not send test notification (permission denied or unsupported platform)."
+                : "Không thể gửi thông báo thử (chưa có quyền hoặc nền tảng không hỗ trợ)."));
+    }
+
+    private void ShowStreakStatus(string message)
+    {
+        StreakStatusText = message;
+        HasStreakStatus = true;
+        ShowStatus(message);
     }
 
     [RelayCommand]

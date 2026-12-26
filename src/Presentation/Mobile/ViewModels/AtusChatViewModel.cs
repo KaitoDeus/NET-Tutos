@@ -18,6 +18,7 @@ public partial class AtusChatViewModel : BaseViewModel
     private readonly IAudioPlaybackService _audioPlayback;
     private CancellationTokenSource? _streamCts;
     private Guid? _activeConversationId;
+    private string _lastAppLanguage = string.Empty;
 
     public ObservableCollection<AtusChatMessageItem> Messages { get; } = new();
 
@@ -35,10 +36,37 @@ public partial class AtusChatViewModel : BaseViewModel
     private bool isEnglish;
 
     [ObservableProperty]
-    private string statusBanner = "Atus AI SSE Streaming sẵn sàng";
+    private string statusBanner = string.Empty;
 
     [ObservableProperty]
-    private string conversationTitle = "Trò chuyện cùng Atus AI";
+    private string conversationTitle = string.Empty;
+
+    [ObservableProperty]
+    private string newChatButtonText = string.Empty;
+
+    [ObservableProperty]
+    private string quickPromptAsyncLabel = string.Empty;
+
+    [ObservableProperty]
+    private string quickPromptAsyncCommandText = string.Empty;
+
+    [ObservableProperty]
+    private string quickPromptEfCoreLabel = string.Empty;
+
+    [ObservableProperty]
+    private string quickPromptEfCoreCommandText = string.Empty;
+
+    [ObservableProperty]
+    private string speakReplyButtonText = string.Empty;
+
+    [ObservableProperty]
+    private string stopStreamingButtonText = string.Empty;
+
+    [ObservableProperty]
+    private string inputPlaceholderText = string.Empty;
+
+    [ObservableProperty]
+    private string sendButtonText = string.Empty;
 
     public bool IsNotStreaming => !IsStreaming;
     public bool CanSendMessage => !IsStreaming && !string.IsNullOrWhiteSpace(DraftMessage);
@@ -48,10 +76,61 @@ public partial class AtusChatViewModel : BaseViewModel
     {
         _apiService = apiService;
         _audioPlayback = audioPlayback;
-        Title = "Atus AI Tutor";
-
+        isEnglish = MobileLocalizationService.IsCurrentEnglish;
+        _lastAppLanguage = MobileLocalizationService.CurrentLanguage;
+        RefreshLocalization();
         SeedWelcomeMessage();
     }
+
+    public void RefreshLocalization()
+    {
+        var loc = MobileLocalizationService.Shared;
+        var currentAppLang = MobileLocalizationService.CurrentLanguage;
+        var appLangChanged = !string.Equals(_lastAppLanguage, currentAppLang, StringComparison.OrdinalIgnoreCase);
+
+        if (appLangChanged)
+        {
+            _lastAppLanguage = currentAppLang;
+            IsEnglish = MobileLocalizationService.IsCurrentEnglish;
+
+            // Update the initial welcome bubble when no conversation has been started yet.
+            if (Messages.Count == 1 && !_activeConversationId.HasValue && Messages[0].IsAssistant && !Messages[0].IsStreaming)
+            {
+                Messages[0].Content = GetWelcomeMessage(IsEnglish);
+            }
+        }
+
+        Title = loc.T("Atus AI Tutor", "Atus AI Tutor");
+        NewChatButtonText = loc.T("Mới", "New");
+        QuickPromptAsyncLabel = loc.T("Giải thích async/await", "Explain async/await");
+        QuickPromptAsyncCommandText = loc.T(
+            "Giải thích cơ chế async/await và State Machine trong C#",
+            "Explain how async/await and its State Machine work in C#");
+        QuickPromptEfCoreLabel = loc.T("Tối ưu EF Core LINQ", "Optimize EF Core LINQ");
+        QuickPromptEfCoreCommandText = loc.T(
+            "Cách dùng AsNoTracking và tránh lỗi N+1 trong EF Core",
+            "How to use AsNoTracking and avoid N+1 queries in EF Core");
+        SpeakReplyButtonText = loc.T("Đọc AI (Neural TTS)", "Read Aloud (TTS)");
+        StopStreamingButtonText = loc.T("Dừng streaming phản hồi", "Stop streaming");
+        InputPlaceholderText = loc.T(
+            "Hỏi Atus AI về C# 14, EF Core, Docker...",
+            "Ask Atus AI about C# 14, EF Core, Docker...");
+        SendButtonText = loc.T("Gửi", "Send");
+
+        if (string.IsNullOrWhiteSpace(ConversationTitle) || (appLangChanged && !_activeConversationId.HasValue))
+        {
+            ConversationTitle = loc.T("Trò chuyện cùng Atus AI", "Chat with Atus AI");
+        }
+
+        if (string.IsNullOrWhiteSpace(StatusBanner) || (appLangChanged && !IsStreaming))
+        {
+            StatusBanner = loc.T("Atus AI SSE Streaming sẵn sàng", "Atus AI SSE Streaming ready");
+        }
+    }
+
+    private static string GetWelcomeMessage(bool english) => english
+        ? "Hi! I'm **Atus AI**. Ask me anything about C# 14, ASP.NET Core, EF Core, async/await, or interview prep — answers stream live word-by-word."
+        : "Xin chào! Mình là **Atus AI**. Hãy hỏi bất kỳ chủ đề nào về C# 14, ASP.NET Core, EF Core, async/await hoặc ôn phỏng vấn — câu trả lời sẽ stream trực tiếp!";
 
     private void SeedWelcomeMessage()
     {
@@ -60,9 +139,7 @@ public partial class AtusChatViewModel : BaseViewModel
         Messages.Add(new AtusChatMessageItem
         {
             Role = "model",
-            Content = IsEnglish
-                ? "Hi! I'm **Atus AI**. Ask me anything about C# 14, ASP.NET Core, EF Core, async/await, or interview prep — answers stream live word-by-word."
-                : "Xin chào! Mình là **Atus AI**. Hãy hỏi bất kỳ chủ đề nào về C# 14, ASP.NET Core, EF Core, async/await hoặc ôn phỏng vấn — câu trả lời sẽ stream trực tiếp!"
+            Content = GetWelcomeMessage(IsEnglish)
         });
     }
 
@@ -71,7 +148,9 @@ public partial class AtusChatViewModel : BaseViewModel
     {
         if (!_apiService.IsAuthenticated)
         {
-            StatusBanner = "Chế độ Khách (streaming tức thì) • Đăng nhập để lưu lịch sử";
+            StatusBanner = MobileLocalizationService.Shared.T(
+                "Chế độ Khách (streaming tức thì) • Đăng nhập để lưu lịch sử",
+                "Guest mode (live streaming) • Sign in to save history");
             return;
         }
 
@@ -81,7 +160,9 @@ public partial class AtusChatViewModel : BaseViewModel
             var latest = conversations.FirstOrDefault();
             if (latest == null)
             {
-                StatusBanner = "Đã đồng bộ tài khoản • Bắt đầu hội thoại mới";
+                StatusBanner = MobileLocalizationService.Shared.T(
+                    "Đã đồng bộ tài khoản • Bắt đầu hội thoại mới",
+                    "Account synced • Start a new conversation");
                 return;
             }
 
@@ -89,7 +170,9 @@ public partial class AtusChatViewModel : BaseViewModel
             if (detail != null && detail.Messages.Count > 0)
             {
                 _activeConversationId = detail.Id;
-                ConversationTitle = string.IsNullOrWhiteSpace(detail.Title) ? "Hội thoại Atus" : detail.Title;
+                ConversationTitle = string.IsNullOrWhiteSpace(detail.Title)
+                    ? MobileLocalizationService.Shared.T("Hội thoại Atus", "Atus Conversation")
+                    : detail.Title;
                 Messages.Clear();
                 foreach (var msg in detail.Messages)
                 {
@@ -99,12 +182,16 @@ public partial class AtusChatViewModel : BaseViewModel
                         Content = msg.Content
                     });
                 }
-                StatusBanner = $"Đã tải lịch sử đồng bộ ({detail.Messages.Count} tin nhắn)";
+                StatusBanner = MobileLocalizationService.Shared.T(
+                    $"Đã tải lịch sử đồng bộ ({detail.Messages.Count} tin nhắn)",
+                    $"Loaded synced history ({detail.Messages.Count} messages)");
             }
         }
         catch
         {
-            StatusBanner = "Streaming trực tiếp cùng Atus AI";
+            StatusBanner = MobileLocalizationService.Shared.T(
+                "Streaming trực tiếp cùng Atus AI",
+                "Live streaming with Atus AI");
         }
     }
 
@@ -201,8 +288,8 @@ public partial class AtusChatViewModel : BaseViewModel
                             ConversationTitle = evt.Title;
                         }
                         StatusBanner = evt.Persisted
-                            ? "Đã lưu vào lịch sử đám mây"
-                            : "Hoàn tất streaming";
+                            ? MobileLocalizationService.Shared.T("Đã lưu vào lịch sử đám mây", "Saved to cloud history")
+                            : MobileLocalizationService.Shared.T("Hoàn tất streaming", "Streaming complete");
                         break;
 
                     case AtusStreamEventType.Error:
@@ -231,7 +318,7 @@ public partial class AtusChatViewModel : BaseViewModel
             assistantBubble.Content = IsEnglish
                 ? $"Connection error: {ex.Message}"
                 : $"Lỗi kết nối streaming: {ex.Message}";
-            StatusBanner = "Mất kết nối máy chủ";
+            StatusBanner = MobileLocalizationService.Shared.T("Mất kết nối máy chủ", "Lost connection to server");
         }
         finally
         {

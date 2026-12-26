@@ -15,6 +15,7 @@ public partial class TutorialsPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        _viewModel.RefreshLocalization();
         await _viewModel.LoadCategoriesCommand.ExecuteAsync(null);
         await _viewModel.LoadTutorialsCommand.ExecuteAsync(null);
     }

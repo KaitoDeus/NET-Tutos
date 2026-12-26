@@ -15,6 +15,7 @@ public partial class VoiceTrainingPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        _viewModel.RefreshLocalization();
         await _viewModel.LoadQuestionsAsync();
     }
 }

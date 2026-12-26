@@ -15,8 +15,8 @@
                 
                 <!-- Header Title Bar -->
                 <VerticalStackLayout Spacing="4">
-                    <Label Text="Lộ Trình Chuyên Nghiệp" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" FontSize="22" FontAttributes="Bold" />
-                    <Label Text="Con đường chuẩn hóa từ Zero đến Senior .NET Developer" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" FontSize="13" />
+                    <Label Text="{Binding HeaderTitleText}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" FontSize="22" FontAttributes="Bold" />
+                    <Label Text="{Binding HeaderSubtitleText}" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" FontSize="13" />
                 </VerticalStackLayout>
 
                 <!-- Roadmap Intro Banner with Radiant Gradient -->
@@ -41,8 +41,8 @@
                             <Label Text=".NET" TextColor="#A5B4FC" FontSize="12" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
                         <VerticalStackLayout Grid.Column="1" Spacing="4">
-                            <Label Text="4 Giai Đoạn Chinh Phục .NET 10" TextColor="{AppThemeBinding Light=#3730A3, Dark=#A5B4FC}" FontSize="15" FontAttributes="Bold" />
-                            <Label Text="Học tuần tự từng module để nắm vững từ cú pháp C#, tư duy OOP, kiến trúc EF Core đến thiết kế Web API enterprise."
+                            <Label Text="{Binding BannerTitleText}" TextColor="{AppThemeBinding Light=#3730A3, Dark=#A5B4FC}" FontSize="15" FontAttributes="Bold" />
+                            <Label Text="{Binding BannerDescriptionText}"
                                    TextColor="{AppThemeBinding Light=#475569, Dark=#CBD5E1}"
                                    FontSize="12"
                                    LineHeight="1.3" />

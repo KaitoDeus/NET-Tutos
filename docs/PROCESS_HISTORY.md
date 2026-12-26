@@ -2,7 +2,7 @@
 
 Document Type: Chronological Development History, Wave Log & Verified Snapshot  
 System: **NET-Tutos** — Enterprise Distributed .NET 10 & C# 14 Learning Ecosystem  
-Repository Span: **`2026-09-29` → `2026-12-26` (`227` commits on `main`)**  
+Repository Span: **`2026-09-29` → `2026-12-26` (`229` commits on `main`)**  
 Companion SSOT: [**10. Project Roadmap, Completed Phases & AI Context Memory**](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md)
 
 ---
@@ -120,18 +120,25 @@ flowchart LR
 - Expanded Senior practice banks: **+4 Coding Challenges** (`ReadOnlySpan<char>`, `System.Threading.Channels`, `LRU Cache`, `Sliding Window Rate Limiter` -> `14` / `56` test cases, all Roslyn-verified with `System.Threading.Channels` reference added to Web/CodeRunner/Worker) and **+4 SQL Challenges** (`EF Core N+1`, `Running XP`, `Track Gap`, `ROW_NUMBER` -> `12` total).
 - Upgraded `.NET MAUI 10` Mobile to **v1.1.0** (`ApplicationVersion=2`): added `OfflineTutorialStore` (`+6` tests, `19/19`), wired `Xem tất cả →`, raised category card `MaxLines="2"`, added offline banner + retry and Streak check-in line, added `Kiểm tra kết nối` (`8 chuyên đề • 231 ms` verified live on `emulator-5554`), added VI/EN language switch, and localized `MobileTutorialsController`.
 
+### Wave 14 — `docs/` Standardization (`2b7d35e`) & Phase 39 Full i18n, 102 Quizzes, SQL Sandbox, Streak Reminders & Pre-Warmed Worker Pool (`2026-12-26`)
+- Renamed all 12 numbered markdown docs in `docs/` to prefix-free `UPPER_CASE.md` (`2b7d35e`, `LEFTOVER_COUNT=0` across all 10 referencing files; CI green). Verified Dependabot PR `#52` auto-closed after `9c4a31c`; recorded `Co-authored-by:` commit trailer convention (Claude + Gemini Bot) in `PROJECT_ROADMAP_AND_AI_MEMORY.md`.
+- Implemented `MobileTextFormatter` (`NET-Tutos.Mobile.Core`) and `MobileLocalizationService` (instant VI/EN switching across `AppShell` tabs, `MobileModels.cs`, and all 10 Mobile pages/VMs with zero new NuGet packages).
+- Localized `MobileTutorialsController.GetTutorialDetail` quizzes via `QuizTranslations` and authored **52** bilingual VI/EN quiz questions (`CurriculumQuizExpansionSeeder.cs` + `Part1..Part2.cs`), bringing total live DB quizzes from `50` → **`102`**.
+- Shipped Mobile **`SqlSandboxPage`** (`/api/sql/schema`, `/api/sql/challenges`, `/api/sql/execute`, 12 challenges, collapsible schema, monospace query editor, horizontal result grid) and Android **Daily Streak Local Notification** (`AndroidStreakReminderService` + `StreakReminderReceiver`, `POST_NOTIFICATIONS` + `RECEIVE_BOOT_COMPLETED`, `AlarmManager.SetInexactRepeating`, live notification verified in Android 16 shade).
+- Added **`OutOfProcessWorkerPool`** (`N=2` pre-warmed disposable standby processes, strictly 1 job per OS process, `Sandbox:WorkerPoolSize` toggle) wired into `RoslynCodeRunnerEngine` & `CodeExecutionService`. Measured 16-way mixed concurrent burst wall-clock dropping from **`5090 ms` → `3111 ms` (-39%)** with `16/16` distinct PIDs, `0` orphans, and `0` leaked temp dirs.
+
 ---
 
-## 4. Verified Project Snapshot (as of `2026-12-26`, Phase 38)
+## 4. Verified Project Snapshot (as of `2026-12-26`, Phase 39)
 
 | Metric | Verified Value | Source |
 | :--- | :--- | :--- |
-| Total Git Commits | **227** (`2026-09-29` → `2026-12-26`) | `git rev-list --count HEAD` |
+| Total Git Commits | **229** (`2026-09-29` → `2026-12-26`) | `git rev-list --count HEAD` |
 | Solution Projects | **32** across 6 folders (`00..05`) | `NET-Tutos.slnx` |
 | Docker Compose Services | **13** (`postgres`, `redis`, `rabbitmq`, `kafka`, `coderunner`, `gamification`, `aitutor`, `catalog`, `web`, `gateway`, `prometheus`, `grafana`, `tempo`) | `docker-compose.yml` |
 | Helm Templates | **5** (`_helpers.tpl`, `infrastructure.yaml`, `microservices.yaml`, `observability.yaml`, `cert-manager.yaml`) + `dashboards/nettutos-observability.json` | `deploy/helm/nettutos/` |
-| Seeded Learning Catalog | **8** Categories, **101** Active Tutorials (**101/101** EN Markdown bodies & syllabus links), **50** Quiz Questions, **14** Coding Challenges (**56** Test Cases), **30** Flashcards, **12** SQL Challenges, **3** Capstone Projects, **1,000** Users | `DbInitializer`, `CurriculumExpansionSeeder`, `PracticeBankExpansionSeeder`, `SqlPlaygroundService` |
-| Automated Test Suite | **337/337** passing — `.NET` **323/323** (`AiTutor 16`, `Catalog 17`, `CodeRunner 26`, `Gamification 16`, `Gateway 11`, `Integration 64`, `Mobile 19`, `Unit 154`) + VS Code `node:test` **5/5** + Playwright E2E **9/9** | `dotnet test` + `npm test` + `npx playwright test` (2026-12-26) |
+| Seeded Learning Catalog | **8** Categories, **101** Active Tutorials (**101/101** EN Markdown bodies & syllabus links), **102** Quiz Questions (VI/EN), **14** Coding Challenges (**56** Test Cases), **30** Flashcards, **12** SQL Challenges, **3** Capstone Projects, **1,000** Users | `DbInitializer`, `CurriculumExpansionSeeder`, `CurriculumQuizExpansionSeeder`, `PracticeBankExpansionSeeder`, `SqlPlaygroundService` |
+| Automated Test Suite | **356/356** passing — `.NET` **342/342** (`AiTutor 16`, `Catalog 17`, `CodeRunner 30`, `Gamification 16`, `Gateway 11`, `Integration 67`, `Mobile 29`, `Unit 156`) + VS Code `node:test` **5/5** + Playwright E2E **9/9** | `dotnet test` + `npm test` + `npx playwright test` (2026-12-26) |
 | NuGet CVEs (`30/30` non-MAUI `.csproj`s) | **0** vulnerable packages (`MassTransit 8.3.7` Apache 2.0, `Npgsql 10.0.4`, `EF Core 10.0.16`, `YamlDotNet 18.1.2`) | `dotnet list ... --vulnerable --include-transitive` |
 | CSP Policy | Strict enforced nonce CSP with **`script-src-attr 'none'`** | `Program.cs` & Playwright E2E |
 

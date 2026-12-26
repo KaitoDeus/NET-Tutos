@@ -11,6 +11,24 @@ Console.InputEncoding = utf8NoBom;
 Console.OutputEncoding = utf8NoBom;
 var jsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web);
 
+// Pre-build immutable ScriptOptions metadata while parked on stdin (no untrusted code execution).
+var options = ScriptOptions.Default
+    .AddImports(
+        "System",
+        "System.Collections.Generic",
+        "System.Linq",
+        "System.Text",
+        "System.Threading.Channels",
+        "System.Threading.Tasks",
+        "System.Text.Json")
+    .AddReferences(
+        typeof(object).Assembly,
+        typeof(Console).Assembly,
+        typeof(Enumerable).Assembly,
+        typeof(List<>).Assembly,
+        typeof(System.Threading.Channels.Channel).Assembly,
+        typeof(JsonSerializer).Assembly);
+
 var input = (await Console.In.ReadToEndAsync()).TrimStart('\uFEFF');
 var request = string.IsNullOrWhiteSpace(input)
     ? null
@@ -37,22 +55,6 @@ if (!string.IsNullOrEmpty(syntaxError))
 }
 
 int safeTimeoutMs = SandboxGuardrails.ClampTimeoutMs(request.TimeoutMs);
-var options = ScriptOptions.Default
-    .AddImports(
-        "System",
-        "System.Collections.Generic",
-        "System.Linq",
-        "System.Text",
-        "System.Threading.Channels",
-        "System.Threading.Tasks",
-        "System.Text.Json")
-    .AddReferences(
-        typeof(object).Assembly,
-        typeof(Console).Assembly,
-        typeof(Enumerable).Assembly,
-        typeof(List<>).Assembly,
-        typeof(System.Threading.Channels.Channel).Assembly,
-        typeof(JsonSerializer).Assembly);
 
 var stopwatch = Stopwatch.StartNew();
 var writer = new BoundedStringWriter(SandboxGuardrails.MaxOutputCharacters);

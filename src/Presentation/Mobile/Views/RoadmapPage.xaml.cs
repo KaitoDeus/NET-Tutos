@@ -15,6 +15,7 @@ public partial class RoadmapPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        _viewModel.RefreshLocalization();
         await _viewModel.LoadRoadmapCommand.ExecuteAsync(null);
     }
 }

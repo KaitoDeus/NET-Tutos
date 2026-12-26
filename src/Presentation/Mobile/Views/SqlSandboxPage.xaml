@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:NET_Tutos.Mobile.ViewModels"
+             xmlns:models="clr-namespace:NET_Tutos.Mobile.Models"
+             x:Class="NET_Tutos.Mobile.Views.SqlSandboxPage"
+             x:DataType="vm:SqlSandboxViewModel"
+             Title="{Binding Title}"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#0B1120}">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="14" Padding="14,16,14,28">
+
+            <!-- Top Navigation Bar -->
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" VerticalOptions="Center">
+                <Button Grid.Column="0"
+                        Text="←"
+                        Command="{Binding GoBackCommand}"
+                        BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#111827}"
+                        BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#334155}"
+                        BorderWidth="1"
+                        TextColor="{AppThemeBinding Light=#4338CA, Dark=#A5B4FC}"
+                        FontSize="15"
+                        FontAttributes="Bold"
+                        CornerRadius="12"
+                        WidthRequest="42"
+                        HeightRequest="38" />
+
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                    <Label Text="{Binding Title}"
+                           TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
+                           FontSize="18"
+                           FontAttributes="Bold" />
+                    <Label Text="{Binding SubtitleText}"
+                           TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}"
+                           FontSize="11"
+                           LineBreakMode="TailTruncation" />
+                </VerticalStackLayout>
+
+                <Border Grid.Column="2"
+                        StrokeShape="RoundRectangle 10"
+                        BackgroundColor="#6D28D9"
+                        Padding="10,5"
+                        VerticalOptions="Center">
+                    <Label Text="SQLite"
+                           TextColor="White"
+                           FontSize="11"
+                           FontAttributes="Bold" />
+                </Border>
+            </Grid>
+
+            <!-- Loading Indicator -->
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               Color="#6366F1"
+                               HorizontalOptions="Center" />
+
+            <!-- Connection Error Banner -->
+            <Border IsVisible="{Binding HasLoadError}"
+                    StrokeShape="RoundRectangle 14"
+                    Stroke="#E11D48"
+                    StrokeThickness="1.2"
+                    BackgroundColor="{AppThemeBinding Light=#FFF1F2, Dark=#4C0519}"
+                    Padding="14,10">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" VerticalOptions="Center">
+                    <Label Grid.Column="0"
+                           Text="{Binding LoadErrorMessage}"
+                           TextColor="{AppThemeBinding Light=#9F1239, Dark=#FECDD3}"
+                           FontSize="12.5"
+                           LineHeight="1.25"
+                           VerticalOptions="Center" />
+                    <Button Grid.Column="1"
+                            Text="{Binding RetryButtonText}"
+                            Command="{Binding LoadCommand}"
+                            BackgroundColor="#4F46E5"
+                            TextColor="White"
+                            FontSize="12"
+                            FontAttributes="Bold"
+                            CornerRadius="10"
+                            HeightRequest="34"
+                            Padding="12,0"
+                            VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Horizontal Challenge Selector Chips (#1..#12) -->
+            <VerticalStackLayout Spacing="8">
+                <Label Text="{Binding ChallengesHeaderText}"
+                       TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}"
+                       FontSize="11.5"
+                       FontAttributes="Bold"
+                       CharacterSpacing="1" />
+
+                <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                    <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Challenges}" Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:SqlChallengeItem">
+                                <Border StrokeShape="RoundRectangle 12"
+                                        BackgroundColor="{Binding ChipBgColor}"
+                                        Stroke="{Binding ChipBorderColor}"
+                                        StrokeThickness="1.2"
+                                        Padding="14,8">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SqlSandboxViewModel}}, Path=SelectChallengeCommand}"
+                                                              CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="{Binding ChipLabel}"
+                                           TextColor="{Binding ChipTextColor}"
+                                           FontSize="12.5"
+                                           FontAttributes="Bold"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center" />
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </HorizontalStackLayout>
+                </ScrollView>
+            </VerticalStackLayout>
+
+            <!-- Selected Challenge Card -->
+            <Border IsVisible="{Binding HasSelectedChallenge}"
+                    StrokeShape="RoundRectangle 16"
+                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#1E293B}"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}"
+                    Padding="14">
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" VerticalOptions="Center">
+                        <Border Grid.Column="0"
+                                StrokeShape="RoundRectangle 8"
+                                BackgroundColor="{AppThemeBinding Light=#EEF2FF, Dark=#1E1B4B}"
+                                Stroke="{AppThemeBinding Light=#C7D2FE, Dark=#4338CA}"
+                                Padding="8,3">
+                            <Label Text="{Binding SelectedChallenge.ChipLabel}"
+                                   TextColor="{AppThemeBinding Light=#4338CA, Dark=#A5B4FC}"
+                                   FontSize="11"
+                                   FontAttributes="Bold" />
+                        </Border>
+
+                        <Border Grid.Column="2"
+                                StrokeShape="RoundRectangle 8"
+                                Stroke="{Binding SelectedChallenge.DifficultyBorderColor}"
+                                BackgroundColor="{Binding SelectedChallenge.DifficultyBgColor}"
+                                Padding="8,3">
+                            <Label Text="{Binding SelectedChallenge.DifficultyText}"
+                                   TextColor="{Binding SelectedChallenge.DifficultyColor}"
+                                   FontSize="11"
+                                   FontAttributes="Bold" />
+                        </Border>
+                    </Grid>
+
+                    <Label Text="{Binding SelectedChallenge.DisplayTitle}"
+                           TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
+                           FontSize="15"
+                           FontAttributes="Bold"
+                           LineHeight="1.25" />
+
+                    <Label Text="{Binding SelectedChallenge.DisplayPrompt}"
+                           TextColor="{AppThemeBinding Light=#475569, Dark=#CBD5E1}"
+                           FontSize="13"
+                           LineHeight="1.35" />
+
+                    <Button Text="{Binding HintToggleText}"
+                            Command="{Binding ToggleHintCommand}"
+                            BackgroundColor="{AppThemeBinding Light=#FEF3C7, Dark=#451A03}"
+                            BorderColor="{AppThemeBinding Light=#F59E0B, Dark=#D97706}"
+                            BorderWidth="1"
+                            TextColor="{AppThemeBinding Light=#92400E, Dark=#FDE68A}"
+                            FontSize="11.5"
+                            FontAttributes="Bold"
+                            CornerRadius="10"
+                            HeightRequest="32"
+                            Padding="12,0"
+                            HorizontalOptions="Start" />
+
+                    <Border IsVisible="{Binding IsHintVisible}"
+                            StrokeShape="RoundRectangle 10"
+                            Stroke="{AppThemeBinding Light=#FDE68A, Dark=#B45309}"
+                            BackgroundColor="{AppThemeBinding Light=#FFFBEB, Dark=#422006}"
+                            Padding="12,8">
+                        <Label Text="{Binding SelectedChallenge.DisplayHint}"
+                               TextColor="{AppThemeBinding Light=#78350F, Dark=#FEF3C7}"
+                               FontSize="12"
+                               LineHeight="1.3" />
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Collapsible Schema Reference Card -->
+            <Border StrokeShape="RoundRectangle 16"
+                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#1E293B}"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}"
+                    Padding="14,12">
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleSchemaCommand}" />
+                        </Grid.GestureRecognizers>
+                        <Label Grid.Column="0"
+                               Text="{Binding SchemaToggleText}"
+                               TextColor="{AppThemeBinding Light=#4338CA, Dark=#A5B4FC}"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center" />
+                    </Grid>
+
+                    <VerticalStackLayout IsVisible="{Binding IsSchemaExpanded}"
+                                         BindableLayout.ItemsSource="{Binding SchemaTables}"
+                                         Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:SqlTableSchemaItem">
+                                <Border StrokeShape="RoundRectangle 10"
+                                        Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                        BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#111827}"
+                                        Padding="10,8">
+                                    <VerticalStackLayout Spacing="3">
+                                        <Label Text="{Binding TableName}"
+                                               TextColor="{AppThemeBinding Light=#5B21B6, Dark=#C4B5FD}"
+                                               FontSize="12.5"
+                                               FontAttributes="Bold"
+                                               FontFamily="monospace" />
+                                        <Label Text="{Binding ColumnsSummary}"
+                                               TextColor="{AppThemeBinding Light=#334155, Dark=#CBD5E1}"
+                                               FontSize="11"
+                                               FontFamily="monospace"
+                                               LineHeight="1.3" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Monospace SQL Editor Card -->
+            <Border StrokeShape="RoundRectangle 16"
+                    Stroke="{AppThemeBinding Light=#CBD5E1, Dark=#334155}"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}"
+                    Padding="14">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{Binding QueryEditorLabel}"
+                           TextColor="{AppThemeBinding Light=#334155, Dark=#CBD5E1}"
+                           FontSize="12"
+                           FontAttributes="Bold" />
+
+                    <Border StrokeShape="RoundRectangle 12"
+                            Stroke="{AppThemeBinding Light=#CBD5E1, Dark=#334155}"
+                            BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#020617}"
+                            Padding="10,6">
+                        <Editor Text="{Binding QueryText}"
+                                Placeholder="{Binding QueryPlaceholderText}"
+                                PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
+                                TextColor="{AppThemeBinding Light=#0F172A, Dark=#E2E8F0}"
+                                FontFamily="monospace"
+                                FontSize="13"
+                                AutoSize="TextChanges"
+                                MinimumHeightRequest="130" />
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Button Grid.Column="0"
+                                Text="{Binding RunButtonText}"
+                                Command="{Binding RunQueryCommand}"
+                                IsEnabled="{Binding IsNotRunning}"
+                                BackgroundColor="#4F46E5"
+                                TextColor="White"
+                                FontSize="13.5"
+                                FontAttributes="Bold"
+                                CornerRadius="12"
+                                HeightRequest="44" />
+
+                        <Button Grid.Column="1"
+                                Text="{Binding ResetButtonText}"
+                                Command="{Binding ResetQueryCommand}"
+                                BackgroundColor="{AppThemeBinding Light=#E2E8F0, Dark=#1E293B}"
+                                TextColor="{AppThemeBinding Light=#0F172A, Dark=#CBD5E1}"
+                                FontSize="13"
+                                FontAttributes="Bold"
+                                CornerRadius="12"
+                                HeightRequest="44"
+                                Padding="18,0" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Results Section -->
+            <VerticalStackLayout IsVisible="{Binding HasResult}" Spacing="10">
+                <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                    <Label Grid.Column="0"
+                           Text="{Binding ResultsHeaderText}"
+                           TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}"
+                           FontSize="11.5"
+                           FontAttributes="Bold"
+                           CharacterSpacing="1" />
+                    <Label Grid.Column="1"
+                           Text="{Binding ResultMetaText}"
+                           TextColor="{AppThemeBinding Light=#4338CA, Dark=#A5B4FC}"
+                           FontSize="11.5"
+                           FontAttributes="Bold" />
+                </Grid>
+
+                <!-- Status / Pass / Fail / Error Banner -->
+                <Border StrokeShape="RoundRectangle 12"
+                        Stroke="{AppThemeBinding Light=#CBD5E1, Dark=#334155}"
+                        StrokeThickness="1.2"
+                        BackgroundColor="{AppThemeBinding Light=#EEF2FF, Dark=#1E1B4B}"
+                        Padding="12,10">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding HasExecutionError}" Value="True">
+                            <Setter Property="Stroke" Value="#E11D48" />
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#FFF1F2, Dark=#4C0519}" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsChallengePassed}" Value="True">
+                            <Setter Property="Stroke" Value="#059669" />
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#ECFDF5, Dark=#064E3B}" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsChallengeFailed}" Value="True">
+                            <Setter Property="Stroke" Value="#D97706" />
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#FFFBEB, Dark=#451A03}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="{Binding ResultBannerText}"
+                           TextColor="{AppThemeBinding Light=#3730A3, Dark=#C7D2FE}"
+                           FontSize="12.5"
+                           FontAttributes="Bold"
+                           LineHeight="1.3">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding HasExecutionError}" Value="True">
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light=#9F1239, Dark=#FECDD3}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsChallengePassed}" Value="True">
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light=#065F46, Dark=#6EE7B7}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsChallengeFailed}" Value="True">
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light=#92400E, Dark=#FDE68A}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </Border>
+
+                <!-- Truncated Hint -->
+                <Label IsVisible="{Binding IsTruncated}"
+                       Text="{Binding TruncatedHintText}"
+                       TextColor="{AppThemeBinding Light=#B45309, Dark=#FBBF24}"
+                       FontSize="11.5" />
+
+                <!-- Empty Rows Notice -->
+                <Border IsVisible="{Binding ShowNoRowsBanner}"
+                        StrokeShape="RoundRectangle 12"
+                        Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                        BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}"
+                        Padding="14,12">
+                    <Label Text="{Binding NoRowsText}"
+                           TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}"
+                           FontSize="12.5"
+                           HorizontalTextAlignment="Center" />
+                </Border>
+
+                <!-- Horizontally Scrollable Result Table -->
+                <Border IsVisible="{Binding HasTableRows}"
+                        StrokeShape="RoundRectangle 12"
+                        Stroke="{AppThemeBinding Light=#CBD5E1, Dark=#334155}"
+                        BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}"
+                        Padding="0">
+                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Default">
+                        <Grid x:Name="ResultsTableGrid" ColumnSpacing="0" RowSpacing="0" />
+                    </ScrollView>
+                </Border>
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

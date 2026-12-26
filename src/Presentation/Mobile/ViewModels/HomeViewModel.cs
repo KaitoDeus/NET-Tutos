@@ -10,7 +10,7 @@ public partial class HomeViewModel : BaseViewModel
 {
     private readonly IApiService _apiService;
 
-    private bool IsEnglish => string.Equals(_apiService.Language, "en", StringComparison.OrdinalIgnoreCase);
+    private bool IsEnglish => MobileLocalizationService.IsCurrentEnglish;
 
     [ObservableProperty]
     private UserProfile? user;
@@ -79,6 +79,15 @@ public partial class HomeViewModel : BaseViewModel
     private string voiceDescText = "Speech-to-Text & Neural TTS song ngữ VI/EN";
 
     [ObservableProperty]
+    private string sqlSandboxTitleText = "SQL Sandbox";
+
+    [ObservableProperty]
+    private string sqlSandboxDescText = "Thực hành SQLite an toàn & 12 thử thách truy vấn";
+
+    [ObservableProperty]
+    private string sqlSandboxCtaText = "Mở ngay →";
+
+    [ObservableProperty]
     private string categoriesSectionTitle = "Chuyên Đề Lập Trình";
 
     [ObservableProperty]
@@ -100,6 +109,40 @@ public partial class HomeViewModel : BaseViewModel
     {
         _apiService = apiService;
         ApplyLocalizedLabels();
+        UpdateGreetingAndStreak();
+
+        var weakSelf = new WeakReference<HomeViewModel>(this);
+        MobileLocalizationService.Shared.LanguageChanged += (_, _) =>
+        {
+            if (weakSelf.TryGetTarget(out var vm))
+            {
+                MainThread.BeginInvokeOnMainThread(vm.OnLanguageChanged);
+            }
+        };
+    }
+
+    private void OnLanguageChanged()
+    {
+        ApplyLocalizedLabels();
+        UpdateGreetingAndStreak();
+        RefreshLocalizedCollections();
+    }
+
+    private void RefreshLocalizedCollections()
+    {
+        var categorySnapshot = Categories.ToList();
+        Categories.Clear();
+        foreach (var cat in categorySnapshot)
+        {
+            Categories.Add(cat);
+        }
+
+        var tutorialSnapshot = RecentTutorials.ToList();
+        RecentTutorials.Clear();
+        foreach (var tut in tutorialSnapshot)
+        {
+            RecentTutorials.Add(tut);
+        }
     }
 
     private void ApplyLocalizedLabels()
@@ -126,6 +169,11 @@ public partial class HomeViewModel : BaseViewModel
         VoiceDescText = en
             ? "Bilingual VI/EN Speech-to-Text & Neural TTS"
             : "Speech-to-Text & Neural TTS song ngữ VI/EN";
+        SqlSandboxTitleText = "SQL Sandbox";
+        SqlSandboxDescText = en
+            ? "Hands-on read-only SQLite & 12 query challenges"
+            : "Thực hành SQLite an toàn & 12 thử thách truy vấn";
+        SqlSandboxCtaText = en ? "Open →" : "Mở ngay →";
         CategoriesSectionTitle = en ? "Learning Tracks" : "Chuyên Đề Lập Trình";
         SeeAllText = en ? "See all →" : "Xem tất cả →";
         RecentTutorialsTitle = en ? "Latest Tutorials" : "Bài Học Mới Nhất";
@@ -301,5 +349,11 @@ public partial class HomeViewModel : BaseViewModel
     public async Task OpenVoiceTrainingAsync()
     {
         await Shell.Current.GoToAsync("voicetraining");
+    }
+
+    [RelayCommand]
+    public async Task OpenSqlSandboxAsync()
+    {
+        await Shell.Current.GoToAsync("sqlsandbox");
     }
 }

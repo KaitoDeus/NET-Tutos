@@ -18,26 +18,30 @@
             Shell.TabBarForegroundColor="#6366F1"
             Shell.TabBarTitleColor="#6366F1"
             Shell.TabBarUnselectedColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}">
-        <Tab Title="Trang chủ" Route="home" Icon="nav_home.png">
+        <Tab x:Name="HomeTab" Title="Trang chủ" Route="home" Icon="nav_home.png">
             <ShellContent
+                x:Name="HomeContent"
                 Title="Trang chủ"
                 ContentTemplate="{DataTemplate views:HomePage}" />
         </Tab>
 
-        <Tab Title="Bài học" Route="tutorials" Icon="nav_tutorials.png">
+        <Tab x:Name="TutorialsTab" Title="Bài học" Route="tutorials" Icon="nav_tutorials.png">
             <ShellContent
+                x:Name="TutorialsContent"
                 Title="Bài học"
                 ContentTemplate="{DataTemplate views:TutorialsPage}" />
         </Tab>
 
-        <Tab Title="Lộ trình" Route="roadmap" Icon="nav_roadmap.png">
+        <Tab x:Name="RoadmapTab" Title="Lộ trình" Route="roadmap" Icon="nav_roadmap.png">
             <ShellContent
+                x:Name="RoadmapContent"
                 Title="Lộ trình"
                 ContentTemplate="{DataTemplate views:RoadmapPage}" />
         </Tab>
 
-        <Tab Title="Tài khoản" Route="login" Icon="nav_account.png">
+        <Tab x:Name="AccountTab" Title="Tài khoản" Route="login" Icon="nav_account.png">
             <ShellContent
+                x:Name="AccountContent"
                 Title="Tài khoản"
                 ContentTemplate="{DataTemplate views:LoginPage}" />
         </Tab>

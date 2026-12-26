@@ -26,7 +26,7 @@
                     HeightRequest="38" />
 
             <Label Grid.Column="1"
-                   Text="Luyện Nói Phỏng Vấn"
+                   Text="{Binding HeaderTitleText}"
                    TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
                    FontSize="16"
                    FontAttributes="Bold"
@@ -34,7 +34,7 @@
                    VerticalOptions="Center" />
 
             <Button Grid.Column="2"
-                    Text="Đổi câu →"
+                    Text="{Binding NextQuestionButtonText}"
                     Command="{Binding NextQuestionCommand}"
                     BackgroundColor="{AppThemeBinding Light=#EEF2FF, Dark=#1E1B4B}"
                     BorderColor="#6366F1"
@@ -66,7 +66,7 @@
                             HeightRequest="38" />
 
                     <Button Grid.Column="1"
-                            Text="Nghe câu hỏi (TTS)"
+                            Text="{Binding ListenQuestionButtonText}"
                             Command="{Binding SpeakQuestionCommand}"
                             BackgroundColor="#4F46E5"
                             TextColor="White"
@@ -121,12 +121,12 @@
                         BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#111827}"
                         Padding="12">
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Bản ghi câu trả lời (Speech-to-Text hoặc nhập chỉnh sửa):"
+                        <Label Text="{Binding TranscriptLabelText}"
                                TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}"
                                FontSize="11"
                                FontAttributes="Bold" />
                         <Editor Text="{Binding Transcript}"
-                                Placeholder="Ví dụ: async/await giúp non-blocking bằng cách compiler tạo State Machine..."
+                                Placeholder="{Binding TranscriptPlaceholderText}"
                                 PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#475569}"
                                 TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
                                 AutoSize="TextChanges"
@@ -164,12 +164,12 @@
                                FontSize="13"
                                LineHeight="1.35" />
 
-                        <Label Text="{Binding Evaluation.FollowUpQuestion, StringFormat='Câu hỏi tiếp theo: {0}'}"
+                        <Label Text="{Binding FollowUpQuestionText}"
                                TextColor="{AppThemeBinding Light=#4338CA, Dark=#FDE68A}"
                                FontSize="12"
                                FontAttributes="Italic" />
 
-                        <Button Text="Nghe nhận xét (Neural TTS)"
+                        <Button Text="{Binding ListenFeedbackButtonText}"
                                 Command="{Binding SpeakFeedbackCommand}"
                                 BackgroundColor="#059669"
                                 TextColor="White"
@@ -185,7 +185,7 @@
 
         <!-- ROW 2: Bottom Submit Action -->
         <Button Grid.Row="2"
-                Text="Chấm điểm câu trả lời (Atus AI)"
+                Text="{Binding EvaluateButtonText}"
                 Command="{Binding EvaluateAnswerCommand}"
                 BackgroundColor="#4F46E5"
                 TextColor="White"

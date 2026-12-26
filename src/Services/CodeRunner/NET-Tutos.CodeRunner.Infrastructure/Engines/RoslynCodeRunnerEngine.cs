@@ -79,7 +79,11 @@ public class RoslynCodeRunnerEngine : ICodeRunnerEngine
             : null;
         if (workerDll != null)
         {
-            var workerResult = await OutOfProcessSandboxRunner.ExecuteAsync(workerDll, code, safeTimeoutMs);
+            int poolSize = OutOfProcessWorkerPool.ParsePoolSize(
+                Environment.GetEnvironmentVariable("Sandbox__WorkerPoolSize"));
+            var workerResult = poolSize > 0
+                ? await OutOfProcessWorkerPool.GetShared(workerDll, poolSize).ExecuteAsync(code, safeTimeoutMs)
+                : await OutOfProcessSandboxRunner.ExecuteAsync(workerDll, code, safeTimeoutMs);
             return new ExecuteScriptResponse
             {
                 IsSuccess = workerResult.IsSuccess,

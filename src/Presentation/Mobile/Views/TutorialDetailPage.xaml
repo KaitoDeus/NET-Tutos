@@ -15,7 +15,7 @@
             <!-- Top Navigation Bar -->
             <Grid ColumnDefinitions="Auto,*" VerticalOptions="Center">
                 <Button Grid.Column="0"
-                        Text="← Quay lại"
+                        Text="{Binding BackButtonText}"
                         Command="{Binding GoBackCommand}"
                         BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#111827}"
                         BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#334155}"
@@ -54,7 +54,7 @@
                         <Border StrokeShape="RoundRectangle 8"
                                 BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#111827}"
                                 Padding="10,4">
-                            <Label Text="{Binding Tutorial.EstimatedReadingMinutes, StringFormat='~{0} phút đọc'}" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" FontSize="11" />
+                            <Label Text="{Binding ReadingTimeText}" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" FontSize="11" />
                         </Border>
                     </HorizontalStackLayout>
 
@@ -87,8 +87,8 @@
                     </LinearGradientBrush>
                 </Border.Background>
                 <VerticalStackLayout Spacing="14">
-                    <Label Text="Ghi Nhận Tiến Độ Học Tập" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" FontSize="16" FontAttributes="Bold" />
-                    <Label Text="Hoàn thành bài đọc để nhận ngay +20 XP điểm kinh nghiệm và duy trì chuỗi Streak của bạn."
+                    <Label Text="{Binding ProgressBoxTitleText}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" FontSize="16" FontAttributes="Bold" />
+                    <Label Text="{Binding ProgressBoxDescText}"
                            TextColor="{AppThemeBinding Light=#475569, Dark=#CBD5E1}"
                            FontSize="12"
                            LineHeight="1.3" />
@@ -106,7 +106,7 @@
 
             <!-- Quick Knowledge Quiz Section -->
             <VerticalStackLayout Spacing="14" IsVisible="{Binding Quizzes.Count}">
-                <Label Text="Trắc Nghiệm Ôn Tập Nhanh" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" FontSize="18" FontAttributes="Bold" />
+                <Label Text="{Binding QuizSectionTitleText}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" FontSize="18" FontAttributes="Bold" />
 
                 <CollectionView ItemsSource="{Binding Quizzes}">
                     <CollectionView.ItemTemplate>
@@ -153,10 +153,16 @@
                                             Padding="12,8"
                                             IsVisible="{Binding IsAnswered}">
                                         <VerticalStackLayout Spacing="4">
-                                            <Label Text="{Binding CorrectOption, StringFormat='Đáp án đúng: {0}'}"
-                                                   TextColor="#6EE7B7"
-                                                   FontSize="12"
-                                                   FontAttributes="Bold" />
+                                            <HorizontalStackLayout Spacing="4">
+                                                <Label Text="{Binding Source={RelativeSource AncestorType={x:Type vm:TutorialDetailViewModel}}, Path=CorrectAnswerPrefixText}"
+                                                       TextColor="#6EE7B7"
+                                                       FontSize="12"
+                                                       FontAttributes="Bold" />
+                                                <Label Text="{Binding CorrectOption}"
+                                                       TextColor="#6EE7B7"
+                                                       FontSize="12"
+                                                       FontAttributes="Bold" />
+                                            </HorizontalStackLayout>
                                             <Label Text="{Binding Explanation}"
                                                    TextColor="#D1FAE5"
                                                    FontSize="11" />
@@ -172,7 +178,7 @@
             <!-- Previous / Next Lesson Navigation -->
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,4,0,0">
                 <Button Grid.Column="0"
-                        Text="← Bài trước"
+                        Text="{Binding PreviousTutorialButtonText}"
                         Command="{Binding NavigatePrevCommand}"
                         IsEnabled="{Binding HasPreviousTutorial}"
                         BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#111827}"
@@ -184,7 +190,7 @@
                         CornerRadius="12"
                         HeightRequest="44" />
                 <Button Grid.Column="1"
-                        Text="Bài tiếp theo →"
+                        Text="{Binding NextTutorialButtonText}"
                         Command="{Binding NavigateNextCommand}"
                         IsEnabled="{Binding HasNextTutorial}"
                         BackgroundColor="#512BD4"

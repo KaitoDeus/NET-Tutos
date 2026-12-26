@@ -176,7 +176,22 @@ public static class QuizTranslations
     private static QuizTransItem? FindTranslation(int id, string? questionText)
     {
         if (ById.TryGetValue(id, out var item)) return item;
-        if (!string.IsNullOrWhiteSpace(questionText) && ByQuestionText.TryGetValue(questionText.Trim(), out item)) return item;
+        if (!string.IsNullOrWhiteSpace(questionText))
+        {
+            var trimmed = questionText.Trim();
+            if (ByQuestionText.TryGetValue(trimmed, out item)) return item;
+            var expanded = NET_Tutos.Data.CurriculumQuizExpansionSeeder.FindByQuestionVi(trimmed);
+            if (expanded != null)
+            {
+                return new QuizTransItem(
+                    expanded.QuestionEn,
+                    expanded.OptionAEn,
+                    expanded.OptionBEn,
+                    expanded.OptionCEn,
+                    expanded.OptionDEn,
+                    expanded.ExplanationEn);
+            }
+        }
         return null;
     }
 

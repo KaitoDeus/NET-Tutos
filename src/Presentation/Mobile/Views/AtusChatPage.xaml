@@ -52,7 +52,7 @@
                     Padding="10,0" />
 
             <Button Grid.Column="3"
-                    Text="Mới"
+                    Text="{Binding NewChatButtonText}"
                     Command="{Binding StartNewConversationCommand}"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#111827}"
                     BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#334155}"
@@ -68,9 +68,9 @@
         <!-- ROW 1: Quick Prompts + Neural TTS Bar -->
         <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
             <HorizontalStackLayout Spacing="8">
-                <Button Text="Giải thích async/await"
+                <Button Text="{Binding QuickPromptAsyncLabel}"
                         Command="{Binding SendQuickPromptCommand}"
-                        CommandParameter="Giải thích cơ chế async/await và State Machine trong C#"
+                        CommandParameter="{Binding QuickPromptAsyncCommandText}"
                         BackgroundColor="{AppThemeBinding Light=#EEF2FF, Dark=#1E1B4B}"
                         TextColor="{AppThemeBinding Light=#4338CA, Dark=#A5B4FC}"
                         FontSize="11"
@@ -79,9 +79,9 @@
                         HeightRequest="32"
                         Padding="12,0" />
 
-                <Button Text="Tối ưu EF Core LINQ"
+                <Button Text="{Binding QuickPromptEfCoreLabel}"
                         Command="{Binding SendQuickPromptCommand}"
-                        CommandParameter="Cách dùng AsNoTracking và tránh lỗi N+1 trong EF Core"
+                        CommandParameter="{Binding QuickPromptEfCoreCommandText}"
                         BackgroundColor="{AppThemeBinding Light=#ECFDF5, Dark=#064E3B}"
                         TextColor="{AppThemeBinding Light=#047857, Dark=#6EE7B7}"
                         FontSize="11"
@@ -90,7 +90,7 @@
                         HeightRequest="32"
                         Padding="12,0" />
 
-                <Button Text="Đọc AI (Neural TTS)"
+                <Button Text="{Binding SpeakReplyButtonText}"
                         Command="{Binding SpeakLatestReplyCommand}"
                         BackgroundColor="{AppThemeBinding Light=#FEF3C7, Dark=#451A03}"
                         TextColor="{AppThemeBinding Light=#B45309, Dark=#FCD34D}"
@@ -132,7 +132,7 @@
 
         <!-- ROW 3: Streaming Stop Action -->
         <Button Grid.Row="3"
-                Text="Dừng streaming phản hồi"
+                Text="{Binding StopStreamingButtonText}"
                 Command="{Binding CancelStreamingCommand}"
                 IsVisible="{Binding IsStreaming}"
                 BackgroundColor="#7F1D1D"
@@ -149,7 +149,7 @@
                     Stroke="{AppThemeBinding Light=#CBD5E1, Dark=#334155}"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#111827}"
                     Padding="12,4">
-                <Entry Placeholder="Hỏi Atus AI về C# 14, EF Core, Docker..."
+                <Entry Placeholder="{Binding InputPlaceholderText}"
                        PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
                        Text="{Binding DraftMessage}"
                        TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
@@ -158,7 +158,7 @@
             </Border>
 
             <Button Grid.Column="1"
-                    Text="Gửi"
+                    Text="{Binding SendButtonText}"
                     Command="{Binding SendMessageCommand}"
                     IsEnabled="{Binding IsNotStreaming}"
                     BackgroundColor="#4F46E5"

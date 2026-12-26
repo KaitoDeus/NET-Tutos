@@ -18,6 +18,7 @@ public partial class VoiceTrainingViewModel : BaseViewModel
     private readonly IAudioPlaybackService _audioPlayback;
     private CancellationTokenSource? _micCts;
     private int _currentCardIndex;
+    private string _lastAppLanguage = string.Empty;
 
     public ObservableCollection<FlashcardItem> Questions { get; } = new();
 
@@ -42,17 +43,51 @@ public partial class VoiceTrainingViewModel : BaseViewModel
     private string transcript = string.Empty;
 
     [ObservableProperty]
-    private string statusMessage = "Chọn ngôn ngữ, nghe câu hỏi rồi nhấn Micro để trả lời.";
+    private string statusMessage = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FollowUpQuestionText))]
     private VoiceEvaluationResult? evaluation;
 
     [ObservableProperty]
     private bool hasEvaluation;
 
-    public string LanguageButtonText => IsEnglish ? "Ngôn ngữ: English (en-US)" : "Ngôn ngữ: Tiếng Việt (vi-VN)";
-    public string RecordButtonText => IsRecording ? "Đang nghe... (Nhấn để dừng)" : "Nhấn để nói câu trả lời (STT)";
+    [ObservableProperty]
+    private string headerTitleText = string.Empty;
+
+    [ObservableProperty]
+    private string nextQuestionButtonText = string.Empty;
+
+    [ObservableProperty]
+    private string listenQuestionButtonText = string.Empty;
+
+    [ObservableProperty]
+    private string transcriptLabelText = string.Empty;
+
+    [ObservableProperty]
+    private string transcriptPlaceholderText = string.Empty;
+
+    [ObservableProperty]
+    private string listenFeedbackButtonText = string.Empty;
+
+    [ObservableProperty]
+    private string evaluateButtonText = string.Empty;
+
+    public string LanguageButtonText => IsEnglish
+        ? MobileLocalizationService.Shared.T("Ngôn ngữ: English (en-US)", "Language: English (en-US)")
+        : MobileLocalizationService.Shared.T("Ngôn ngữ: Tiếng Việt (vi-VN)", "Language: Tiếng Việt (vi-VN)");
+
+    public string RecordButtonText => IsRecording
+        ? MobileLocalizationService.Shared.T("Đang nghe... (Nhấn để dừng)", "Listening... (Tap to stop)")
+        : MobileLocalizationService.Shared.T("Nhấn để nói câu trả lời (STT)", "Tap to speak answer (STT)");
+
     public string TopicBadgeText => CurrentQuestion == null ? ".NET Core" : $"{CurrentQuestion.TopicName} • {CurrentQuestion.DifficultyText}";
+
+    public string FollowUpQuestionText => string.IsNullOrWhiteSpace(Evaluation?.FollowUpQuestion)
+        ? string.Empty
+        : MobileLocalizationService.Shared.T(
+            $"Câu hỏi tiếp theo: {Evaluation.FollowUpQuestion}",
+            $"Follow-up question: {Evaluation.FollowUpQuestion}");
 
     public string CurrentQuestionText
     {
@@ -79,7 +114,48 @@ public partial class VoiceTrainingViewModel : BaseViewModel
         _apiService = apiService;
         _speechToText = speechToText;
         _audioPlayback = audioPlayback;
-        Title = "Luyện Nói Phỏng Vấn AI";
+        isEnglish = MobileLocalizationService.IsCurrentEnglish;
+        _lastAppLanguage = MobileLocalizationService.CurrentLanguage;
+        RefreshLocalization();
+    }
+
+    public void RefreshLocalization()
+    {
+        var loc = MobileLocalizationService.Shared;
+        var currentAppLang = MobileLocalizationService.CurrentLanguage;
+        var appLangChanged = !string.Equals(_lastAppLanguage, currentAppLang, StringComparison.OrdinalIgnoreCase);
+
+        if (appLangChanged)
+        {
+            _lastAppLanguage = currentAppLang;
+            IsEnglish = MobileLocalizationService.IsCurrentEnglish;
+        }
+
+        Title = loc.T("Luyện Nói Phỏng Vấn AI", "AI Voice Interview Practice");
+        HeaderTitleText = loc.T("Luyện Nói Phỏng Vấn", "Voice Interview Practice");
+        NextQuestionButtonText = loc.T("Đổi câu →", "Next →");
+        ListenQuestionButtonText = loc.T("Nghe câu hỏi (TTS)", "Play Question (TTS)");
+        TranscriptLabelText = loc.T(
+            "Bản ghi câu trả lời (Speech-to-Text hoặc nhập chỉnh sửa):",
+            "Answer transcript (Speech-to-Text or type to edit):");
+        TranscriptPlaceholderText = loc.T(
+            "Ví dụ: async/await giúp non-blocking bằng cách compiler tạo State Machine...",
+            "e.g., async/await enables non-blocking execution via a compiler-generated State Machine...");
+        ListenFeedbackButtonText = loc.T("Nghe nhận xét (Neural TTS)", "Play Feedback (TTS)");
+        EvaluateButtonText = loc.T("Chấm điểm câu trả lời (Atus AI)", "Evaluate Answer (Atus AI)");
+
+        if (string.IsNullOrWhiteSpace(StatusMessage) || (appLangChanged && !IsRecording && !IsEvaluating && !HasEvaluation))
+        {
+            StatusMessage = loc.T(
+                "Chọn ngôn ngữ, nghe câu hỏi rồi nhấn Micro để trả lời.",
+                "Choose a language, listen to the question, then tap Mic to answer.");
+        }
+
+        OnPropertyChanged(nameof(LanguageButtonText));
+        OnPropertyChanged(nameof(RecordButtonText));
+        OnPropertyChanged(nameof(TopicBadgeText));
+        OnPropertyChanged(nameof(CurrentQuestionText));
+        OnPropertyChanged(nameof(FollowUpQuestionText));
     }
 
     [RelayCommand]
@@ -105,7 +181,9 @@ public partial class VoiceTrainingViewModel : BaseViewModel
         }
         catch
         {
-            StatusMessage = "Đang dùng câu hỏi luyện nói mặc định (Offline ready).";
+            StatusMessage = MobileLocalizationService.Shared.T(
+                "Đang dùng câu hỏi luyện nói mặc định (Offline ready).",
+                "Using default practice question (Offline ready).");
         }
         finally
         {
@@ -132,7 +210,9 @@ public partial class VoiceTrainingViewModel : BaseViewModel
         Transcript = string.Empty;
         Evaluation = null;
         HasEvaluation = false;
-        StatusMessage = $"Câu hỏi {_currentCardIndex + 1}/{Questions.Count} sẵn sàng.";
+        StatusMessage = MobileLocalizationService.Shared.T(
+            $"Câu hỏi {_currentCardIndex + 1}/{Questions.Count} sẵn sàng.",
+            $"Question {_currentCardIndex + 1}/{Questions.Count} ready.");
     }
 
     [RelayCommand]
@@ -141,7 +221,7 @@ public partial class VoiceTrainingViewModel : BaseViewModel
         var lang = IsEnglish ? "en-US" : "vi-VN";
         StatusMessage = IsEnglish ? "Playing Neural TTS prompt..." : "Đang đọc câu hỏi bằng Neural TTS...";
         await _audioPlayback.SpeakAsync(CurrentQuestionText, lang);
-        StatusMessage = "Đã đọc xong câu hỏi.";
+        StatusMessage = MobileLocalizationService.Shared.T("Đã đọc xong câu hỏi.", "Finished reading question.");
     }
 
     [RelayCommand]
@@ -152,13 +232,15 @@ public partial class VoiceTrainingViewModel : BaseViewModel
             _micCts?.Cancel();
             await _speechToText.StopAsync();
             IsRecording = false;
-            StatusMessage = "Đã dừng thu âm.";
+            StatusMessage = MobileLocalizationService.Shared.T("Đã dừng thu âm.", "Recording stopped.");
             return;
         }
 
         if (!_speechToText.IsSupported)
         {
-            StatusMessage = "Thiết bị này chưa bật Google SpeechRecognizer; bạn có thể nhập hoặc dán câu trả lời bên dưới để chấm điểm.";
+            StatusMessage = MobileLocalizationService.Shared.T(
+                "Thiết bị này chưa bật Google SpeechRecognizer; bạn có thể nhập hoặc dán câu trả lời bên dưới để chấm điểm.",
+                "Speech recognition is not available on this device; type or paste your answer below to evaluate.");
             return;
         }
 
@@ -178,11 +260,15 @@ public partial class VoiceTrainingViewModel : BaseViewModel
                 Transcript = string.IsNullOrWhiteSpace(Transcript)
                     ? result.Transcript
                     : $"{Transcript.Trim()} {result.Transcript.Trim()}";
-                StatusMessage = "Đã chuyển giọng nói thành văn bản! Nhấn 'Chấm điểm AI'.";
+                StatusMessage = MobileLocalizationService.Shared.T(
+                    "Đã chuyển giọng nói thành văn bản! Nhấn 'Chấm điểm AI'.",
+                    "Speech transcribed! Tap 'Evaluate Answer'.");
             }
             else
             {
-                StatusMessage = result.ErrorMessage ?? "Không nhận dạng được giọng nói.";
+                StatusMessage = result.ErrorMessage ?? MobileLocalizationService.Shared.T(
+                    "Không nhận dạng được giọng nói.",
+                    "Could not recognize speech.");
             }
         }
         finally
@@ -197,13 +283,17 @@ public partial class VoiceTrainingViewModel : BaseViewModel
         if (IsEvaluating) return;
         if (string.IsNullOrWhiteSpace(Transcript))
         {
-            StatusMessage = "Hãy nói qua Micro hoặc nhập câu trả lời trước khi chấm điểm.";
+            StatusMessage = MobileLocalizationService.Shared.T(
+                "Hãy nói qua Micro hoặc nhập câu trả lời trước khi chấm điểm.",
+                "Speak into the microphone or type an answer before evaluating.");
             return;
         }
 
         IsEvaluating = true;
         HasEvaluation = false;
-        StatusMessage = "Atus AI đang chấm điểm bài trả lời phỏng vấn...";
+        StatusMessage = MobileLocalizationService.Shared.T(
+            "Atus AI đang chấm điểm bài trả lời phỏng vấn...",
+            "Atus AI is evaluating your interview answer...");
 
         try
         {
@@ -221,8 +311,12 @@ public partial class VoiceTrainingViewModel : BaseViewModel
             Evaluation = res;
             HasEvaluation = res.IsSuccess;
             StatusMessage = res.IsOfflineEvaluation
-                ? $"Chấm điểm Offline hoàn tất: {res.OverallScore}/100"
-                : $"Chấm điểm Server hoàn tất: {res.OverallScore}/100";
+                ? MobileLocalizationService.Shared.T(
+                    $"Chấm điểm Offline hoàn tất: {res.OverallScore}/100",
+                    $"Offline evaluation complete: {res.OverallScore}/100")
+                : MobileLocalizationService.Shared.T(
+                    $"Chấm điểm Server hoàn tất: {res.OverallScore}/100",
+                    $"Server evaluation complete: {res.OverallScore}/100");
         }
         finally
         {

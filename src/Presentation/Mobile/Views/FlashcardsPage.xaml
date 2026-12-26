@@ -15,7 +15,7 @@
         <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" VerticalOptions="Center">
             <!-- Back Button -->
             <Button Grid.Column="0"
-                    Text="← Quay lại"
+                    Text="{Binding BackButtonText}"
                     Command="{Binding GoBackCommand}"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#111827}"
                     BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#334155}"
@@ -29,7 +29,7 @@
 
             <!-- Page Title -->
             <Label Grid.Column="1"
-                   Text="Thẻ Phỏng Vấn .NET"
+                   Text="{Binding HeaderTitleText}"
                    TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
                    FontSize="17"
                    FontAttributes="Bold"
@@ -96,7 +96,7 @@
                         Padding="10,0" />
 
                 <Button Grid.Column="1"
-                        Text="Nghe TTS"
+                        Text="{Binding SpeakButtonText}"
                         Command="{Binding SpeakCurrentCardCommand}"
                         BackgroundColor="{AppThemeBinding Light=#ECFDF5, Dark=#064E3B}"
                         BorderColor="#059669"
@@ -150,11 +150,11 @@
                                  Spacing="12"
                                  HorizontalOptions="Center"
                                  VerticalOptions="Center">
-                <Label Text="Không có thẻ câu hỏi nào trong chủ đề này."
+                <Label Text="{Binding EmptyMessageText}"
                        TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}"
                        FontSize="14"
                        HorizontalOptions="Center" />
-                <Button Text="Tải lại tất cả"
+                <Button Text="{Binding ReloadAllButtonText}"
                         Command="{Binding LoadDataCommand}"
                         BackgroundColor="#6366F1"
                         TextColor="White"
@@ -222,19 +222,20 @@
                                     BackgroundColor="{AppThemeBinding Light=#EEF2FF, Dark=#1E1B4B}"
                                     Padding="8,3"
                                     HorizontalOptions="Start">
-                                <Label Text="CÂU HỎI PHỎNG VẤN"
+                                <Label Text="{Binding QuestionBadgeText}"
                                        TextColor="#818CF8"
                                        FontSize="10"
                                        FontAttributes="Bold" />
                             </Border>
 
-                            <Label Text="{Binding CurrentCard.QuestionVi}"
+                            <Label Text="{Binding CurrentQuestionPrimary}"
                                    TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
                                    FontSize="18"
                                    FontAttributes="Bold"
                                    LineHeight="1.35" />
 
-                            <Label Text="{Binding CurrentCard.QuestionEn}"
+                            <Label Text="{Binding CurrentQuestionSecondary}"
+                                   IsVisible="{Binding HasQuestionSecondary}"
                                    TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}"
                                    FontSize="13"
                                    FontAttributes="Italic"
@@ -245,7 +246,7 @@
                                     BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#111827}"
                                     Padding="12,8"
                                     Margin="0,8,0,0">
-                                <Label Text="Chạm vào thẻ để xem đáp án chuẩn Senior"
+                                <Label Text="{Binding TapToRevealText}"
                                        TextColor="{AppThemeBinding Light=#4F46E5, Dark=#A5B4FC}"
                                        FontSize="11"
                                        FontAttributes="Bold"
@@ -259,13 +260,13 @@
                                     BackgroundColor="#064E3B"
                                     Padding="8,3"
                                     HorizontalOptions="Start">
-                                <Label Text="ĐÁP ÁN CHUẨN SENIOR"
+                                <Label Text="{Binding AnswerBadgeText}"
                                        TextColor="#6EE7B7"
                                        FontSize="10"
                                        FontAttributes="Bold" />
                             </Border>
 
-                            <Label Text="{Binding CurrentCard.AnswerMarkdownVi}"
+                            <Label Text="{Binding CurrentAnswerMarkdown}"
                                    TextColor="{AppThemeBinding Light=#1E293B, Dark=#E2E8F0}"
                                    FontSize="14"
                                    LineHeight="1.5" />
@@ -277,18 +278,18 @@
                                     Padding="12,10"
                                     Margin="0,4,0,0">
                                 <VerticalStackLayout Spacing="2">
-                                    <Label Text="Mẹo phỏng vấn từ Tech Lead:"
+                                    <Label Text="{Binding InterviewTipLabelText}"
                                            TextColor="#FDE68A"
                                            FontSize="11"
                                            FontAttributes="Bold" />
-                                    <Label Text="{Binding CurrentCard.InterviewTipVi}"
+                                    <Label Text="{Binding CurrentInterviewTip}"
                                            TextColor="#FEF3C7"
                                            FontSize="12"
                                            LineHeight="1.3" />
                                 </VerticalStackLayout>
                             </Border>
 
-                            <Label Text="Chạm vào thẻ để lật lại câu hỏi"
+                            <Label Text="{Binding TapToFlipBackText}"
                                    TextColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
                                    FontSize="11"
                                    HorizontalOptions="Center"
@@ -303,7 +304,7 @@
         <VerticalStackLayout Grid.Row="4" Spacing="10">
             <!-- Leitner Rating Buttons (Active when Answer is Revealed) -->
             <VerticalStackLayout Spacing="6" IsVisible="{Binding CurrentCard.IsAnswerRevealed, FallbackValue=False}">
-                <Label Text="Đánh giá mức độ ghi nhớ:"
+                <Label Text="{Binding RatingPromptText}"
                        TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}"
                        FontSize="11"
                        FontAttributes="Bold"
@@ -311,7 +312,7 @@
 
                 <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
                     <Button Grid.Column="0"
-                            Text="Chưa nhớ"
+                            Text="{Binding RateAgainText}"
                             Command="{Binding ReviewCardCommand}"
                             CommandParameter="1"
                             BackgroundColor="#450A0A"
@@ -325,7 +326,7 @@
                             Padding="2,0" />
 
                     <Button Grid.Column="1"
-                            Text="Hơi khó"
+                            Text="{Binding RateHardText}"
                             Command="{Binding ReviewCardCommand}"
                             CommandParameter="2"
                             BackgroundColor="#451A03"
@@ -339,7 +340,7 @@
                             Padding="2,0" />
 
                     <Button Grid.Column="2"
-                            Text="Nhớ tốt"
+                            Text="{Binding RateGoodText}"
                             Command="{Binding ReviewCardCommand}"
                             CommandParameter="3"
                             BackgroundColor="#064E3B"
@@ -353,7 +354,7 @@
                             Padding="2,0" />
 
                     <Button Grid.Column="3"
-                            Text="Thành thạo"
+                            Text="{Binding RateMasteredText}"
                             Command="{Binding ReviewCardCommand}"
                             CommandParameter="4"
                             BackgroundColor="#1E1B4B"
@@ -371,7 +372,7 @@
             <!-- Previous / Next Card Controls -->
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                 <Button Grid.Column="0"
-                        Text="← Thẻ trước"
+                        Text="{Binding PreviousButtonText}"
                         Command="{Binding PreviousCardCommand}"
                         IsEnabled="{Binding CanGoPrevious}"
                         BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#111827}"
@@ -384,7 +385,7 @@
                         HeightRequest="42" />
 
                 <Button Grid.Column="1"
-                        Text="Thẻ tiếp theo →"
+                        Text="{Binding NextButtonText}"
                         Command="{Binding NextCardCommand}"
                         IsEnabled="{Binding CanGoNext}"
                         BackgroundColor="#6366F1"

@@ -10,7 +10,7 @@
 [![VS Code Extension](https://img.shields.io/badge/VS_Code-Atus_Pair_Programmer-007ACC?logo=visualstudiocode&logoColor=white)](extensions/vscode-atus)
 [![.NET MAUI](https://img.shields.io/badge/.NET_MAUI-10.0_Phase_27-512BD4?logo=dotnet)](src/Presentation/Mobile)
 [![.NET Aspire](https://img.shields.io/badge/.NET_Aspire-13.6.5-512BD4?logo=dotnet)](src/Orchestration/NET-Tutos.AppHost)
-[![Tests](https://img.shields.io/badge/Tests-337%2F337_Passing-10B981)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-356%2F356_Passing-10B981)](tests/)
 [![Cache](https://img.shields.io/badge/Cache-Hybrid_L1_%2B_Redis_7-DC382D?logo=redis&logoColor=white)](docker-compose.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -38,7 +38,7 @@
   - [Option B: Run Standalone Web App with Automatic Resilient Fallback](#option-b-run-standalone-web-app-with-automatic-resilient-fallback)
   - [Option C: Run the .NET MAUI 10 Mobile Application & Shared Core (Phase 27)](#option-c-run-the-net-maui-10-mobile-application--shared-core-phase-27)
   - [Option D: Run the VS Code Extension (Atus .NET Pair Programmer)](#option-d-run-the-vs-code-extension-atus-net-pair-programmer)
-- [8. Automated Testing & CI Quality Gates (337/337 Passing)](#8-automated-testing--ci-quality-gates-337337-passing)
+- [8. Automated Testing & CI Quality Gates (356/356 Passing)](#8-automated-testing--ci-quality-gates-356356-passing)
 - [9. Master Project Freeze, Turnkey Control Kit & Handover (Phase 28)](#9-master-project-freeze-turnkey-control-kit--handover-phase-28)
 - [10. Enterprise Documentation Suite (`docs/`)](#10-enterprise-documentation-suite-docs)
 - [11. License](#11-license)
@@ -367,13 +367,13 @@ dotnet test tests/NET-Tutos.AiTutor.Tests/NET-Tutos.AiTutor.Tests.csproj
 # 5. Catalog & Assessment microservice domain, 7-stage curriculum & certification tests (17 tests)
 dotnet test tests/NET-Tutos.Catalog.Tests/NET-Tutos.Catalog.Tests.csproj
 
-# 6. Web BFF unit tests (101/101 curriculum parity, 12/12 SQL challenges, 9 Roslyn-verified coding challenges, Arena eviction, Redis Scale-Out, OTLP Collector, Cache, Geo-IP, SEO, RAG, TTS, Kafka) (154 tests)
+# 6. Web BFF unit tests (101/101 curriculum parity, 102 bilingual quizzes, 12/12 SQL challenges, 9 Roslyn-verified coding challenges, Arena eviction, Redis Scale-Out, OTLP Collector, Cache, Geo-IP, SEO, RAG, TTS, Kafka) (156 tests)
 dotnet test tests/NET-Tutos.UnitTests/NET-Tutos.UnitTests.csproj
 
-# 7. End-to-End HTTP integration pipeline (OWASP Top 10:2025, AccessDenied 403, strict nonce CSP script-src-attr 'none', TOTP MFA, Production guard, SQL playground, Arena, Mobile API, OAuth, SEO) (64 tests)
+# 7. End-to-End HTTP integration pipeline (OWASP Top 10:2025, AccessDenied 403, strict nonce CSP script-src-attr 'none', TOTP MFA, bilingual Mobile quizzes, /api/sql/*, Production guard, Arena, OAuth, SEO) (67 tests)
 dotnet test tests/NET-Tutos.IntegrationTests/NET-Tutos.IntegrationTests.csproj
 
-# 8. Mobile Core & Offline Sync unit tests (Leitner scheduler, offline flashcards & tutorials, Atus SSE parser, voice rubric & Neural TTS cache) (19 tests)
+# 8. Mobile Core & Offline Sync unit tests (Leitner scheduler, offline flashcards & tutorials, VI/EN formatter, Atus SSE parser, voice rubric & Neural TTS cache) (29 tests)
 dotnet test tests/NET-Tutos.Mobile.Tests/NET-Tutos.Mobile.Tests.csproj
 
 # 9. VS Code Extension TypeScript client & C# review diagnostic mapper tests (5 tests)

@@ -183,7 +183,11 @@ public class CodeExecutionService : ICodeExecutionService
             : null;
         if (workerDll != null)
         {
-            var workerResult = await OutOfProcessSandboxRunner.ExecuteAsync(workerDll, code, safeTimeoutMs);
+            int poolSize = OutOfProcessWorkerPool.ParsePoolSize(
+                _configuration?["Sandbox:WorkerPoolSize"] ?? Environment.GetEnvironmentVariable("Sandbox__WorkerPoolSize"));
+            var workerResult = poolSize > 0
+                ? await OutOfProcessWorkerPool.GetShared(workerDll, poolSize).ExecuteAsync(code, safeTimeoutMs)
+                : await OutOfProcessSandboxRunner.ExecuteAsync(workerDll, code, safeTimeoutMs);
             var isolatedResponse = new CodeExecutionResponse
             {
                 IsSuccess = workerResult.IsSuccess,

@@ -9,6 +9,7 @@ namespace NET_Tutos.Mobile.ViewModels;
 public partial class TutorialDetailViewModel : BaseViewModel, IQueryAttributable
 {
     private readonly IApiService _apiService;
+    private bool _loadFailed;
 
     [ObservableProperty]
     private string slug = string.Empty;
@@ -16,28 +17,81 @@ public partial class TutorialDetailViewModel : BaseViewModel, IQueryAttributable
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPreviousTutorial))]
     [NotifyPropertyChangedFor(nameof(HasNextTutorial))]
+    [NotifyPropertyChangedFor(nameof(ReadingTimeText))]
     private TutorialDetail? tutorial;
 
     public bool HasPreviousTutorial => Tutorial?.PreviousTutorial != null;
     public bool HasNextTutorial => Tutorial?.NextTutorial != null;
 
+    public string ReadingTimeText => Tutorial == null
+        ? string.Empty
+        : MobileLocalizationService.Shared.T(
+            $"~{Tutorial.EstimatedReadingMinutes} phút đọc",
+            $"~{Tutorial.EstimatedReadingMinutes} min read");
+
     [ObservableProperty]
     private bool isCompleted;
 
     [ObservableProperty]
-    private string completionButtonText = "Đánh dấu đã hoàn thành (+20 XP)";
+    private string completionButtonText = string.Empty;
 
     [ObservableProperty]
     private Color completionButtonColor = Color.FromArgb("#512bd4");
 
+    [ObservableProperty]
+    private string backButtonText = string.Empty;
+
+    [ObservableProperty]
+    private string progressBoxTitleText = string.Empty;
+
+    [ObservableProperty]
+    private string progressBoxDescText = string.Empty;
+
+    [ObservableProperty]
+    private string quizSectionTitleText = string.Empty;
+
+    [ObservableProperty]
+    private string correctAnswerPrefixText = string.Empty;
+
+    [ObservableProperty]
+    private string previousTutorialButtonText = string.Empty;
+
+    [ObservableProperty]
+    private string nextTutorialButtonText = string.Empty;
+
     public ObservableCollection<QuizItem> Quizzes { get; } = new();
 
-    private bool IsEnglish => string.Equals(_apiService.Language, "en", StringComparison.OrdinalIgnoreCase);
+    private bool IsEnglish => MobileLocalizationService.IsCurrentEnglish;
 
     public TutorialDetailViewModel(IApiService apiService)
     {
         _apiService = apiService;
-        Title = IsEnglish ? "Tutorial Detail" : "Chi tiết bài học";
+        RefreshLocalization();
+    }
+
+    public void RefreshLocalization()
+    {
+        var loc = MobileLocalizationService.Shared;
+        BackButtonText = loc.T("← Quay lại", "← Back");
+        ProgressBoxTitleText = loc.T("Ghi Nhận Tiến Độ Học Tập", "Track Your Progress");
+        ProgressBoxDescText = loc.T(
+            "Hoàn thành bài đọc để nhận ngay +20 XP điểm kinh nghiệm và duy trì chuỗi Streak của bạn.",
+            "Complete this lesson to earn +20 XP and keep your learning streak alive.");
+        QuizSectionTitleText = loc.T("Trắc Nghiệm Ôn Tập Nhanh", "Quick Review Quiz");
+        CorrectAnswerPrefixText = loc.T("Đáp án đúng:", "Correct answer:");
+        PreviousTutorialButtonText = loc.T("← Bài trước", "← Previous");
+        NextTutorialButtonText = loc.T("Bài tiếp theo →", "Next →");
+
+        if (Tutorial == null)
+        {
+            Title = _loadFailed
+                ? loc.T("Không thể tải bài học", "Unable to load tutorial")
+                : loc.T("Chi tiết bài học", "Tutorial Detail");
+        }
+
+        UpdateCompletionState();
+        OnPropertyChanged(nameof(ReadingTimeText));
+        OnPropertyChanged(nameof(Tutorial));
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -60,6 +114,7 @@ public partial class TutorialDetailViewModel : BaseViewModel, IQueryAttributable
             Tutorial = await _apiService.GetTutorialDetailAsync(Slug);
             if (Tutorial != null)
             {
+                _loadFailed = false;
                 Title = Tutorial.Title;
                 IsCompleted = Tutorial.IsCompleted;
                 UpdateCompletionState();
@@ -72,12 +127,14 @@ public partial class TutorialDetailViewModel : BaseViewModel, IQueryAttributable
             }
             else
             {
+                _loadFailed = true;
                 Title = IsEnglish ? "Unable to load tutorial" : "Không thể tải bài học";
             }
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Error loading tutorial detail: {ex.Message}");
+            _loadFailed = true;
             Title = IsEnglish ? "Unable to load tutorial" : "Không thể tải bài học";
         }
         finally

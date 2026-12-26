@@ -264,13 +264,13 @@ public class MobileTutorialsController : ControllerBase
             Quizzes = tutorial.QuizQuestions.Select(q => new MobileQuizQuestionDto
             {
                 Id = q.Id,
-                QuestionText = q.Question,
-                OptionA = q.OptionA,
-                OptionB = q.OptionB,
-                OptionC = q.OptionC,
-                OptionD = q.OptionD,
+                QuestionText = q.GetQuestionText(isEn),
+                OptionA = q.GetOptionA(isEn),
+                OptionB = q.GetOptionB(isEn),
+                OptionC = q.GetOptionC(isEn),
+                OptionD = q.GetOptionD(isEn),
                 CorrectOption = q.CorrectOption,
-                Explanation = q.Explanation ?? string.Empty
+                Explanation = q.GetExplanation(isEn)
             }).ToList()
         };
 
