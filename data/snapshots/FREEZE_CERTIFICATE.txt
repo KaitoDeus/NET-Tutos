@@ -1,4 +1,4 @@
-﻿=================================================================
+=================================================================
         NET-TUTOS PROJECT FREEZE CERTIFICATE (PHASE 28)
 =================================================================
   * Timestamp: 2026-11-14 01:36:00
@@ -10,7 +10,7 @@
       - VS Code Extension: dist/vscode/vscode-atus-0.1.0.vsix (32.3 KB)
       - Helm Production Chart: dist/helm/nettutos-1.0.0.tgz (5.7 KB)
       - Database Snapshot: data/snapshots/dotnet_tutorials_freeze.db (3.2 MB / 37 tables)
-  * Handover Playbook: docs/99_project_freeze_and_resumption_playbook.md
+  * Handover Playbook: docs/PROJECT_FREEZE_AND_RESUMPTION_PLAYBOOK.md
 =================================================================
 Dự án đã sẵn sàng ở trạng thái đóng băng an toàn và hoàn hảo. 
 Bất kỳ lúc nào muốn mở lại dự án, chỉ cần chạy:

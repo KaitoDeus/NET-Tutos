@@ -3,7 +3,7 @@
 Document Type: Chronological Development History, Wave Log & Verified Snapshot  
 System: **NET-Tutos** — Enterprise Distributed .NET 10 & C# 14 Learning Ecosystem  
 Repository Span: **`2026-09-29` → `2026-12-26` (`227` commits on `main`)**  
-Companion SSOT: [**10. Project Roadmap, Completed Phases & AI Context Memory**](file:///d:/NET-Tutos/docs/10_project_roadmap_and_ai_memory.md)
+Companion SSOT: [**10. Project Roadmap, Completed Phases & AI Context Memory**](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md)
 
 ---
 
@@ -54,7 +54,7 @@ flowchart LR
 ### Wave 4 — Microservices Decomposition, YARP, Redis & DevSecOps (`2026-11-02` → `2026-11-03`, `39` commits)
 - **Clean Architecture Microservices**: Extracted `BuildingBlocks` (`Common`, `EventBus`), `CodeRunner.API` (`c2c5c75`), `Gamification.API` (`de01356`), `AiTutor.API` (`0ba1c59`), and `Catalog.API` (`875d662`), splitting each into 4 DDD layers (`Domain`, `Application`, `Infrastructure`, `API` — `7507fc1`, `749a107`).
 - **Gateway & AI Agent**: Added Microsoft YARP API Gateway (`06bdc36`), Gemini 2.0 Flash agent with tool use & fallback (`5d8672b`), "Atus" branding + persistent chat history (`634473a`), and log/secret hardening (`ba3f1b9`).
-- **Scale, SEO & Compliance**: Built Geo-IP (`VN`→`vi`, else `en`) + SEO metadata/sitemap/dynamic OG SVGs (`e753544`, `417a813`), Hybrid L1/L2 Redis 7 cache (`2195cf0`), in-lesson executable Code Lab (`058570e`), persistent DataProtection keys (`0016a54`), `10_project_roadmap_and_ai_memory.md` (`e89008f`), MIT License (`fc5c2f3`, `c840e76`), GitHub Auto-PR/Auto-Merge/Release/CVE/GHCR workflows (`d151301`, `b614a14`), and English-only code comments (`90bbaa3`).
+- **Scale, SEO & Compliance**: Built Geo-IP (`VN`→`vi`, else `en`) + SEO metadata/sitemap/dynamic OG SVGs (`e753544`, `417a813`), Hybrid L1/L2 Redis 7 cache (`2195cf0`), in-lesson executable Code Lab (`058570e`), persistent DataProtection keys (`0016a54`), `PROJECT_ROADMAP_AND_AI_MEMORY.md` (`e89008f`), MIT License (`fc5c2f3`, `c840e76`), GitHub Auto-PR/Auto-Merge/Release/CVE/GHCR workflows (`d151301`, `b614a14`), and English-only code comments (`90bbaa3`).
 
 ### Wave 5 — OAuth SSO, Kafka, Arena, RAG & Helm (`2026-11-04` → `2026-11-08`, `27` commits)
 - **Auth Hardening**: Enabled live GitHub & Google OAuth 2.0 SSO and removed demo accounts/UI (`fdb1145`).
@@ -68,7 +68,7 @@ flowchart LR
 
 ### Wave 7 — Productionization & Master Freeze (`2026-11-12` → `2026-11-14`, `15` commits)
 - **Phases 20–26**: Persistent PostgreSQL Coding Arena (`85058e9`), `pgvector` HNSW + Gemini neural embeddings (`9953ce2`, `4066805`), `.NET Aspire` AppHost & Helm CI (`4dec352`), Redis DataProtection/SignalR scale-out (`6747c9b`), OpenTelemetry OTLP & Grafana Tempo (`646481e`, `c777fa2` Tempo v3.0.0 fix), Gateway sliding-window quotas & `SandboxGuardrails` (`c17ecf1`), read-only SQL Playground & Cert-Manager TLS (`02764fc`).
-- **Phase 27–28**: `.NET MAUI 10` streaming Atus chat, `NET-Tutos.Mobile.Core` Leitner offline store, and bilingual voice training (`c782808`); Master Project Freeze, `scripts/nettutos.ps1`, `dist/` packaging, DB snapshot, `/Admin/FreezeOverview`, and `99_project_freeze_and_resumption_playbook.md` (`d9c595c`, `3221313`).
+- **Phase 27–28**: `.NET MAUI 10` streaming Atus chat, `NET-Tutos.Mobile.Core` Leitner offline store, and bilingual voice training (`c782808`); Master Project Freeze, `scripts/nettutos.ps1`, `dist/` packaging, DB snapshot, `/Admin/FreezeOverview`, and `PROJECT_FREEZE_AND_RESUMPTION_PLAYBOOK.md` (`d9c595c`, `3221313`).
 
 ### Wave 8 — Automated Dependency Wave & Drift (`2026-11-16` → `2026-11-17`, `8` commits)
 - Dependabot merged `coverlet.collector 10.1.1`, `MassTransit` / `MassTransit.RabbitMQ 9.2.6` (`808329d`, `4158d9c`), `JwtBearer 10.0.15`, `Mvc.Testing 10.0.15`, `EF Core Sqlite 10.0.15`, `azure/setup-helm 5` (`3249b9a`), and **`Microsoft.Extensions.Caching.StackExchangeRedis 11.0.0`** (`162397a`) — introducing major-version skew on `net10.0` (corrected in Wave 9).
@@ -105,7 +105,7 @@ flowchart LR
 
 ### Wave 12 — Phase 37 Post-MVP Hardening, Full EN Parity, TOTP MFA, Nonce CSP & Worker Isolation (`2026-12-25`)
 - Diagnosed failed GitHub Actions CI runs on `d12a328` (`helm-lint` & `helm-deploy.yml`) caused by unescaped Prometheus `{{ $labels.* }}` expressions inside `deploy/helm/nettutos/templates/observability.yaml`; escaped cleanly as `{{ "{{ $labels.* }}" }}` and added a regression test in `GatewayRoutingTests.cs`.
-- Stabilized Roslyn unit tests under parallel execution with `[Collection("RoslynExecution")]` (`RoslynExecutionCollection.cs`) across all 6 `CodeExecutionService` unit test classes, and cleaned stale `MassTransit 9.2.6` note in `docs/10_project_roadmap_and_ai_memory.md`.
+- Stabilized Roslyn unit tests under parallel execution with `[Collection("RoslynExecution")]` (`RoslynExecutionCollection.cs`) across all 6 `CodeExecutionService` unit test classes, and cleaned stale `MassTransit 9.2.6` note in `docs/PROJECT_ROADMAP_AND_AI_MEMORY.md`.
 - Completed full English Markdown translations for all **39** remaining tutorials (`TutorialContentTranslations.{Additional1,Additional2,Senior}.cs`, **50/50** slugs verified), reconciled 101-topic syllabus UI labels with **49** active tutorials (`CurriculumViewModels`, `CurriculumService`, `Curriculum/Index.cshtml`, `_Layout.cshtml`), and expanded the practice bank via `PracticeBankExpansionSeeder.cs` (+5 Coding Challenges / +20 Test Cases verified in Roslyn, +15 Quiz Questions + `ByQuestionText` EN lookup in `QuizTranslations.cs`, +10 Flashcards) plus +3 SQL Playground challenges (`8` total, all verified against ephemeral SQLite).
 - Implemented RFC 6238 **TOTP MFA** (`AccountController`, `AccountViewModels` with aligned 8-char min length, 5 bilingual MFA views, zero external QR API leak, `Security:RequireAdminMfa` middleware + Helm toggle).
 - Enforced per-request **nonce-based `Content-Security-Policy`** (`CspNonceTagHelper`, `wwwroot/js/csp-delegates.js`, `wwwroot/js/offline.js`, 9 Razor views cleaned of inline handlers, `frame-src https://www.youtube-nocookie.com`, `font-src https://cdnjs.cloudflare.com`), and fixed `wwwroot/sw.js` (`nettutos-v3`) so cross-origin CDN GETs bypass Service Worker `connect-src` checks *(4 large dynamic template views remain under `script-src-attr 'unsafe-inline'`)*.

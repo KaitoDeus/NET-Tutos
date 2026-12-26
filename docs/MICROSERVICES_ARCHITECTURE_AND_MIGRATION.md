@@ -401,4 +401,4 @@ npm --prefix extensions/vscode-atus test
 ```
 
 **Quality Gate Result:** **255/255 Tests Passing (250 `.NET` across 8 Test Projects + 5 VS Code Node Tests — 0 Failed, 0 Skipped).**  
-All `.NET` test suites are enforced in GitHub Actions continuous delivery via [`.github/workflows/ci.yml`](file:///d:/NET-Tutos/.github/workflows/ci.yml). For the full phase-by-phase roadmap and AI context memory, see [**10. Master Project Roadmap & AI Context Memory**](file:///d:/NET-Tutos/docs/10_project_roadmap_and_ai_memory.md).
+All `.NET` test suites are enforced in GitHub Actions continuous delivery via [`.github/workflows/ci.yml`](file:///d:/NET-Tutos/.github/workflows/ci.yml). For the full phase-by-phase roadmap and AI context memory, see [**10. Master Project Roadmap & AI Context Memory**](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md).

@@ -320,7 +320,7 @@ function Run-Freeze {
       - VS Code Extension: dist/vscode/vscode-atus-0.1.0.vsix
       - Helm Production Chart: dist/helm/nettutos-1.0.0.tgz
       - Database Snapshot: data/snapshots/dotnet_tutorials_freeze.db
-  * Handover Playbook: docs/99_project_freeze_and_resumption_playbook.md
+  * Handover Playbook: docs/PROJECT_FREEZE_AND_RESUMPTION_PLAYBOOK.md
 =================================================================
 Du an da san sang o trang thai dong bang hoan hao. 
 Bat ky luc nao muon mo lai, chi can chay: ./scripts/nettutos.ps1 up

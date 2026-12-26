@@ -2,7 +2,7 @@
 
 [![.NET Version](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![C# 14](https://img.shields.io/badge/C%23-14.0-239120?logo=csharp)](https://learn.microsoft.com/dotnet/csharp/)
-[![Architecture](https://img.shields.io/badge/Architecture-Microservices_%26_Clean_DDD-512BD4)](docs/09_microservices_architecture_and_migration.md)
+[![Architecture](https://img.shields.io/badge/Architecture-Microservices_%26_Clean_DDD-512BD4)](docs/MICROSERVICES_ARCHITECTURE_AND_MIGRATION.md)
 [![API Gateway](https://img.shields.io/badge/Gateway-Microsoft_YARP-0078D4)](src/Gateways/Gateway)
 [![Event Bus](https://img.shields.io/badge/Event_Bus-MassTransit_%2B_RabbitMQ_%2B_Kafka-FF6600?logo=apachekafka&logoColor=white)](src/Infrastructure/EventBus)
 [![Database](https://img.shields.io/badge/PostgreSQL-17_Alpine-336791?logo=postgresql&logoColor=white)](docker-compose.yml)
@@ -412,7 +412,7 @@ The project has reached its permanent cold-storage freeze milestone. The entire 
 ./scripts/nettutos.ps1 backup
 ```
 
-For complete architectural decisions, credentials, database restore instructions, and the future resumption roadmap, refer to the [**99. Project Freeze & Resumption Playbook**](docs/99_project_freeze_and_resumption_playbook.md).
+For complete architectural decisions, credentials, database restore instructions, and the future resumption roadmap, refer to the [**99. Project Freeze & Resumption Playbook**](docs/PROJECT_FREEZE_AND_RESUMPTION_PLAYBOOK.md).
 
 ---
 
@@ -420,17 +420,17 @@ For complete architectural decisions, credentials, database restore instructions
 
 Detailed architectural blueprints, sequence diagrams, ERDs, and requirements specifications are maintained in [`docs/`](docs/README.md):
 
-- [**01. Business Overview & Value Proposition**](docs/01_business_overview.md)
-- [**02. System Architecture Overview & Sequence Flows**](docs/02_system_architecture_overview.md)
-- [**03. Functional Requirements Document (BRD)**](docs/03_functional_requirements_brd.md)
-- [**04. Non-Functional Requirements (NFR) & SLAs**](docs/04_non_functional_requirements.md)
-- [**05. Data Models (ERD) & RESTful API Specifications**](docs/05_data_models_and_api_specs.md)
-- [**06. Clean Code Blueprint, 23-Table ERD & UI/UX Wireframes**](docs/06_architecture_and_design_blueprint.md)
-- [**07. PostgreSQL 17 & Docker Compose Infrastructure**](docs/07_docker_and_database_setup.md)
-- [**08. Automated Testing Strategy & Exception Matrix**](docs/08_testing_strategy_and_test_cases.md)
-- [**09. Microservices Architecture, 4-Layer DDD & Strangler Fig Migration**](docs/09_microservices_architecture_and_migration.md)
-- [**10. Master Project Roadmap & AI Context Memory (SSOT)**](docs/10_project_roadmap_and_ai_memory.md)
-- [**11. Process History & Engineering Changelog**](docs/11_process_history.md)
+- [**01. Business Overview & Value Proposition**](docs/BUSINESS_OVERVIEW.md)
+- [**02. System Architecture Overview & Sequence Flows**](docs/SYSTEM_ARCHITECTURE_OVERVIEW.md)
+- [**03. Functional Requirements Document (BRD)**](docs/FUNCTIONAL_REQUIREMENTS_BRD.md)
+- [**04. Non-Functional Requirements (NFR) & SLAs**](docs/NON_FUNCTIONAL_REQUIREMENTS.md)
+- [**05. Data Models (ERD) & RESTful API Specifications**](docs/DATA_MODELS_AND_API_SPECS.md)
+- [**06. Clean Code Blueprint, 23-Table ERD & UI/UX Wireframes**](docs/ARCHITECTURE_AND_DESIGN_BLUEPRINT.md)
+- [**07. PostgreSQL 17 & Docker Compose Infrastructure**](docs/DOCKER_AND_DATABASE_SETUP.md)
+- [**08. Automated Testing Strategy & Exception Matrix**](docs/TESTING_STRATEGY_AND_TEST_CASES.md)
+- [**09. Microservices Architecture, 4-Layer DDD & Strangler Fig Migration**](docs/MICROSERVICES_ARCHITECTURE_AND_MIGRATION.md)
+- [**10. Master Project Roadmap & AI Context Memory (SSOT)**](docs/PROJECT_ROADMAP_AND_AI_MEMORY.md)
+- [**11. Process History & Engineering Changelog**](docs/PROCESS_HISTORY.md)
 - [**DESIGN. Frontend Design System & Anti-AI-Slop Constitution**](docs/DESIGN.md)
 
 ---

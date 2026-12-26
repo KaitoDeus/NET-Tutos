@@ -21,32 +21,32 @@ The suite standardizes requirements across the entire software delivery lifecycl
 
 ```
 d:\NET-Tutos\docs\
-├── README.md                           # Master Index & Requirements Traceability Matrix (Current Document)
-├── 01_business_overview.md             # Business Vision, Strategic Value Proposition & Personas
-├── 02_system_architecture_overview.md  # Multi-Tier Ecosystem Topology, Tech Stack & Sequence Flows
-├── 03_functional_requirements_brd.md   # Functional Requirements Specification (BRD) for 7 Core Modules
-├── 04_non_functional_requirements.md   # Quality Attributes, Performance SLAs, Security & PWA Specs
-├── 05_data_models_and_api_specs.md     # Relational ERD Schemas & RESTful Integration API Contracts
-├── 06_architecture_and_design_blueprint.md # Architecture Blueprint, Folder Breakdown, ERD & UI/UX Wireframes
-├── 07_docker_and_database_setup.md     # PostgreSQL 17, Npgsql EF Core 10 & Docker Compose Architecture
-├── 08_testing_strategy_and_test_cases.md # Automated Testing Strategy, Test Matrix & Exception Specs
-├── 09_microservices_architecture_and_migration.md # Microservices Architecture, Service Decomposition & Strangler Fig Migration
-├── 10_project_roadmap_and_ai_memory.md # Master Roadmap, Phase 1–38 & AI Context Memory (SSOT)
-├── 11_process_history.md               # Chronological Process History (227 commits, Sep–Dec 2026)
-├── 99_project_freeze_and_resumption_playbook.md # Master Project Freeze, Turnkey Control Kit & Resumption Playbook
-└── DESIGN.md                           # Frontend Design System & Anti-AI-Slop Quality Constitution
+├── README.md                                    # Master Index & Requirements Traceability Matrix (Current Document)
+├── BUSINESS_OVERVIEW.md                         # Business Vision, Strategic Value Proposition & Personas
+├── SYSTEM_ARCHITECTURE_OVERVIEW.md              # Multi-Tier Ecosystem Topology, Tech Stack & Sequence Flows
+├── FUNCTIONAL_REQUIREMENTS_BRD.md               # Functional Requirements Specification (BRD) for 7 Core Modules
+├── NON_FUNCTIONAL_REQUIREMENTS.md               # Quality Attributes, Performance SLAs, Security & PWA Specs
+├── DATA_MODELS_AND_API_SPECS.md                 # Relational ERD Schemas & RESTful Integration API Contracts
+├── ARCHITECTURE_AND_DESIGN_BLUEPRINT.md         # Architecture Blueprint, Folder Breakdown, ERD & UI/UX Wireframes
+├── DOCKER_AND_DATABASE_SETUP.md                 # PostgreSQL 17, Npgsql EF Core 10 & Docker Compose Architecture
+├── TESTING_STRATEGY_AND_TEST_CASES.md           # Automated Testing Strategy, Test Matrix & Exception Specs
+├── MICROSERVICES_ARCHITECTURE_AND_MIGRATION.md  # Microservices Architecture, Service Decomposition & Strangler Fig Migration
+├── PROJECT_ROADMAP_AND_AI_MEMORY.md             # Master Roadmap, Phase 1–38 & AI Context Memory (SSOT)
+├── PROCESS_HISTORY.md                           # Chronological Process History (227 commits, Sep–Dec 2026)
+├── PROJECT_FREEZE_AND_RESUMPTION_PLAYBOOK.md    # Master Project Freeze, Turnkey Control Kit & Resumption Playbook
+└── DESIGN.md                                    # Frontend Design System & Anti-AI-Slop Quality Constitution
 ```
 
 ### Detailed Document Summaries:
 
-1. [**01. Business Overview & Value Proposition**](file:///d:/NET-Tutos/docs/01_business_overview.md)
+1. [**01. Business Overview & Value Proposition**](file:///d:/NET-Tutos/docs/BUSINESS_OVERVIEW.md)
    - Executive project summary and target outcomes.
    - Market problem analysis across 4 foundational challenges.
    - Strategic value propositions and Key Performance Indicators (KPIs).
    - Target personas: University Student / Fresher, Junior Developer, and LMS Instructor.
    - End-to-end Learner Journey Map.
 
-2. [**02. System Architecture Overview**](file:///d:/NET-Tutos/docs/02_system_architecture_overview.md)
+2. [**02. System Architecture Overview**](file:///d:/NET-Tutos/docs/SYSTEM_ARCHITECTURE_OVERVIEW.md)
    - Multi-tier system topology diagram (Presentation, Gateway/API, Application Services, Data Access, Persistence).
    - Core technology specifications (.NET 10, C# 14, .NET MAUI, EF Core 10, Roslyn Scripting API, SignalR, Monaco Editor).
    - Detailed sequence data flow diagrams:
@@ -55,7 +55,7 @@ d:\NET-Tutos\docs\
      - Bidirectional cross-platform synchronization between Mobile App and Web App.
    - Security isolation model and Roslyn sandbox boundary controls.
 
-3. [**03. Functional Requirements Document (BRD)**](file:///d:/NET-Tutos/docs/03_functional_requirements_brd.md)
+3. [**03. Functional Requirements Document (BRD)**](file:///d:/NET-Tutos/docs/FUNCTIONAL_REQUIREMENTS_BRD.md)
    - Formal User Stories and Given/When/Then Acceptance Criteria across 7 functional modules:
      - **MOD-LMS:** 101-lesson Microsoft .NET curriculum, rich Markdown rendering, assessment quizzes.
      - **MOD-PLAY:** Monaco Editor, execution shortcuts (`Ctrl+Enter`, `Ctrl+S`, `Ctrl+I`), automated judge engine.
@@ -65,13 +65,13 @@ d:\NET-Tutos\docs\
      - **MOD-MOB:** .NET MAUI 10 client + `NET-Tutos.Mobile.Core`: Atus AI SSE streaming chat, offline 5-box Leitner spaced repetition with batch sync outbox, bilingual `vi-VN`/`en-US` Speech-to-Text + Neural TTS voice training.
      - **MOD-ADM:** Administrative management and cohort oversight.
 
-4. [**04. Non-Functional Requirements Document (NFR)**](file:///d:/NET-Tutos/docs/04_non_functional_requirements.md)
+4. [**04. Non-Functional Requirements Document (NFR)**](file:///d:/NET-Tutos/docs/NON_FUNCTIONAL_REQUIREMENTS.md)
    - Performance metrics and SLAs/SLOs: Page load $< 1.2\text{s}$, API latency $< 150\text{ms}$, sandbox timeout $\le 3\text{s}$.
    - Scalability standards: $\ge 1,000$ concurrent active users, memory optimization via `AsNoTracking()` and database pagination.
    - Information security: Roslyn sandbox isolation, PBKDF2 password hashing, JWT Bearer authentication, OWASP Top 10 defenses.
    - Offline resilience via Progressive Web App (PWA) Service Workers and cross-platform responsive design (WCAG 2.1 AA).
 
-5. [**05. Data Models & API Specifications**](file:///d:/NET-Tutos/docs/05_data_models_and_api_specs.md)
+5. [**05. Data Models & API Specifications**](file:///d:/NET-Tutos/docs/DATA_MODELS_AND_API_SPECS.md)
    - Relational Entity Relationship Diagram (ERD).
    - Domain entity specifications: `ApplicationUser`, `Tutorial`, `Category`, `CodingChallenge`, `CodeTestCase`, `InterviewFlashcard`.
    - Comprehensive RESTful API contracts with sample request and response payloads:
@@ -80,26 +80,26 @@ d:\NET-Tutos\docs\
      - Algorithmic Big-O analysis and failure diagnostics (`/AiTutor/*`).
      - AI interview evaluation, follow-up challenges, and session reporting (`/Interview/*`).
 
-6. [**06. System Architecture, Clean Code Blueprint & UI/UX Design**](file:///d:/NET-Tutos/docs/06_architecture_and_design_blueprint.md)
+6. [**06. System Architecture, Clean Code Blueprint & UI/UX Design**](file:///d:/NET-Tutos/docs/ARCHITECTURE_AND_DESIGN_BLUEPRINT.md)
    - Clean Code folder directory breakdown across WebApp, Mobile, and documentation.
    - 5-Tier system topology and real-time data flows (Playground judge & Voice AI mock interview).
    - Complete 23-table Entity Relationship Diagram (ERD).
    - Wireframe layout architecture (Playground Monaco IDE, Markdown reader, MAUI mobile tab navigation).
 
-7. [**07. PostgreSQL 17 & Docker Compose Infrastructure**](file:///d:/NET-Tutos/docs/07_docker_and_database_setup.md)
+7. [**07. PostgreSQL 17 & Docker Compose Infrastructure**](file:///d:/NET-Tutos/docs/DOCKER_AND_DATABASE_SETUP.md)
    - 12-container orchestration topology (`gateway`, `web`, `coderunner`, `gamification`, `aitutor`, `catalog`, `postgres`, `redis`, `rabbitmq`, `kafka`, `prometheus`, `grafana`).
    - `Npgsql.EntityFrameworkCore.PostgreSQL` 10 configuration, connection strings, and resilient SQLite fallback.
    - Relational schema catalog, seed data initialization, and Live OAuth 2.0 setup.
    - Operations guide (`docker compose up -d --build`) and VS Code Database Client / SQLTools configuration.
 
-8. [**08. Automated Testing Strategy, Test Case Matrix & Exception Handling**](file:///d:/NET-Tutos/docs/08_testing_strategy_and_test_cases.md)
+8. [**08. Automated Testing Strategy, Test Case Matrix & Exception Handling**](file:///d:/NET-Tutos/docs/TESTING_STRATEGY_AND_TEST_CASES.md)
    - Quality strategy and automated testing pyramid (Unit, Integration, Microservice, VS Code Extension Node Tests, CI/CD).
    - Automated test matrix across Streak, Gamification, Exam, Roslyn Sandbox, AI Tutor, Observability/Prometheus, Multi-Source RAG, Live Coding Whiteboard, IDE Bridge, and HTTP endpoints.
    - Comprehensive Exceptions and Error Handling matrix with system mitigation and user recovery strategies.
    - GitHub Actions CI workflow pipeline configuration (`.github/workflows/ci.yml`) and code coverage quality gates.
    - Local developer CLI execution guide (306 automated tests: 292 `.NET` + 5 `node:test` + 9 Playwright E2E).
 
-9. [**09. Microservices Architecture & Strangler Fig Migration**](file:///d:/NET-Tutos/docs/09_microservices_architecture_and_migration.md)
+9. [**09. Microservices Architecture & Strangler Fig Migration**](file:///d:/NET-Tutos/docs/MICROSERVICES_ARCHITECTURE_AND_MIGRATION.md)
    - Distributed system transformation, bounded contexts, and architectural drivers.
    - Reusable `BuildingBlocks` (`Common`, `OpenTelemetryCollectorExtensions`, `PrometheusMetricsBuilder`, `SandboxGuardrails`, and `EventBus` RabbitMQ + Kafka events).
    - Dedicated `CodeRunner.API`, `Gamification.API`, `AiTutor.API`, and `Catalog.API` microservices with `/metrics`, OTLP export, and `/healthz`.
@@ -107,14 +107,14 @@ d:\NET-Tutos\docs\
    - 13-container Docker Compose orchestration including Apache Kafka KRaft, Prometheus (`:9090`), Grafana Tempo (`:3200/:4317`), and Grafana (`:3000`).
    - 306/306 automated test execution across 8 `.NET` test projects, the VS Code Extension `node:test` suite, and Playwright E2E (`tests/e2e/`).
 
-10. [**10. Master Project Roadmap & AI Context Memory**](file:///d:/NET-Tutos/docs/10_project_roadmap_and_ai_memory.md)
+10. [**10. Master Project Roadmap & AI Context Memory**](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md)
    - Persistent AI Context Memory and Single Source of Truth (SSOT) for all 36 phases (Phase 1–36, including AI rules, `unslop` UI/UX overhaul, NuGet CVE remediation, OWASP Top 10:2025 `RoslynSemanticSandbox`, and MVP Production-Ready Core).
    - Standing engineering rules (Pure .NET 10 / C# 14, Auto-Commit & Auto-Push workflow, English-Only Code Comments, Zero Secret/Demo Leakage, Geo-IP Region Detection `VN` -> `vi` / Outside `VN` -> `en`, Continuous SEO, and Clean Freeze Discipline).
 
-11. [**11. Process History & Engineering Changelog**](file:///d:/NET-Tutos/docs/11_process_history.md)
+11. [**11. Process History & Engineering Changelog**](file:///d:/NET-Tutos/docs/PROCESS_HISTORY.md)
    - Chronological wave-by-wave engineering log covering all 225 commits (`2026-09-29` → `2026-12-25`), architectural inflection points, verified live snapshot (`31` projects, `13` containers, `49` DB tutorials, `306/306` automated tests), and key lessons learned.
 
-12. [**99. Project Freeze & Resumption Playbook**](file:///d:/NET-Tutos/docs/99_project_freeze_and_resumption_playbook.md)
+12. [**99. Project Freeze & Resumption Playbook**](file:///d:/NET-Tutos/docs/PROJECT_FREEZE_AND_RESUMPTION_PLAYBOOK.md)
    - Comprehensive turnkey guide to resume the project in 3 minutes after any period of cold storage.
    - Component port matrix, database snapshot restoration, standalone release artifacts catalog (`dist/`), and universal control CLI (`./scripts/nettutos.ps1`).
 
@@ -149,7 +149,7 @@ d:\NET-Tutos\docs\
 
 ## 4. Role-Based Navigation Guide
 
-- **Product Owners & Business Stakeholders:** Review [01. Business Overview](file:///d:/NET-Tutos/docs/01_business_overview.md) and [03. Functional Requirements (BRD)](file:///d:/NET-Tutos/docs/03_functional_requirements_brd.md) to understand the product roadmap, functional scope, and strategic business goals.
-- **Solution Architects & Engineering Leads:** Review [02. System Architecture Overview](file:///d:/NET-Tutos/docs/02_system_architecture_overview.md), [05. Data Models & API Specifications](file:///d:/NET-Tutos/docs/05_data_models_and_api_specs.md), and [09. Microservices Architecture & Migration](file:///d:/NET-Tutos/docs/09_microservices_architecture_and_migration.md) to evaluate system topology, data flows, microservices boundaries, and event contracts.
-- **Software Developers (Web & Mobile):** Refer to [03. Functional Requirements (BRD)](file:///d:/NET-Tutos/docs/03_functional_requirements_brd.md) for acceptance criteria, [05. Data Models & API Specifications](file:///d:/NET-Tutos/docs/05_data_models_and_api_specs.md) for endpoint request/response contracts, and [09. Microservices Architecture](file:///d:/NET-Tutos/docs/09_microservices_architecture_and_migration.md) for inter-service communication.
-- **QA & Test Automation Engineers:** Leverage the automated test cases matrix and exception catalog in [08. Automated Testing Strategy & Test Cases](file:///d:/NET-Tutos/docs/08_testing_strategy_and_test_cases.md), acceptance criteria in [03. Functional Requirements (BRD)](file:///d:/NET-Tutos/docs/03_functional_requirements_brd.md), and performance benchmarks in [04. Non-Functional Requirements (NFR)](file:///d:/NET-Tutos/docs/04_non_functional_requirements.md) to maintain the CI/CD test suites and regression pipelines.
+- **Product Owners & Business Stakeholders:** Review [01. Business Overview](file:///d:/NET-Tutos/docs/BUSINESS_OVERVIEW.md) and [03. Functional Requirements (BRD)](file:///d:/NET-Tutos/docs/FUNCTIONAL_REQUIREMENTS_BRD.md) to understand the product roadmap, functional scope, and strategic business goals.
+- **Solution Architects & Engineering Leads:** Review [02. System Architecture Overview](file:///d:/NET-Tutos/docs/SYSTEM_ARCHITECTURE_OVERVIEW.md), [05. Data Models & API Specifications](file:///d:/NET-Tutos/docs/DATA_MODELS_AND_API_SPECS.md), and [09. Microservices Architecture & Migration](file:///d:/NET-Tutos/docs/MICROSERVICES_ARCHITECTURE_AND_MIGRATION.md) to evaluate system topology, data flows, microservices boundaries, and event contracts.
+- **Software Developers (Web & Mobile):** Refer to [03. Functional Requirements (BRD)](file:///d:/NET-Tutos/docs/FUNCTIONAL_REQUIREMENTS_BRD.md) for acceptance criteria, [05. Data Models & API Specifications](file:///d:/NET-Tutos/docs/DATA_MODELS_AND_API_SPECS.md) for endpoint request/response contracts, and [09. Microservices Architecture](file:///d:/NET-Tutos/docs/MICROSERVICES_ARCHITECTURE_AND_MIGRATION.md) for inter-service communication.
+- **QA & Test Automation Engineers:** Leverage the automated test cases matrix and exception catalog in [08. Automated Testing Strategy & Test Cases](file:///d:/NET-Tutos/docs/TESTING_STRATEGY_AND_TEST_CASES.md), acceptance criteria in [03. Functional Requirements (BRD)](file:///d:/NET-Tutos/docs/FUNCTIONAL_REQUIREMENTS_BRD.md), and performance benchmarks in [04. Non-Functional Requirements (NFR)](file:///d:/NET-Tutos/docs/NON_FUNCTIONAL_REQUIREMENTS.md) to maintain the CI/CD test suites and regression pipelines.

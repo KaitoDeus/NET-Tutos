@@ -4,7 +4,7 @@ Document Type: Technical Solution Architecture Specification
 Role: Senior Business Analyst / Enterprise Solution Specialist  
 System: .NET Tutos - Comprehensive .NET Learning & Assessment Platform  
 Version: 3.0  
-Status: Approved (Extended by [09. Microservices Architecture](file:///d:/NET-Tutos/docs/09_microservices_architecture_and_migration.md) & [10. Master Roadmap](file:///d:/NET-Tutos/docs/10_project_roadmap_and_ai_memory.md))  
+Status: Approved (Extended by [09. Microservices Architecture](file:///d:/NET-Tutos/docs/MICROSERVICES_ARCHITECTURE_AND_MIGRATION.md) & [10. Master Roadmap](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md))  
 
 ---
 
