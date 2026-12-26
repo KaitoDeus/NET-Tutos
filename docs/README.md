@@ -31,8 +31,8 @@ d:\NET-Tutos\docs\
 ├── DOCKER_AND_DATABASE_SETUP.md                 # PostgreSQL 17, Npgsql EF Core 10 & Docker Compose Architecture
 ├── TESTING_STRATEGY_AND_TEST_CASES.md           # Automated Testing Strategy, Test Matrix & Exception Specs
 ├── MICROSERVICES_ARCHITECTURE_AND_MIGRATION.md  # Microservices Architecture, Service Decomposition & Strangler Fig Migration
-├── PROJECT_ROADMAP_AND_AI_MEMORY.md             # Master Roadmap, Phase 1–39 & AI Context Memory (SSOT)
-├── PROCESS_HISTORY.md                           # Chronological Process History (229 commits, Sep–Dec 2026)
+├── PROJECT_ROADMAP_AND_AI_MEMORY.md             # Master Roadmap, Phase 1–40 & AI Context Memory (SSOT)
+├── PROCESS_HISTORY.md                           # Chronological Process History (230 commits, Sep–Dec 2026)
 ├── PROJECT_FREEZE_AND_RESUMPTION_PLAYBOOK.md    # Master Project Freeze, Turnkey Control Kit & Resumption Playbook
 └── DESIGN.md                                    # Frontend Design System & Anti-AI-Slop Quality Constitution
 ```
@@ -133,7 +133,7 @@ d:\NET-Tutos\docs\
 | **Zero-Friction In-Browser Coding & SQL** | `MOD-PLAY` | `PlaygroundController.cs`, `CodeExecutionService.cs`, `SqlPlaygroundService.cs`, `CodeRunner.API`, `Index.cshtml`, `Sql.cshtml` | Microservice sandbox tests, Roslyn Scripting isolation, bounded output, SQLite read-only SQL challenges |
 | **Contextual AI Engineering Feedback** | `MOD-AI` | `AiTutorController.cs`, `AiTutorService.cs`, `AiTutorViewModels.cs` | Big-O analysis, failure diagnostics, dynamic xUnit test generation |
 | **Senior Technical Hiring Readiness** | `MOD-INT` | `InterviewController.cs`, `AiTutorService.cs`, `Mock.cshtml` | 3-dimension rubric evaluation, Speech-to-Text, radar reports |
-| **Continuous Cross-Platform Study** | `MOD-MOB` | `MobileAuthController.cs`, `MobileAiTutorController.cs`, `MobileFlashcardsController.cs`, `NET-Tutos.Mobile.Core`, `ApiService.cs` (.NET MAUI), `AtusChatPage.xaml`, `VoiceTrainingPage.xaml` | JWT Bearer verification, SSE Atus streaming, VI/EN STT + Neural TTS Voice Training, Leitner offline batch sync (`13/13 Mobile.Tests` + Integration tests) |
+| **Continuous Cross-Platform Study** | `MOD-MOB` | `MobileAuthController.cs`, `MobileAiTutorController.cs`, `MobileFlashcardsController.cs`, `NET-Tutos.Mobile.Core`, `src/Presentation/Mobile` (.NET MAUI 10), `mobile-flutter/` (Flutter/Dart v1.1.0 side-by-side) | JWT Bearer verification, SSE Atus streaming, VI/EN STT + Neural TTS Voice Training, SQL Sandbox (12 challenges), Daily Streak reminders, Leitner offline batch sync (`29/29 Mobile.Tests` + `16/16 flutter test` + Integration tests) |
 | **Learner Engagement & Retention** | `MOD-GAM` | `StreakService.cs`, `LeaderboardService.cs`, `NET-Tutos.Gamification.API` | Daily check-in tests, Level formula calculation, Gamification microservice tests |
 | **Microservice High-Compute Isolation** | `MOD-ARCH` | `NET-Tutos.CodeRunner.API`, `NET-Tutos.Gamification.API`, `NET-Tutos.AiTutor.API`, `NET-Tutos.Catalog.API`, `NET-Tutos.YarpGateway`, `NET-Tutos.AppHost` | 292 `.NET` + 5 VS Code + 9 Playwright E2E tests (306/306), 13-container Docker topology, `.NET Aspire`, Kubernetes Cert-Manager TLS Helm chart + PVCs & Grafana dashboards |
 | **Geo-IP Localization & Technical SEO** | `MOD-SEO` | `GeoIpService.cs`, `SeoMetadataService.cs`, `SeoController.cs` | VN -> `vi` / INTL -> `en`, Dynamic OG SVG, `BreadcrumbList`, `FAQPage`, IndexNow |

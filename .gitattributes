@@ -1,2 +1,3 @@
 tests/e2e/** linguist-generated=true
 extensions/vscode-atus/** linguist-generated=true
+mobile-flutter/** linguist-generated=true

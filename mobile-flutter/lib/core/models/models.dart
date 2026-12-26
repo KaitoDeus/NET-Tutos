@@ -1,0 +1,829 @@
+/// Typed DTOs matching NET-Tutos ASP.NET Core 10 Mobile BFF & SQL Sandbox JSON contracts.
+class UserProfile {
+  const UserProfile({
+    required this.id,
+    required this.username,
+    required this.email,
+    required this.fullName,
+    this.avatarUrl = '',
+    this.totalXp = 0,
+    this.level = 1,
+    this.streakDays = 0,
+    this.completedLessonsCount = 0,
+  });
+
+  final String id;
+  final String username;
+  final String email;
+  final String fullName;
+  final String avatarUrl;
+  final int totalXp;
+  final int level;
+  final int streakDays;
+  final int completedLessonsCount;
+
+  UserProfile copyWith({
+    int? totalXp,
+    int? level,
+    int? streakDays,
+    int? completedLessonsCount,
+  }) =>
+      UserProfile(
+        id: id,
+        username: username,
+        email: email,
+        fullName: fullName,
+        avatarUrl: avatarUrl,
+        totalXp: totalXp ?? this.totalXp,
+        level: level ?? this.level,
+        streakDays: streakDays ?? this.streakDays,
+        completedLessonsCount: completedLessonsCount ?? this.completedLessonsCount,
+      );
+
+  factory UserProfile.fromJson(Map<String, dynamic> json) => UserProfile(
+        id: '${json['id'] ?? ''}',
+        username: '${json['username'] ?? ''}',
+        email: '${json['email'] ?? ''}',
+        fullName: '${json['fullName'] ?? json['username'] ?? ''}',
+        avatarUrl: '${json['avatarUrl'] ?? ''}',
+        totalXp: _asInt(json['totalXp']),
+        level: _asInt(json['level'], 1),
+        streakDays: _asInt(json['streakDays']),
+        completedLessonsCount: _asInt(json['completedLessonsCount']),
+      );
+}
+
+class AuthResult {
+  const AuthResult({
+    required this.isSuccess,
+    required this.message,
+    this.token,
+    this.user,
+  });
+
+  final bool isSuccess;
+  final String message;
+  final String? token;
+  final UserProfile? user;
+
+  factory AuthResult.fromJson(Map<String, dynamic> json) => AuthResult(
+        isSuccess: json['isSuccess'] == true,
+        message: '${json['message'] ?? ''}',
+        token: json['token']?.toString(),
+        user: json['user'] is Map<String, dynamic>
+            ? UserProfile.fromJson(json['user'] as Map<String, dynamic>)
+            : null,
+      );
+}
+
+class CategoryItem {
+  const CategoryItem({
+    required this.id,
+    required this.name,
+    required this.slug,
+    this.description = '',
+    this.badgeColor = 'primary',
+    this.iconClass = 'bi-book',
+    this.tutorialCount = 0,
+  });
+
+  final int id;
+  final String name;
+  final String slug;
+  final String description;
+  final String badgeColor;
+  final String iconClass;
+  final int tutorialCount;
+
+  String get shortCode {
+    final s = slug.toLowerCase();
+    if (s.contains('co-ban') || s.contains('basic')) return 'C#';
+    if (s.contains('oop')) return 'OOP';
+    if (s.contains('dsa') || s.contains('leetcode')) return 'DSA';
+    if (s.contains('pattern') || s.contains('architecture')) return 'ARCH';
+    if (s.contains('entity') || s.contains('ef')) return 'EF';
+    if (s.contains('aspnet') || s.contains('api')) return 'API';
+    if (s.contains('micro')) return 'DIST';
+    if (s.contains('perf') || s.contains('devops')) return 'CLR';
+    return '.NET';
+  }
+
+  factory CategoryItem.fromJson(Map<String, dynamic> json) => CategoryItem(
+        id: _asInt(json['id']),
+        name: '${json['name'] ?? ''}',
+        slug: '${json['slug'] ?? ''}',
+        description: '${json['description'] ?? ''}',
+        badgeColor: '${json['badgeColor'] ?? 'primary'}',
+        iconClass: '${json['iconClass'] ?? 'bi-book'}',
+        tutorialCount: _asInt(json['tutorialCount']),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'slug': slug,
+        'description': description,
+        'badgeColor': badgeColor,
+        'iconClass': iconClass,
+        'tutorialCount': tutorialCount,
+      };
+}
+
+class TutorialSummary {
+  const TutorialSummary({
+    required this.id,
+    required this.title,
+    required this.slug,
+    this.summary = '',
+    this.estimatedReadingMinutes = 5,
+    this.difficulty = 'Beginner',
+    this.categoryId = 0,
+    this.categoryName = '',
+    this.orderIndex = 0,
+    this.viewCount = 0,
+    this.isCompleted = false,
+  });
+
+  final int id;
+  final String title;
+  final String slug;
+  final String summary;
+  final int estimatedReadingMinutes;
+  final String difficulty;
+  final int categoryId;
+  final String categoryName;
+  final int orderIndex;
+  final int viewCount;
+  final bool isCompleted;
+
+  factory TutorialSummary.fromJson(Map<String, dynamic> json) => TutorialSummary(
+        id: _asInt(json['id']),
+        title: '${json['title'] ?? ''}',
+        slug: '${json['slug'] ?? ''}',
+        summary: '${json['summary'] ?? ''}',
+        estimatedReadingMinutes: _asInt(json['estimatedReadingMinutes'], 5),
+        difficulty: '${json['difficulty'] ?? 'Beginner'}',
+        categoryId: _asInt(json['categoryId']),
+        categoryName: '${json['categoryName'] ?? ''}',
+        orderIndex: _asInt(json['orderIndex']),
+        viewCount: _asInt(json['viewCount']),
+        isCompleted: json['isCompleted'] == true,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'slug': slug,
+        'summary': summary,
+        'estimatedReadingMinutes': estimatedReadingMinutes,
+        'difficulty': difficulty,
+        'categoryId': categoryId,
+        'categoryName': categoryName,
+        'orderIndex': orderIndex,
+        'viewCount': viewCount,
+        'isCompleted': isCompleted,
+      };
+}
+
+class QuizQuestionItem {
+  const QuizQuestionItem({
+    required this.id,
+    required this.questionText,
+    required this.optionA,
+    required this.optionB,
+    required this.optionC,
+    required this.optionD,
+    required this.correctOption,
+    this.explanation = '',
+  });
+
+  final int id;
+  final String questionText;
+  final String optionA;
+  final String optionB;
+  final String optionC;
+  final String optionD;
+  final String correctOption;
+  final String explanation;
+
+  factory QuizQuestionItem.fromJson(Map<String, dynamic> json) => QuizQuestionItem(
+        id: _asInt(json['id']),
+        questionText: '${json['questionText'] ?? ''}',
+        optionA: '${json['optionA'] ?? ''}',
+        optionB: '${json['optionB'] ?? ''}',
+        optionC: '${json['optionC'] ?? ''}',
+        optionD: '${json['optionD'] ?? ''}',
+        correctOption: '${json['correctOption'] ?? 'A'}',
+        explanation: '${json['explanation'] ?? ''}',
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'questionText': questionText,
+        'optionA': optionA,
+        'optionB': optionB,
+        'optionC': optionC,
+        'optionD': optionD,
+        'correctOption': correctOption,
+        'explanation': explanation,
+      };
+}
+
+class TutorialDetail {
+  const TutorialDetail({
+    required this.id,
+    required this.title,
+    required this.slug,
+    this.summary = '',
+    this.contentMarkdown = '',
+    this.estimatedReadingMinutes = 5,
+    this.difficulty = 'Beginner',
+    this.categoryId = 0,
+    this.categoryName = '',
+    this.categorySlug = '',
+    this.isCompleted = false,
+    this.previousTutorial,
+    this.nextTutorial,
+    this.quizzes = const [],
+  });
+
+  final int id;
+  final String title;
+  final String slug;
+  final String summary;
+  final String contentMarkdown;
+  final int estimatedReadingMinutes;
+  final String difficulty;
+  final int categoryId;
+  final String categoryName;
+  final String categorySlug;
+  final bool isCompleted;
+  final TutorialSummary? previousTutorial;
+  final TutorialSummary? nextTutorial;
+  final List<QuizQuestionItem> quizzes;
+
+  TutorialDetail copyWith({bool? isCompleted}) => TutorialDetail(
+        id: id,
+        title: title,
+        slug: slug,
+        summary: summary,
+        contentMarkdown: contentMarkdown,
+        estimatedReadingMinutes: estimatedReadingMinutes,
+        difficulty: difficulty,
+        categoryId: categoryId,
+        categoryName: categoryName,
+        categorySlug: categorySlug,
+        isCompleted: isCompleted ?? this.isCompleted,
+        previousTutorial: previousTutorial,
+        nextTutorial: nextTutorial,
+        quizzes: quizzes,
+      );
+
+  factory TutorialDetail.fromJson(Map<String, dynamic> json) => TutorialDetail(
+        id: _asInt(json['id']),
+        title: '${json['title'] ?? ''}',
+        slug: '${json['slug'] ?? ''}',
+        summary: '${json['summary'] ?? ''}',
+        contentMarkdown: '${json['contentMarkdown'] ?? ''}',
+        estimatedReadingMinutes: _asInt(json['estimatedReadingMinutes'], 5),
+        difficulty: '${json['difficulty'] ?? 'Beginner'}',
+        categoryId: _asInt(json['categoryId']),
+        categoryName: '${json['categoryName'] ?? ''}',
+        categorySlug: '${json['categorySlug'] ?? ''}',
+        isCompleted: json['isCompleted'] == true,
+        previousTutorial: json['previousTutorial'] is Map<String, dynamic>
+            ? TutorialSummary.fromJson(json['previousTutorial'] as Map<String, dynamic>)
+            : null,
+        nextTutorial: json['nextTutorial'] is Map<String, dynamic>
+            ? TutorialSummary.fromJson(json['nextTutorial'] as Map<String, dynamic>)
+            : null,
+        quizzes: (json['quizzes'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(QuizQuestionItem.fromJson)
+            .toList(),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'slug': slug,
+        'summary': summary,
+        'contentMarkdown': contentMarkdown,
+        'estimatedReadingMinutes': estimatedReadingMinutes,
+        'difficulty': difficulty,
+        'categoryId': categoryId,
+        'categoryName': categoryName,
+        'categorySlug': categorySlug,
+        'isCompleted': isCompleted,
+        'previousTutorial': previousTutorial?.toJson(),
+        'nextTutorial': nextTutorial?.toJson(),
+        'quizzes': quizzes.map((q) => q.toJson()).toList(),
+      };
+}
+
+class CompleteLessonResult {
+  const CompleteLessonResult({
+    required this.isSuccess,
+    required this.message,
+    this.isCompleted = false,
+    this.xpEarned = 0,
+    this.totalXp = 0,
+    this.streakDays = 0,
+  });
+
+  final bool isSuccess;
+  final String message;
+  final bool isCompleted;
+  final int xpEarned;
+  final int totalXp;
+  final int streakDays;
+
+  factory CompleteLessonResult.fromJson(Map<String, dynamic> json) => CompleteLessonResult(
+        isSuccess: json['isSuccess'] == true,
+        message: '${json['message'] ?? ''}',
+        isCompleted: json['isCompleted'] == true,
+        xpEarned: _asInt(json['xpEarned']),
+        totalXp: _asInt(json['totalXp']),
+        streakDays: _asInt(json['streakDays']),
+      );
+}
+
+class RoadmapModule {
+  const RoadmapModule({
+    required this.moduleNumber,
+    required this.title,
+    this.description = '',
+    this.totalLessons = 0,
+    this.completedLessons = 0,
+    this.lessons = const [],
+  });
+
+  final int moduleNumber;
+  final String title;
+  final String description;
+  final int totalLessons;
+  final int completedLessons;
+  final List<TutorialSummary> lessons;
+
+  double get progressRatio => totalLessons > 0 ? completedLessons / totalLessons : 0;
+
+  factory RoadmapModule.fromJson(Map<String, dynamic> json) => RoadmapModule(
+        moduleNumber: _asInt(json['moduleNumber']),
+        title: '${json['title'] ?? ''}',
+        description: '${json['description'] ?? ''}',
+        totalLessons: _asInt(json['totalLessons']),
+        completedLessons: _asInt(json['completedLessons']),
+        lessons: (json['lessons'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(TutorialSummary.fromJson)
+            .toList(),
+      );
+}
+
+class StreakInfo {
+  const StreakInfo({
+    this.currentStreak = 0,
+    this.longestStreak = 0,
+    this.isActiveToday = false,
+    this.lastActivityDate,
+    this.last7DaysActive = const [],
+  });
+
+  final int currentStreak;
+  final int longestStreak;
+  final bool isActiveToday;
+  final DateTime? lastActivityDate;
+  final List<bool> last7DaysActive;
+
+  factory StreakInfo.fromJson(Map<String, dynamic> json) => StreakInfo(
+        currentStreak: _asInt(json['currentStreak']),
+        longestStreak: _asInt(json['longestStreak']),
+        isActiveToday: json['isActiveToday'] == true,
+        lastActivityDate: _asDateTime(json['lastActivityDate']),
+        last7DaysActive: (json['last7DaysActive'] as List<dynamic>? ?? [])
+            .map((e) => e == true)
+            .toList(),
+      );
+}
+
+class FlashcardTopicItem {
+  const FlashcardTopicItem({
+    required this.topic,
+    required this.name,
+    this.description = '',
+    this.colorClass = '#512BD4',
+    this.totalCards = 0,
+    this.masteredCards = 0,
+  });
+
+  final String topic;
+  final String name;
+  final String description;
+  final String colorClass;
+  final int totalCards;
+  final int masteredCards;
+
+  factory FlashcardTopicItem.fromJson(Map<String, dynamic> json) => FlashcardTopicItem(
+        topic: '${json['topic'] ?? ''}',
+        name: '${json['name'] ?? ''}',
+        description: '${json['description'] ?? ''}',
+        colorClass: '${json['colorClass'] ?? '#512BD4'}',
+        totalCards: _asInt(json['totalCards']),
+        masteredCards: _asInt(json['masteredCards']),
+      );
+}
+
+class FlashcardItem {
+  FlashcardItem({
+    required this.id,
+    required this.slug,
+    required this.topic,
+    this.topicName = '',
+    this.difficulty = 'Beginner',
+    required this.questionVi,
+    this.questionEn = '',
+    required this.answerMarkdownVi,
+    this.answerMarkdownEn = '',
+    this.interviewTipVi = '',
+    this.interviewTipEn = '',
+    this.orderIndex = 0,
+    this.boxLevel = 1,
+    this.isMastered = false,
+    this.reviewCount = 0,
+    this.nextReviewDate,
+    this.isDue = true,
+  });
+
+  final int id;
+  final String slug;
+  final String topic;
+  final String topicName;
+  final String difficulty;
+  final String questionVi;
+  final String questionEn;
+  final String answerMarkdownVi;
+  final String answerMarkdownEn;
+  final String interviewTipVi;
+  final String interviewTipEn;
+  final int orderIndex;
+  int boxLevel;
+  bool isMastered;
+  int reviewCount;
+  DateTime? nextReviewDate;
+  bool isDue;
+
+  String activeQuestion(bool isEn) => (isEn && questionEn.trim().isNotEmpty) ? questionEn : questionVi;
+  String activeAnswer(bool isEn) => (isEn && answerMarkdownEn.trim().isNotEmpty) ? answerMarkdownEn : answerMarkdownVi;
+  String activeTip(bool isEn) => (isEn && interviewTipEn.trim().isNotEmpty) ? interviewTipEn : interviewTipVi;
+
+  factory FlashcardItem.fromJson(Map<String, dynamic> json) => FlashcardItem(
+        id: _asInt(json['id']),
+        slug: '${json['slug'] ?? ''}',
+        topic: '${json['topic'] ?? ''}',
+        topicName: '${json['topicName'] ?? ''}',
+        difficulty: '${json['difficulty'] ?? 'Beginner'}',
+        questionVi: '${json['questionVi'] ?? ''}',
+        questionEn: '${json['questionEn'] ?? ''}',
+        answerMarkdownVi: '${json['answerMarkdownVi'] ?? ''}',
+        answerMarkdownEn: '${json['answerMarkdownEn'] ?? ''}',
+        interviewTipVi: '${json['interviewTipVi'] ?? ''}',
+        interviewTipEn: '${json['interviewTipEn'] ?? ''}',
+        orderIndex: _asInt(json['orderIndex']),
+        boxLevel: _asInt(json['boxLevel'], 1),
+        isMastered: json['isMastered'] == true,
+        reviewCount: _asInt(json['reviewCount']),
+        nextReviewDate: _asDateTime(json['nextReviewDate']),
+        isDue: json['isDue'] != false,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'slug': slug,
+        'topic': topic,
+        'topicName': topicName,
+        'difficulty': difficulty,
+        'questionVi': questionVi,
+        'questionEn': questionEn,
+        'answerMarkdownVi': answerMarkdownVi,
+        'answerMarkdownEn': answerMarkdownEn,
+        'interviewTipVi': interviewTipVi,
+        'interviewTipEn': interviewTipEn,
+        'orderIndex': orderIndex,
+        'boxLevel': boxLevel,
+        'isMastered': isMastered,
+        'reviewCount': reviewCount,
+        'nextReviewDate': nextReviewDate?.toUtc().toIso8601String(),
+        'isDue': isDue,
+      };
+}
+
+class QueuedFlashcardReview {
+  const QueuedFlashcardReview({
+    required this.clientReviewId,
+    required this.flashcardId,
+    required this.rating,
+    required this.reviewedAtUtc,
+  });
+
+  final String clientReviewId;
+  final int flashcardId;
+  final int rating;
+  final DateTime reviewedAtUtc;
+
+  factory QueuedFlashcardReview.fromJson(Map<String, dynamic> json) => QueuedFlashcardReview(
+        clientReviewId: '${json['clientReviewId'] ?? ''}',
+        flashcardId: _asInt(json['flashcardId']),
+        rating: _asInt(json['rating'], 3),
+        reviewedAtUtc: _asDateTime(json['reviewedAtUtc']) ?? DateTime.now().toUtc(),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'clientReviewId': clientReviewId,
+        'flashcardId': flashcardId,
+        'rating': rating,
+        'reviewedAtUtc': reviewedAtUtc.toUtc().toIso8601String(),
+      };
+}
+
+class FlashcardReviewResult {
+  const FlashcardReviewResult({
+    required this.isSuccess,
+    required this.message,
+    this.newBoxLevel = 1,
+    this.xpEarned = 0,
+    this.totalXp = 0,
+    this.streakDays = 0,
+    this.isMastered = false,
+    this.nextReviewDate,
+    this.queuedOffline = false,
+  });
+
+  final bool isSuccess;
+  final String message;
+  final int newBoxLevel;
+  final int xpEarned;
+  final int totalXp;
+  final int streakDays;
+  final bool isMastered;
+  final DateTime? nextReviewDate;
+  final bool queuedOffline;
+
+  factory FlashcardReviewResult.fromJson(Map<String, dynamic> json) => FlashcardReviewResult(
+        isSuccess: json['isSuccess'] == true,
+        message: '${json['message'] ?? ''}',
+        newBoxLevel: _asInt(json['newBoxLevel'], 1),
+        xpEarned: _asInt(json['xpEarned']),
+        totalXp: _asInt(json['totalXp']),
+        streakDays: _asInt(json['streakDays']),
+        isMastered: json['isMastered'] == true,
+        nextReviewDate: _asDateTime(json['nextReviewDate']),
+      );
+}
+
+class BatchFlashcardReviewResponse {
+  const BatchFlashcardReviewResponse({
+    required this.isSuccess,
+    required this.message,
+    this.processedCount = 0,
+    this.duplicateSkippedCount = 0,
+    this.totalXpEarned = 0,
+    this.totalXp = 0,
+    this.streakDays = 0,
+  });
+
+  final bool isSuccess;
+  final String message;
+  final int processedCount;
+  final int duplicateSkippedCount;
+  final int totalXpEarned;
+  final int totalXp;
+  final int streakDays;
+
+  factory BatchFlashcardReviewResponse.fromJson(Map<String, dynamic> json) => BatchFlashcardReviewResponse(
+        isSuccess: json['isSuccess'] == true,
+        message: '${json['message'] ?? ''}',
+        processedCount: _asInt(json['processedCount']),
+        duplicateSkippedCount: _asInt(json['duplicateSkippedCount']),
+        totalXpEarned: _asInt(json['totalXpEarned']),
+        totalXp: _asInt(json['totalXp']),
+        streakDays: _asInt(json['streakDays']),
+      );
+}
+
+class AtusConversationSummary {
+  const AtusConversationSummary({
+    required this.id,
+    required this.title,
+    this.updatedAt,
+  });
+
+  final String id;
+  final String title;
+  final DateTime? updatedAt;
+
+  factory AtusConversationSummary.fromJson(Map<String, dynamic> json) => AtusConversationSummary(
+        id: '${json['id'] ?? ''}',
+        title: '${json['title'] ?? 'Atus Session'}',
+        updatedAt: _asDateTime(json['updatedAt'] ?? json['createdAt']),
+      );
+}
+
+class AtusChatMessage {
+  AtusChatMessage({
+    required this.role,
+    required this.content,
+    this.isStreaming = false,
+  });
+
+  final String role;
+  String content;
+  bool isStreaming;
+
+  bool get isUser => role.toLowerCase() == 'user';
+}
+
+enum AtusStreamEventType { init, chunk, done, error }
+
+class AtusStreamEvent {
+  const AtusStreamEvent({
+    required this.type,
+    this.text = '',
+    this.conversationId,
+    this.title = '',
+    this.persisted = false,
+    this.message = '',
+  });
+
+  final AtusStreamEventType type;
+  final String text;
+  final String? conversationId;
+  final String title;
+  final bool persisted;
+  final String message;
+}
+
+class VoiceEvaluationResult {
+  const VoiceEvaluationResult({
+    required this.isSuccess,
+    this.overallScore = 0,
+    this.technicalAccuracyScore = 0,
+    this.clarityStructureScore = 0,
+    this.depthPracticalScore = 0,
+    this.performanceRating = '',
+    this.feedback = '',
+    this.strengths = const [],
+    this.missingPoints = const [],
+    this.followUpQuestion = '',
+    this.spokenSummary = '',
+  });
+
+  final bool isSuccess;
+  final int overallScore;
+  final int technicalAccuracyScore;
+  final int clarityStructureScore;
+  final int depthPracticalScore;
+  final String performanceRating;
+  final String feedback;
+  final List<String> strengths;
+  final List<String> missingPoints;
+  final String followUpQuestion;
+  final String spokenSummary;
+
+  factory VoiceEvaluationResult.fromJson(Map<String, dynamic> json) => VoiceEvaluationResult(
+        isSuccess: json['isSuccess'] == true,
+        overallScore: _asInt(json['overallScore']),
+        technicalAccuracyScore: _asInt(json['technicalAccuracyScore']),
+        clarityStructureScore: _asInt(json['clarityStructureScore']),
+        depthPracticalScore: _asInt(json['depthPracticalScore']),
+        performanceRating: '${json['performanceRating'] ?? ''}',
+        feedback: '${json['feedback'] ?? ''}',
+        strengths: (json['strengths'] as List<dynamic>? ?? []).map((e) => '$e').toList(),
+        missingPoints: (json['missingPoints'] as List<dynamic>? ?? []).map((e) => '$e').toList(),
+        followUpQuestion: '${json['followUpQuestion'] ?? ''}',
+        spokenSummary: '${json['spokenSummary'] ?? ''}',
+      );
+}
+
+class SqlTableSchemaItem {
+  const SqlTableSchemaItem({
+    required this.tableName,
+    required this.columns,
+  });
+
+  final String tableName;
+  final List<String> columns;
+
+  factory SqlTableSchemaItem.fromJson(Map<String, dynamic> json) => SqlTableSchemaItem(
+        tableName: '${json['tableName'] ?? ''}',
+        columns: (json['columns'] as List<dynamic>? ?? []).map((e) => '$e').toList(),
+      );
+}
+
+class SqlChallengeItem {
+  const SqlChallengeItem({
+    required this.id,
+    required this.slug,
+    required this.titleVi,
+    required this.titleEn,
+    required this.difficulty,
+    required this.promptVi,
+    required this.promptEn,
+    required this.hintVi,
+    required this.hintEn,
+    required this.starterQuery,
+  });
+
+  final int id;
+  final String slug;
+  final String titleVi;
+  final String titleEn;
+  final String difficulty;
+  final String promptVi;
+  final String promptEn;
+  final String hintVi;
+  final String hintEn;
+  final String starterQuery;
+
+  String displayTitle(bool isEn) => isEn && titleEn.isNotEmpty ? titleEn : titleVi;
+  String displayPrompt(bool isEn) => isEn && promptEn.isNotEmpty ? promptEn : promptVi;
+  String displayHint(bool isEn) => isEn && hintEn.isNotEmpty ? hintEn : hintVi;
+
+  factory SqlChallengeItem.fromJson(Map<String, dynamic> json) => SqlChallengeItem(
+        id: _asInt(json['id']),
+        slug: '${json['slug'] ?? ''}',
+        titleVi: '${json['titleVi'] ?? ''}',
+        titleEn: '${json['titleEn'] ?? ''}',
+        difficulty: '${json['difficulty'] ?? 'Beginner'}',
+        promptVi: '${json['promptVi'] ?? ''}',
+        promptEn: '${json['promptEn'] ?? ''}',
+        hintVi: '${json['hintVi'] ?? ''}',
+        hintEn: '${json['hintEn'] ?? ''}',
+        starterQuery: '${json['starterQuery'] ?? ''}',
+      );
+}
+
+class SqlExecutionResult {
+  const SqlExecutionResult({
+    required this.isSuccess,
+    this.error,
+    this.columns = const [],
+    this.rows = const [],
+    this.rowCount = 0,
+    this.truncated = false,
+    this.executionTimeMs = 0,
+    this.challengePassed,
+    this.challengeMessage,
+  });
+
+  final bool isSuccess;
+  final String? error;
+  final List<String> columns;
+  final List<List<String>> rows;
+  final int rowCount;
+  final bool truncated;
+  final int executionTimeMs;
+  final bool? challengePassed;
+  final String? challengeMessage;
+
+  factory SqlExecutionResult.fromJson(Map<String, dynamic> json) => SqlExecutionResult(
+        isSuccess: json['isSuccess'] == true,
+        error: json['error']?.toString(),
+        columns: (json['columns'] as List<dynamic>? ?? []).map((e) => '$e').toList(),
+        rows: (json['rows'] as List<dynamic>? ?? [])
+            .whereType<List<dynamic>>()
+            .map((row) => row.map((cell) => '$cell').toList())
+            .toList(),
+        rowCount: _asInt(json['rowCount']),
+        truncated: json['truncated'] == true,
+        executionTimeMs: _asInt(json['executionTimeMs']),
+        challengePassed: json['challengePassed'] is bool ? json['challengePassed'] as bool : null,
+        challengeMessage: json['challengeMessage']?.toString(),
+      );
+}
+
+class ApiConnectionCheckResult {
+  const ApiConnectionCheckResult({
+    required this.isSuccess,
+    required this.elapsedMs,
+    this.categoryCount = 0,
+    this.errorMessage,
+  });
+
+  final bool isSuccess;
+  final int elapsedMs;
+  final int categoryCount;
+  final String? errorMessage;
+}
+
+int _asInt(dynamic value, [int fallback = 0]) {
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  if (value is String) return int.tryParse(value) ?? fallback;
+  return fallback;
+}
+
+DateTime? _asDateTime(dynamic value) {
+  if (value == null) return null;
+  if (value is DateTime) return value;
+  return DateTime.tryParse('$value');
+}

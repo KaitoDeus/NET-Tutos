@@ -1,0 +1,590 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
+import '../endpoints/mobile_endpoint_resolver.dart';
+import '../models/models.dart';
+import 'atus_sse_parser.dart';
+import 'offline_flashcard_store.dart';
+import 'offline_tutorial_store.dart';
+import 'tts_cache_service.dart';
+
+/// Unified API client covering all verified NET-Tutos Mobile BFF & SQL Sandbox endpoints.
+class NetTutosApiClient {
+  NetTutosApiClient({
+    http.Client? httpClient,
+    FlutterSecureStorage? secureStorage,
+    required String initialBaseUrl,
+    required String initialLanguage,
+  })  : _client = httpClient ?? http.Client(),
+        _secureStorage = secureStorage ?? const FlutterSecureStorage(),
+        baseUrl = initialBaseUrl,
+        language = initialLanguage;
+
+  static const String _tokenStorageKey = 'net_tutos_mobile_token';
+
+  final http.Client _client;
+  final FlutterSecureStorage _secureStorage;
+
+  String baseUrl;
+  String language;
+  String? currentToken;
+  UserProfile? currentUser;
+
+  bool lastCallUsedCache = false;
+  String? lastErrorMessage;
+
+  OfflineTutorialStore? _tutorialStoreVi;
+  OfflineTutorialStore? _tutorialStoreEn;
+  OfflineFlashcardStore? _flashcardStore;
+  TtsCacheService? _ttsCache;
+
+  bool get isAuthenticated => currentToken != null && currentToken!.isNotEmpty;
+
+  Future<void> hydrateToken() async {
+    try {
+      currentToken = await _secureStorage.read(key: _tokenStorageKey);
+    } catch (_) {
+      currentToken = null;
+    }
+  }
+
+  Future<void> _setToken(String? token) async {
+    currentToken = token;
+    try {
+      if (token == null || token.isEmpty) {
+        await _secureStorage.delete(key: _tokenStorageKey);
+      } else {
+        await _secureStorage.write(key: _tokenStorageKey, value: token);
+      }
+    } catch (_) {
+      // Ignore secure storage issues in headless test environments.
+    }
+  }
+
+  Future<void> logout() async {
+    await _setToken(null);
+    currentUser = null;
+  }
+
+  Map<String, String> _headers({bool json = false}) => {
+        if (json) 'Content-Type': 'application/json',
+        'Accept-Language': language,
+        if (isAuthenticated) 'Authorization': 'Bearer $currentToken',
+      };
+
+  Future<OfflineTutorialStore> _tutorialStore() async {
+    final appDir = await getApplicationDocumentsDirectory();
+    if (language == 'en') {
+      return _tutorialStoreEn ??=
+          OfflineTutorialStore(Directory('${appDir.path}${Platform.pathSeparator}offline_tutorials_en'));
+    }
+    return _tutorialStoreVi ??=
+        OfflineTutorialStore(Directory('${appDir.path}${Platform.pathSeparator}offline_tutorials'));
+  }
+
+  Future<OfflineFlashcardStore> getFlashcardStore() async {
+    if (_flashcardStore != null) return _flashcardStore!;
+    final appDir = await getApplicationDocumentsDirectory();
+    return _flashcardStore =
+        OfflineFlashcardStore(Directory('${appDir.path}${Platform.pathSeparator}offline_flashcards'));
+  }
+
+  Future<TtsCacheService> getTtsCache() async {
+    if (_ttsCache != null) return _ttsCache!;
+    final cacheDir = await getTemporaryDirectory();
+    return _ttsCache = TtsCacheService(
+      client: _client,
+      cacheDirectory: Directory('${cacheDir.path}${Platform.pathSeparator}neural_tts'),
+      baseUrlProvider: () => baseUrl,
+    );
+  }
+
+  Future<ApiConnectionCheckResult> testConnection() async {
+    final sw = Stopwatch()..start();
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'categories', {'culture': language});
+      final response = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 5));
+      sw.stop();
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        return ApiConnectionCheckResult(
+          isSuccess: false,
+          elapsedMs: sw.elapsedMilliseconds,
+          errorMessage: 'HTTP ${response.statusCode}',
+        );
+      }
+      final list = jsonDecode(response.body);
+      return ApiConnectionCheckResult(
+        isSuccess: true,
+        elapsedMs: sw.elapsedMilliseconds,
+        categoryCount: list is List ? list.length : 0,
+      );
+    } catch (e) {
+      sw.stop();
+      return ApiConnectionCheckResult(
+        isSuccess: false,
+        elapsedMs: sw.elapsedMilliseconds,
+        errorMessage: e.toString(),
+      );
+    }
+  }
+
+  Future<AuthResult> login(String usernameOrEmail, String password) async {
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'auth/login');
+      final res = await _client
+          .post(
+            uri,
+            headers: _headers(json: true),
+            body: jsonEncode({'usernameOrEmail': usernameOrEmail, 'password': password}),
+          )
+          .timeout(const Duration(seconds: 20));
+      final body = jsonDecode(res.body) as Map<String, dynamic>;
+      final auth = AuthResult.fromJson(body);
+      if (auth.isSuccess && auth.token != null && auth.token!.isNotEmpty) {
+        await _setToken(auth.token);
+        currentUser = auth.user;
+      }
+      return auth;
+    } catch (e) {
+      return AuthResult(isSuccess: false, message: e.toString());
+    }
+  }
+
+  Future<AuthResult> register(String username, String email, String password, String fullName) async {
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'auth/register');
+      final res = await _client
+          .post(
+            uri,
+            headers: _headers(json: true),
+            body: jsonEncode({
+              'username': username,
+              'email': email,
+              'password': password,
+              'fullName': fullName,
+            }),
+          )
+          .timeout(const Duration(seconds: 20));
+      final body = jsonDecode(res.body) as Map<String, dynamic>;
+      final auth = AuthResult.fromJson(body);
+      if (auth.isSuccess && auth.token != null && auth.token!.isNotEmpty) {
+        await _setToken(auth.token);
+        currentUser = auth.user;
+      }
+      return auth;
+    } catch (e) {
+      return AuthResult(isSuccess: false, message: e.toString());
+    }
+  }
+
+  Future<UserProfile?> getProfile() async {
+    if (!isAuthenticated) return null;
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'auth/profile');
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+      if (res.statusCode < 200 || res.statusCode >= 300) return null;
+      final profile = UserProfile.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+      currentUser = profile;
+      return profile;
+    } catch (_) {
+      return currentUser;
+    }
+  }
+
+  Future<StreakInfo?> getStreak() async {
+    if (!isAuthenticated) return null;
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'streak');
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+      if (res.statusCode < 200 || res.statusCode >= 300) return null;
+      return StreakInfo.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<List<CategoryItem>> getCategories() async {
+    lastCallUsedCache = false;
+    lastErrorMessage = null;
+    final store = await _tutorialStore();
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'categories', {'culture': language});
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        final items = (jsonDecode(res.body) as List<dynamic>)
+            .whereType<Map<String, dynamic>>()
+            .map(CategoryItem.fromJson)
+            .toList();
+        await store.saveCategories(items);
+        return items;
+      }
+      lastErrorMessage = 'HTTP ${res.statusCode}';
+    } catch (e) {
+      lastErrorMessage = e.toString();
+    }
+
+    final cached = await store.loadCategories();
+    if (cached.isNotEmpty) lastCallUsedCache = true;
+    return cached;
+  }
+
+  Future<List<TutorialSummary>> getTutorials({
+    String? category,
+    String? search,
+    int page = 1,
+    int pageSize = 120,
+  }) async {
+    lastCallUsedCache = false;
+    lastErrorMessage = null;
+    final store = await _tutorialStore();
+    final query = <String, String>{
+      'culture': language,
+      if (category != null && category.trim().isNotEmpty) 'category': category.trim(),
+      if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+      if (page > 1) 'page': '$page',
+      'pageSize': '$pageSize',
+    };
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'tutorials', query);
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 15));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        final items = (jsonDecode(res.body) as List<dynamic>)
+            .whereType<Map<String, dynamic>>()
+            .map(TutorialSummary.fromJson)
+            .toList();
+        await store.saveTutorials(items, mergeWithExisting: true);
+        return items;
+      }
+      lastErrorMessage = 'HTTP ${res.statusCode}';
+    } catch (e) {
+      lastErrorMessage = e.toString();
+    }
+
+    final cached = await store.loadTutorials(category: category, search: search);
+    if (cached.isNotEmpty) lastCallUsedCache = true;
+    return cached;
+  }
+
+  Future<TutorialDetail?> getTutorialDetail(String slug) async {
+    lastCallUsedCache = false;
+    lastErrorMessage = null;
+    final store = await _tutorialStore();
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(
+        baseUrl,
+        'tutorials/${Uri.encodeComponent(slug)}',
+        {'culture': language},
+      );
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 15));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        final detail = TutorialDetail.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+        await store.saveTutorialDetail(detail);
+        return detail;
+      }
+      lastErrorMessage = 'HTTP ${res.statusCode}';
+    } catch (e) {
+      lastErrorMessage = e.toString();
+    }
+
+    final cached = await store.loadTutorialDetail(slug);
+    if (cached != null) lastCallUsedCache = true;
+    return cached;
+  }
+
+  Future<CompleteLessonResult> toggleCompleteTutorial(int tutorialId) async {
+    if (!isAuthenticated) {
+      return CompleteLessonResult(
+        isSuccess: false,
+        message: language == 'en'
+            ? 'Please sign in to save your lesson progress.'
+            : 'Vui lòng đăng nhập để lưu tiến độ bài học.',
+      );
+    }
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'tutorials/complete');
+      final res = await _client
+          .post(uri, headers: _headers(json: true), body: jsonEncode({'tutorialId': tutorialId}))
+          .timeout(const Duration(seconds: 15));
+      final parsed = CompleteLessonResult.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+      if (parsed.isSuccess && currentUser != null) {
+        currentUser = currentUser!.copyWith(totalXp: parsed.totalXp, streakDays: parsed.streakDays);
+      }
+      return parsed;
+    } catch (e) {
+      return CompleteLessonResult(isSuccess: false, message: e.toString());
+    }
+  }
+
+  Future<List<RoadmapModule>> getRoadmap() async {
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'roadmap', {'culture': language});
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 15));
+      if (res.statusCode < 200 || res.statusCode >= 300) return [];
+      return (jsonDecode(res.body) as List<dynamic>)
+          .whereType<Map<String, dynamic>>()
+          .map(RoadmapModule.fromJson)
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<List<FlashcardTopicItem>> getFlashcardTopics() async {
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'flashcards/topics');
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+      if (res.statusCode < 200 || res.statusCode >= 300) return [];
+      return (jsonDecode(res.body) as List<dynamic>)
+          .whereType<Map<String, dynamic>>()
+          .map(FlashcardTopicItem.fromJson)
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<List<FlashcardItem>> getFlashcards({
+    String? topic,
+    bool dueOnly = false,
+    int limit = 60,
+  }) async {
+    final store = await getFlashcardStore();
+    try {
+      final query = <String, String>{
+        if (topic != null && topic.trim().isNotEmpty) 'topic': topic.trim(),
+        if (dueOnly) 'dueOnly': 'true',
+        'limit': '$limit',
+      };
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'flashcards', query);
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 15));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        final items = (jsonDecode(res.body) as List<dynamic>)
+            .whereType<Map<String, dynamic>>()
+            .map(FlashcardItem.fromJson)
+            .toList();
+        if (items.isNotEmpty) {
+          await store.saveDeck(items);
+          return await store.loadDeck(topic: topic, dueOnly: dueOnly);
+        }
+      }
+    } catch (_) {
+      // Fall back to offline Leitner deck below.
+    }
+    return store.loadDeck(topic: topic, dueOnly: dueOnly);
+  }
+
+  Future<FlashcardReviewResult> reviewFlashcard(int flashcardId, int rating) async {
+    if (isAuthenticated) {
+      try {
+        final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'flashcards/review');
+        final res = await _client
+            .post(uri, headers: _headers(json: true), body: jsonEncode({'flashcardId': flashcardId, 'rating': rating}))
+            .timeout(const Duration(seconds: 12));
+        if (res.statusCode >= 200 && res.statusCode < 300) {
+          final parsed = FlashcardReviewResult.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+          if (parsed.isSuccess && currentUser != null) {
+            currentUser = currentUser!.copyWith(totalXp: parsed.totalXp, streakDays: parsed.streakDays);
+          }
+          return parsed;
+        }
+      } catch (_) {
+        // Queue locally when offline.
+      }
+    }
+
+    final store = await getFlashcardStore();
+    final outcome = await store.enqueueOfflineReview(flashcardId, rating);
+    return FlashcardReviewResult(
+      isSuccess: true,
+      queuedOffline: true,
+      newBoxLevel: outcome.newBoxLevel,
+      xpEarned: outcome.xpEarned,
+      isMastered: outcome.isMastered,
+      nextReviewDate: outcome.nextReviewUtc,
+      message: language == 'en'
+          ? 'Saved offline (+${outcome.xpEarned} XP pending, next in ${outcome.intervalDays}d)'
+          : 'Đã lưu offline (+${outcome.xpEarned} XP dự kiến, ôn sau ${outcome.intervalDays} ngày)',
+    );
+  }
+
+  Future<int> getPendingOfflineReviewCount() async => (await getFlashcardStore()).getPendingReviewCount();
+
+  Future<OfflineSyncFlushResult> syncOfflineReviews() async {
+    final store = await getFlashcardStore();
+    if (!isAuthenticated) {
+      final pending = await store.getPendingReviewCount();
+      return OfflineSyncFlushResult(
+        attempted: false,
+        isSuccess: false,
+        remainingCount: pending,
+        message: language == 'en'
+            ? 'Sign in to sync $pending pending review(s).'
+            : 'Vui lòng đăng nhập để đồng bộ $pending lượt ôn.',
+      );
+    }
+
+    final result = await store.flushPendingReviews((batch, lang) async {
+      try {
+        final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'flashcards/review/batch');
+        final res = await _client
+            .post(
+              uri,
+              headers: _headers(json: true),
+              body: jsonEncode({
+                'language': lang,
+                'reviews': batch.map((r) => r.toJson()).toList(),
+              }),
+            )
+            .timeout(const Duration(seconds: 20));
+        if (res.statusCode < 200 || res.statusCode >= 300) return null;
+        return BatchFlashcardReviewResponse.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+      } catch (_) {
+        return null;
+      }
+    }, language: language);
+
+    if (result.isSuccess && result.syncedCount > 0 && currentUser != null) {
+      currentUser = currentUser!.copyWith(totalXp: result.totalXp, streakDays: result.streakDays);
+    }
+    return result;
+  }
+
+  Stream<AtusStreamEvent> streamAtusChat(String message, {String? conversationId}) async* {
+    final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'atus/chat/stream');
+    final request = http.Request('POST', uri)
+      ..headers.addAll(_headers(json: true))
+      ..body = jsonEncode({
+        if (conversationId != null && conversationId.isNotEmpty) 'conversationId': conversationId,
+        'message': message,
+        'language': language,
+        'currentPage': 'mobile-flutter',
+      });
+
+    final response = await _client.send(request).timeout(const Duration(seconds: 45));
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      yield AtusStreamEvent(
+        type: AtusStreamEventType.error,
+        message: 'HTTP ${response.statusCode}',
+      );
+      return;
+    }
+
+    final lines = response.stream.transform(utf8.decoder).transform(const LineSplitter());
+    yield* AtusSseParser.parseLineStream(lines);
+  }
+
+  Future<List<AtusConversationSummary>> getAtusConversations() async {
+    if (!isAuthenticated) return [];
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'atus/conversations', {'lang': language});
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+      if (res.statusCode < 200 || res.statusCode >= 300) return [];
+      return (jsonDecode(res.body) as List<dynamic>)
+          .whereType<Map<String, dynamic>>()
+          .map(AtusConversationSummary.fromJson)
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<VoiceEvaluationResult> evaluateVoiceAnswer({
+    required int flashcardId,
+    required String question,
+    required String transcript,
+    String topic = '',
+    String difficulty = '',
+  }) async {
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'atus/voice-evaluate');
+      final res = await _client
+          .post(
+            uri,
+            headers: _headers(json: true),
+            body: jsonEncode({
+              'flashcardId': flashcardId,
+              'question': question,
+              'transcript': transcript,
+              'topic': topic,
+              'difficulty': difficulty,
+              'language': language,
+            }),
+          )
+          .timeout(const Duration(seconds: 30));
+      if (res.statusCode < 200 || res.statusCode >= 300) {
+        return const VoiceEvaluationResult(isSuccess: false);
+      }
+      return VoiceEvaluationResult.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+    } catch (_) {
+      return const VoiceEvaluationResult(isSuccess: false);
+    }
+  }
+
+  Future<List<SqlTableSchemaItem>> getSqlSchema() async {
+    try {
+      final uri = MobileEndpointResolver.buildRootUri(baseUrl, 'api/sql/schema');
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+      if (res.statusCode < 200 || res.statusCode >= 300) return [];
+      return (jsonDecode(res.body) as List<dynamic>)
+          .whereType<Map<String, dynamic>>()
+          .map(SqlTableSchemaItem.fromJson)
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<List<SqlChallengeItem>> getSqlChallenges() async {
+    try {
+      final uri = MobileEndpointResolver.buildRootUri(baseUrl, 'api/sql/challenges');
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+      if (res.statusCode < 200 || res.statusCode >= 300) return [];
+      return (jsonDecode(res.body) as List<dynamic>)
+          .whereType<Map<String, dynamic>>()
+          .map(SqlChallengeItem.fromJson)
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<SqlExecutionResult> executeSql(String query, {int? challengeId}) async {
+    try {
+      final uri = MobileEndpointResolver.buildRootUri(baseUrl, 'api/sql/execute');
+      final res = await _client
+          .post(
+            uri,
+            headers: _headers(json: true),
+            body: jsonEncode({
+              'query': query,
+              if (challengeId != null) 'challengeId': challengeId,
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
+      return SqlExecutionResult.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+    } catch (e) {
+      return SqlExecutionResult(isSuccess: false, error: e.toString());
+    }
+  }
+
+  Future<int> clearTempCache() async {
+    var removed = 0;
+    try {
+      final tempDir = await getTemporaryDirectory();
+      if (await tempDir.exists()) {
+        await for (final entity in tempDir.list(recursive: true)) {
+          if (entity is File) {
+            try {
+              await entity.delete();
+              removed++;
+            } catch (_) {}
+          }
+        }
+      }
+    } catch (_) {}
+    return removed;
+  }
+}

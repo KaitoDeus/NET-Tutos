@@ -2,7 +2,7 @@
 
 Document Type: Chronological Development History, Wave Log & Verified Snapshot  
 System: **NET-Tutos** — Enterprise Distributed .NET 10 & C# 14 Learning Ecosystem  
-Repository Span: **`2026-09-29` → `2026-12-26` (`229` commits on `main`)**  
+Repository Span: **`2026-09-29` → `2026-12-26` (`230` commits on `main`)**  
 Companion SSOT: [**10. Project Roadmap, Completed Phases & AI Context Memory**](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md)
 
 ---
@@ -127,18 +127,25 @@ flowchart LR
 - Shipped Mobile **`SqlSandboxPage`** (`/api/sql/schema`, `/api/sql/challenges`, `/api/sql/execute`, 12 challenges, collapsible schema, monospace query editor, horizontal result grid) and Android **Daily Streak Local Notification** (`AndroidStreakReminderService` + `StreakReminderReceiver`, `POST_NOTIFICATIONS` + `RECEIVE_BOOT_COMPLETED`, `AlarmManager.SetInexactRepeating`, live notification verified in Android 16 shade).
 - Added **`OutOfProcessWorkerPool`** (`N=2` pre-warmed disposable standby processes, strictly 1 job per OS process, `Sandbox:WorkerPoolSize` toggle) wired into `RoslynCodeRunnerEngine` & `CodeExecutionService`. Measured 16-way mixed concurrent burst wall-clock dropping from **`5090 ms` → `3111 ms` (-39%)** with `16/16` distinct PIDs, `0` orphans, and `0` leaked temp dirs.
 
+### Wave 15 — Phase 40 Side-by-Side Flutter/Dart Mobile Client (`mobile-flutter/` v1.1.0, `2026-12-26`)
+- Kept `.NET MAUI 10` (`src/Presentation/Mobile` + `NET-Tutos.Mobile.Core`) untouched side-by-side while adding `mobile-flutter/` (`applicationId = com.nettutos.mobile.flutter`, `version: 1.1.0+2`), marking `mobile-flutter/** linguist-generated=true` in `.gitattributes` to preserve GitHub C# Linguist stats.
+- Implemented strict `docs/DESIGN.md` design tokens in `lib/core/theme/app_theme.dart` (`#F8FAFC`/`#09090B`, `#FFFFFF`/`#121215`, 1px hairline `DevCard` backed by `Material`, `4–8px` radii, solid `#512BD4`, `DotBadge`), `flutter_riverpod` providers, `go_router` 4-tab `StatefulShellRoute.indexedStack`, typed DTOs (`models.dart`), `MobileEndpointResolver`, `AppStrings` VI/EN formatter, `LeitnerEngine`, atomic `OfflineTutorialStore` / `OfflineFlashcardStore`, `AtusSseParser`, `TtsCacheService`, `StreakReminderService` (`flutter_local_notifications` v18), and all 10 feature screens (`Home`, `Tutorials`, `TutorialDetail`, `Roadmap`, `Flashcards`, `AtusChat`, `VoiceTraining`, `SqlSandbox`, `Login`, `Settings`).
+- Added parallel `flutter-android` CI job in `.github/workflows/mobile-android.yml` (`flutter pub get`, `flutter analyze --no-fatal-infos`, `flutter test`, `flutter build apk --release`).
+- Fixed Android build environment & widget defects: repaired local `cmdline-tools/latest` and `platforms/android-34` (`android.jar`), disabled `kotlin.incremental` for Windows cross-drive Kotlin 2.4 stability, wrapped `DevCard` in `Material` for `SwitchListTile` ink compliance, fixed `analysis_options.yaml` (`package:flutter_lints/flutter.yaml`), awaited `loadDeck` in `api_client.dart`, removed non-uniform `borderRadius` on Markdown `blockquoteDecoration`, moved `TutorialDetail` metadata into the header `DevCard` (eliminating AppBar badge clipping) with `SafeArea(top: false)`, and localized hero stat labels (`ĐIỂM XP`, `CẤP ĐỘ`, `HOÀN THÀNH`).
+- Verified **`flutter analyze --no-fatal-infos` exit 0** (only Flutter 3.50 `material.dart` info notices), **`16/16` Flutter unit + widget smoke tests**, **`app-debug.apk` built**, and live Android 16 `emulator-5554` QA (`0` crashes in `logcat`, notification `id=4102` shown, SQL Challenge #1 pass, `HTTP 200 • 4 ms • 8 categories`, 101/101 bilingual tutorials).
+
 ---
 
-## 4. Verified Project Snapshot (as of `2026-12-26`, Phase 39)
+## 4. Verified Project Snapshot (as of `2026-12-26`, Phase 40)
 
 | Metric | Verified Value | Source |
 | :--- | :--- | :--- |
-| Total Git Commits | **229** (`2026-09-29` → `2026-12-26`) | `git rev-list --count HEAD` |
-| Solution Projects | **32** across 6 folders (`00..05`) | `NET-Tutos.slnx` |
+| Total Git Commits | **230** (`2026-09-29` → `2026-12-26`) | `git rev-list --count HEAD` |
+| Solution Projects | **32** across 6 folders (`00..05`) + **`mobile-flutter/`** (side-by-side) | `NET-Tutos.slnx`, `mobile-flutter/pubspec.yaml` |
 | Docker Compose Services | **13** (`postgres`, `redis`, `rabbitmq`, `kafka`, `coderunner`, `gamification`, `aitutor`, `catalog`, `web`, `gateway`, `prometheus`, `grafana`, `tempo`) | `docker-compose.yml` |
 | Helm Templates | **5** (`_helpers.tpl`, `infrastructure.yaml`, `microservices.yaml`, `observability.yaml`, `cert-manager.yaml`) + `dashboards/nettutos-observability.json` | `deploy/helm/nettutos/` |
 | Seeded Learning Catalog | **8** Categories, **101** Active Tutorials (**101/101** EN Markdown bodies & syllabus links), **102** Quiz Questions (VI/EN), **14** Coding Challenges (**56** Test Cases), **30** Flashcards, **12** SQL Challenges, **3** Capstone Projects, **1,000** Users | `DbInitializer`, `CurriculumExpansionSeeder`, `CurriculumQuizExpansionSeeder`, `PracticeBankExpansionSeeder`, `SqlPlaygroundService` |
-| Automated Test Suite | **356/356** passing — `.NET` **342/342** (`AiTutor 16`, `Catalog 17`, `CodeRunner 30`, `Gamification 16`, `Gateway 11`, `Integration 67`, `Mobile 29`, `Unit 156`) + VS Code `node:test` **5/5** + Playwright E2E **9/9** | `dotnet test` + `npm test` + `npx playwright test` (2026-12-26) |
+| Automated Test Suite | **372/372** passing — `.NET` **342/342** (`AiTutor 16`, `Catalog 17`, `CodeRunner 30`, `Gamification 16`, `Gateway 11`, `Integration 67`, `Mobile 29`, `Unit 156`) + **Flutter `16/16`** + VS Code `node:test` **5/5** + Playwright E2E **9/9** | `dotnet test` + `flutter test` + `npm test` + `npx playwright test` (2026-12-26) |
 | NuGet CVEs (`30/30` non-MAUI `.csproj`s) | **0** vulnerable packages (`MassTransit 8.3.7` Apache 2.0, `Npgsql 10.0.4`, `EF Core 10.0.16`, `YamlDotNet 18.1.2`) | `dotnet list ... --vulnerable --include-transitive` |
 | CSP Policy | Strict enforced nonce CSP with **`script-src-attr 'none'`** | `Program.cs` & Playwright E2E |
 
