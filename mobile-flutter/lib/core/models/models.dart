@@ -378,6 +378,15 @@ class RoadmapModule {
             .map(TutorialSummary.fromJson)
             .toList(),
       );
+
+  Map<String, dynamic> toJson() => {
+        'moduleNumber': moduleNumber,
+        'title': title,
+        'description': description,
+        'totalLessons': totalLessons,
+        'completedLessons': completedLessons,
+        'lessons': lessons.map((l) => l.toJson()).toList(),
+      };
 }
 
 class StreakInfo {
@@ -615,16 +624,49 @@ class AtusConversationSummary {
     required this.id,
     required this.title,
     this.updatedAt,
+    this.messageCount = 0,
+    this.timeGroup = '',
   });
 
   final String id;
   final String title;
   final DateTime? updatedAt;
+  final int messageCount;
+  final String timeGroup;
 
   factory AtusConversationSummary.fromJson(Map<String, dynamic> json) => AtusConversationSummary(
         id: '${json['id'] ?? ''}',
         title: '${json['title'] ?? 'Atus Session'}',
         updatedAt: _asDateTime(json['updatedAt'] ?? json['createdAt']),
+        messageCount: _asInt(json['messageCount']),
+        timeGroup: '${json['timeGroup'] ?? ''}',
+      );
+}
+
+class AtusConversationDetail {
+  const AtusConversationDetail({
+    required this.id,
+    required this.title,
+    this.isPinned = false,
+    this.updatedAt,
+    this.messages = const [],
+  });
+
+  final String id;
+  final String title;
+  final bool isPinned;
+  final DateTime? updatedAt;
+  final List<AtusChatMessage> messages;
+
+  factory AtusConversationDetail.fromJson(Map<String, dynamic> json) => AtusConversationDetail(
+        id: '${json['id'] ?? ''}',
+        title: '${json['title'] ?? 'Atus Session'}',
+        isPinned: json['isPinned'] == true,
+        updatedAt: _asDateTime(json['updatedAt'] ?? json['createdAt']),
+        messages: (json['messages'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(AtusChatMessage.fromJson)
+            .toList(),
       );
 }
 
@@ -633,13 +675,31 @@ class AtusChatMessage {
     required this.role,
     required this.content,
     this.isStreaming = false,
+    this.codeSnippet,
+    this.createdAt,
   });
 
   final String role;
   String content;
   bool isStreaming;
+  final String? codeSnippet;
+  final DateTime? createdAt;
 
   bool get isUser => role.toLowerCase() == 'user';
+
+  factory AtusChatMessage.fromJson(Map<String, dynamic> json) {
+    final snippet = json['codeSnippet']?.toString().trim();
+    final rawContent = '${json['content'] ?? ''}';
+    final combined = (snippet != null && snippet.isNotEmpty && !rawContent.contains(snippet))
+        ? '$rawContent\n\n```csharp\n$snippet\n```'
+        : rawContent;
+    return AtusChatMessage(
+      role: '${json['role'] ?? 'model'}',
+      content: combined,
+      codeSnippet: snippet,
+      createdAt: _asDateTime(json['createdAt']),
+    );
+  }
 }
 
 enum AtusStreamEventType { init, chunk, done, error }

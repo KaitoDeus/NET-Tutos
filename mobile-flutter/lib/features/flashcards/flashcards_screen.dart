@@ -18,7 +18,7 @@ class FlashcardsScreen extends ConsumerStatefulWidget {
 }
 
 class _FlashcardsScreenState extends ConsumerState<FlashcardsScreen> {
-  final AudioPlayer _audioPlayer = AudioPlayer();
+  final AudioPlayer _audioPlayer = AudioPlayer(playerId: 'flashcards_tts');
   StreamSubscription<void>? _playerCompleteSub;
 
   List<FlashcardTopicItem> _topics = const [];

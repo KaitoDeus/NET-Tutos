@@ -16,10 +16,12 @@ class NetTutosApiClient {
   NetTutosApiClient({
     http.Client? httpClient,
     FlutterSecureStorage? secureStorage,
+    Directory? storageDirectory,
     required String initialBaseUrl,
     required String initialLanguage,
   })  : _client = httpClient ?? http.Client(),
         _secureStorage = secureStorage ?? const FlutterSecureStorage(),
+        _overrideStorageDirectory = storageDirectory,
         baseUrl = initialBaseUrl,
         language = initialLanguage;
 
@@ -27,6 +29,7 @@ class NetTutosApiClient {
 
   final http.Client _client;
   final FlutterSecureStorage _secureStorage;
+  final Directory? _overrideStorageDirectory;
 
   String baseUrl;
   String language;
@@ -75,8 +78,11 @@ class NetTutosApiClient {
         if (isAuthenticated) 'Authorization': 'Bearer $currentToken',
       };
 
+  Future<Directory> _resolveAppDir() async =>
+      _overrideStorageDirectory ?? await getApplicationDocumentsDirectory();
+
   Future<OfflineTutorialStore> _tutorialStore() async {
-    final appDir = await getApplicationDocumentsDirectory();
+    final appDir = await _resolveAppDir();
     if (language == 'en') {
       return _tutorialStoreEn ??=
           OfflineTutorialStore(Directory('${appDir.path}${Platform.pathSeparator}offline_tutorials_en'));
@@ -87,14 +93,14 @@ class NetTutosApiClient {
 
   Future<OfflineFlashcardStore> getFlashcardStore() async {
     if (_flashcardStore != null) return _flashcardStore!;
-    final appDir = await getApplicationDocumentsDirectory();
+    final appDir = await _resolveAppDir();
     return _flashcardStore =
         OfflineFlashcardStore(Directory('${appDir.path}${Platform.pathSeparator}offline_flashcards'));
   }
 
   Future<TtsCacheService> getTtsCache() async {
     if (_ttsCache != null) return _ttsCache!;
-    final cacheDir = await getTemporaryDirectory();
+    final cacheDir = _overrideStorageDirectory ?? await getTemporaryDirectory();
     return _ttsCache = TtsCacheService(
       client: _client,
       cacheDirectory: Directory('${cacheDir.path}${Platform.pathSeparator}neural_tts'),
@@ -319,17 +325,28 @@ class NetTutosApiClient {
   }
 
   Future<List<RoadmapModule>> getRoadmap() async {
+    lastCallUsedCache = false;
+    lastErrorMessage = null;
+    final store = await _tutorialStore();
     try {
       final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'roadmap', {'culture': language});
       final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 15));
-      if (res.statusCode < 200 || res.statusCode >= 300) return [];
-      return (jsonDecode(res.body) as List<dynamic>)
-          .whereType<Map<String, dynamic>>()
-          .map(RoadmapModule.fromJson)
-          .toList();
-    } catch (_) {
-      return [];
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        final items = (jsonDecode(res.body) as List<dynamic>)
+            .whereType<Map<String, dynamic>>()
+            .map(RoadmapModule.fromJson)
+            .toList();
+        await store.saveRoadmap(items);
+        return items;
+      }
+      lastErrorMessage = 'HTTP ${res.statusCode}';
+    } catch (e) {
+      lastErrorMessage = e.toString();
     }
+
+    final cached = await store.loadRoadmap();
+    if (cached.isNotEmpty) lastCallUsedCache = true;
+    return cached;
   }
 
   Future<List<FlashcardTopicItem>> getFlashcardTopics() async {
@@ -488,6 +505,28 @@ class NetTutosApiClient {
           .toList();
     } catch (_) {
       return [];
+    }
+  }
+
+  Future<AtusConversationDetail?> getAtusConversationDetail(String conversationId) async {
+    if (!isAuthenticated || conversationId.trim().isEmpty) return null;
+    lastErrorMessage = null;
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(
+        baseUrl,
+        'atus/conversations/${Uri.encodeComponent(conversationId.trim())}',
+      );
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 15));
+      if (res.statusCode < 200 || res.statusCode >= 300) {
+        lastErrorMessage = 'HTTP ${res.statusCode}';
+        return null;
+      }
+      final decoded = jsonDecode(res.body);
+      if (decoded is! Map<String, dynamic>) return null;
+      return AtusConversationDetail.fromJson(decoded);
+    } catch (e) {
+      lastErrorMessage = e.toString();
+      return null;
     }
   }
 

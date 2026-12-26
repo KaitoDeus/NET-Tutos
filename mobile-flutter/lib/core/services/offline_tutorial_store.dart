@@ -11,6 +11,7 @@ class OfflineTutorialStore {
 
   File get _categoriesFile => File('${storageDirectory.path}${Platform.pathSeparator}categories.json');
   File get _tutorialsFile => File('${storageDirectory.path}${Platform.pathSeparator}tutorials.json');
+  File get _roadmapFile => File('${storageDirectory.path}${Platform.pathSeparator}roadmap.json');
   Directory get _detailsDir => Directory('${storageDirectory.path}${Platform.pathSeparator}details');
 
   Future<void> _ensureDirs() async {
@@ -121,6 +122,25 @@ class OfflineTutorialStore {
       return TutorialDetail.fromJson(decoded);
     } catch (_) {
       return null;
+    }
+  }
+
+  Future<void> saveRoadmap(List<RoadmapModule> modules) async {
+    await _atomicWrite(_roadmapFile, jsonEncode(modules.map((m) => m.toJson()).toList()));
+  }
+
+  Future<List<RoadmapModule>> loadRoadmap() async {
+    try {
+      if (!await _roadmapFile.exists()) return [];
+      final raw = await _roadmapFile.readAsString();
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
+      return decoded
+          .whereType<Map<String, dynamic>>()
+          .map(RoadmapModule.fromJson)
+          .toList();
+    } catch (_) {
+      return [];
     }
   }
 

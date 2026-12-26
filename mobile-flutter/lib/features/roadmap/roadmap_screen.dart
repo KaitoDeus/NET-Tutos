@@ -16,6 +16,7 @@ class RoadmapScreen extends ConsumerStatefulWidget {
 class _RoadmapScreenState extends ConsumerState<RoadmapScreen> {
   List<RoadmapModule> _modules = const [];
   bool _loading = true;
+  bool _usedCache = false;
   final Set<int> _expandedModules = <int>{1};
 
   @override
@@ -35,6 +36,7 @@ class _RoadmapScreenState extends ConsumerState<RoadmapScreen> {
 
     setState(() {
       _modules = modules;
+      _usedCache = api.lastCallUsedCache;
       _loading = false;
       if (_expandedModules.isEmpty && modules.isNotEmpty) {
         _expandedModules.add(modules.first.moduleNumber);
@@ -179,16 +181,51 @@ class _RoadmapScreenState extends ConsumerState<RoadmapScreen> {
         separatorBuilder: (_, __) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
           if (index == 0) {
-            return _OverallProgressCard(
-              strings: s,
-              isAuthenticated: isAuthenticated,
-              completedLessons: completedLessons,
-              totalLessons: totalLessons,
-              completedModules: completedModules,
-              totalModules: _modules.length,
-              ratio: overallRatio,
-              percentage: overallPct,
-              onSignInTap: () => context.push('/account'),
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_usedCache) ...[
+                  DevCard(
+                    color: AppTokens.warning.withAlpha(context.isDark ? 36 : 20),
+                    borderColor: AppTokens.warning.withAlpha(130),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.cloud_off_rounded, size: 16, color: AppTokens.warning),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            s.offlineBanner,
+                            style: TextStyle(fontSize: 12.5, color: context.textPrimary),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        TextButton(
+                          onPressed: () => _loadRoadmap(),
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(s.retry),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                _OverallProgressCard(
+                  strings: s,
+                  isAuthenticated: isAuthenticated,
+                  completedLessons: completedLessons,
+                  totalLessons: totalLessons,
+                  completedModules: completedModules,
+                  totalModules: _modules.length,
+                  ratio: overallRatio,
+                  percentage: overallPct,
+                  onSignInTap: () => context.push('/account'),
+                ),
+              ],
             );
           }
 

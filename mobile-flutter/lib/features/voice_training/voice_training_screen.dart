@@ -631,7 +631,11 @@ class _VoiceTrainingScreenState extends ConsumerState<VoiceTrainingScreen> {
                   )
                 : OutlinedButton.icon(
                     onPressed: _evaluating ? null : _toggleRecording,
-                    icon: const Icon(Icons.mic_none_rounded, size: 18, color: AppTokens.primary),
+                    icon: Icon(
+                      Icons.mic_none_rounded,
+                      size: 18,
+                      color: context.isDark ? const Color(0xFFB4A1F7) : AppTokens.primary,
+                    ),
                     label: Text(s.t('Bắt đầu nói (STT)', 'Start Recording')),
                   ),
           ),

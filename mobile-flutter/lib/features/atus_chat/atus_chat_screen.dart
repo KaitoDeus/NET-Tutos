@@ -20,7 +20,7 @@ class _AtusChatScreenState extends ConsumerState<AtusChatScreen>
     with SingleTickerProviderStateMixin {
   final TextEditingController _textController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-  final AudioPlayer _audioPlayer = AudioPlayer();
+  final AudioPlayer _audioPlayer = AudioPlayer(playerId: 'atus_chat_tts');
   late final AnimationController _cursorController;
 
   StreamSubscription<AtusStreamEvent>? _streamSub;
@@ -30,6 +30,7 @@ class _AtusChatScreenState extends ConsumerState<AtusChatScreen>
   String? _conversationId;
   String? _conversationTitle;
   bool _isStreaming = false;
+  bool _loadingHistory = false;
   int? _fetchingTtsIndex;
   int? _speakingIndex;
 
@@ -99,12 +100,13 @@ class _AtusChatScreenState extends ConsumerState<AtusChatScreen>
   }
 
   Future<void> _stopAudio() async {
+    if (_speakingIndex == null && _fetchingTtsIndex == null) return;
     try {
       await _audioPlayer.stop();
     } catch (_) {
       // Ignore platform audio errors when idle or in headless environments.
     }
-    if (mounted && (_speakingIndex != null || _fetchingTtsIndex != null)) {
+    if (mounted) {
       setState(() {
         _speakingIndex = null;
         _fetchingTtsIndex = null;
@@ -294,6 +296,51 @@ class _AtusChatScreenState extends ConsumerState<AtusChatScreen>
     });
   }
 
+  Future<void> _loadSavedConversation(AtusConversationSummary item) async {
+    final s = ref.read(stringsProvider);
+    final api = ref.read(apiClientProvider);
+
+    await _streamSub?.cancel();
+    _streamSub = null;
+    await _stopAudio();
+    if (!mounted) return;
+
+    setState(() {
+      _conversationId = item.id;
+      _conversationTitle = item.title;
+      _isStreaming = false;
+      _loadingHistory = true;
+      _messages.clear();
+    });
+
+    final detail = await api.getAtusConversationDetail(item.id);
+    if (!mounted) return;
+
+    if (detail == null) {
+      setState(() => _loadingHistory = false);
+      _showSnack(
+        s.t(
+          'Không tải được tin nhắn cũ (${api.lastErrorMessage ?? 'lỗi kết nối'}). Bạn vẫn có thể tiếp tục nhắn mới.',
+          'Could not load previous messages (${api.lastErrorMessage ?? 'network error'}). You can still continue chatting.',
+        ),
+        isError: true,
+      );
+      return;
+    }
+
+    setState(() {
+      _conversationId = detail.id.isNotEmpty ? detail.id : item.id;
+      _conversationTitle = detail.title.isNotEmpty ? detail.title : item.title;
+      _messages
+        ..clear()
+        ..addAll(detail.messages);
+      _loadingHistory = false;
+    });
+    if (_messages.isNotEmpty) {
+      _scrollToBottom(jump: true);
+    }
+  }
+
   Future<void> _openHistorySheet() async {
     final s = ref.read(stringsProvider);
     final api = ref.read(apiClientProvider);
@@ -367,24 +414,9 @@ class _AtusChatScreenState extends ConsumerState<AtusChatScreen>
                             borderColor: active ? AppTokens.primary : null,
                             color: active ? ctx.primarySubtle : null,
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                            onTap: () async {
+                            onTap: () {
                               Navigator.of(sheetContext).pop();
-                              await _streamSub?.cancel();
-                              _streamSub = null;
-                              await _stopAudio();
-                              if (!mounted) return;
-                              setState(() {
-                                _conversationId = item.id;
-                                _conversationTitle = item.title;
-                                _isStreaming = false;
-                                _messages.clear();
-                              });
-                              _showSnack(
-                                s.t(
-                                  'Đang tiếp tục phiên: ${item.title}',
-                                  'Continuing thread: ${item.title}',
-                                ),
-                              );
+                              _loadSavedConversation(item);
                             },
                             child: Row(
                               children: [
@@ -408,10 +440,14 @@ class _AtusChatScreenState extends ConsumerState<AtusChatScreen>
                                           color: ctx.textPrimary,
                                         ),
                                       ),
-                                      if (item.updatedAt != null) ...[
+                                      if (item.updatedAt != null || item.messageCount > 0) ...[
                                         const SizedBox(height: 2),
                                         Text(
-                                          _formatTimestamp(item.updatedAt!),
+                                          [
+                                            if (item.updatedAt != null) _formatTimestamp(item.updatedAt!),
+                                            if (item.messageCount > 0)
+                                              s.isEn ? '${item.messageCount} msgs' : '${item.messageCount} tin nhắn',
+                                          ].join(' · '),
                                           style: TextStyle(
                                             fontFamily: AppTokens.monoFontFamily,
                                             fontSize: 12,
@@ -548,15 +584,33 @@ class _AtusChatScreenState extends ConsumerState<AtusChatScreen>
               ),
             ),
           Expanded(
-            child: _messages.isEmpty
-                ? _buildEmptyState(context, s)
-                : ListView.separated(
-                    controller: _scrollController,
-                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-                    itemCount: _messages.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (ctx, index) => _buildMessageBubble(ctx, s, index, _messages[index]),
-                  ),
+            child: _loadingHistory
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2.2, color: AppTokens.primary),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          s.t('Đang tải lịch sử hội thoại...', 'Loading conversation history...'),
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
+                  )
+                : _messages.isEmpty
+                    ? _buildEmptyState(context, s)
+                    : ListView.separated(
+                        controller: _scrollController,
+                        padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                        itemCount: _messages.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        itemBuilder: (ctx, index) => _buildMessageBubble(ctx, s, index, _messages[index]),
+                      ),
           ),
           _buildComposer(context, s),
         ],

@@ -304,11 +304,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       borderRadius: BorderRadius.circular(AppTokens.radiusMd),
                     ),
                     child: const Text(
-                      '.N',
+                      '.NET',
                       style: TextStyle(
                         fontFamily: AppTokens.monoFontFamily,
-                        fontSize: 14,
+                        fontSize: 11,
                         fontWeight: FontWeight.w700,
+                        letterSpacing: -0.3,
                         color: Colors.white,
                       ),
                     ),

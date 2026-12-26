@@ -92,4 +92,41 @@ void main() {
     await corruptCategories.writeAsString('{broken-json');
     expect(await viStore.loadCategories(), isEmpty);
   });
+
+  test('persists roadmap modules atomically per language and recovers from corrupt JSON', () async {
+    await enStore.saveRoadmap([
+      const RoadmapModule(
+        moduleNumber: 1,
+        title: 'Foundations',
+        description: 'CLR and C# basics',
+        totalLessons: 2,
+        completedLessons: 1,
+        lessons: [
+          TutorialSummary(
+            id: 1,
+            title: 'Lesson 1',
+            slug: 'lesson-1',
+            isCompleted: true,
+          ),
+          TutorialSummary(
+            id: 2,
+            title: 'Lesson 2',
+            slug: 'lesson-2',
+            isCompleted: false,
+          ),
+        ],
+      ),
+    ]);
+
+    final loaded = await enStore.loadRoadmap();
+    expect(loaded.length, 1);
+    expect(loaded.single.title, 'Foundations');
+    expect(loaded.single.completedLessons, 1);
+    expect(loaded.single.lessons.length, 2);
+    expect(await viStore.loadRoadmap(), isEmpty);
+
+    final roadmapFile = File('${tempDir.path}${Platform.pathSeparator}en${Platform.pathSeparator}roadmap.json');
+    await roadmapFile.writeAsString('{invalid');
+    expect(await enStore.loadRoadmap(), isEmpty);
+  });
 }

@@ -11,7 +11,7 @@
 [![.NET MAUI](https://img.shields.io/badge/.NET_MAUI-10.0_Phase_27-512BD4?logo=dotnet)](src/Presentation/Mobile)
 [![Flutter](https://img.shields.io/badge/Flutter-3.50_Side--by--Side-02569B?logo=flutter&logoColor=white)](mobile-flutter)
 [![.NET Aspire](https://img.shields.io/badge/.NET_Aspire-13.6.5-512BD4?logo=dotnet)](src/Orchestration/NET-Tutos.AppHost)
-[![Tests](https://img.shields.io/badge/Tests-372%2F372_Passing-10B981)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-381%2F381_Passing-10B981)](tests/)
 [![Cache](https://img.shields.io/badge/Cache-Hybrid_L1_%2B_Redis_7-DC382D?logo=redis&logoColor=white)](docker-compose.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -39,7 +39,7 @@
   - [Option B: Run Standalone Web App with Automatic Resilient Fallback](#option-b-run-standalone-web-app-with-automatic-resilient-fallback)
   - [Option C: Run the .NET MAUI 10 Mobile Application & Shared Core (Phase 27)](#option-c-run-the-net-maui-10-mobile-application--shared-core-phase-27)
   - [Option D: Run the VS Code Extension (Atus .NET Pair Programmer)](#option-d-run-the-vs-code-extension-atus-net-pair-programmer)
-- [8. Automated Testing & CI Quality Gates (372/372 Passing)](#8-automated-testing--ci-quality-gates-372372-passing)
+- [8. Automated Testing & CI Quality Gates (381/381 Passing)](#8-automated-testing--ci-quality-gates-381381-passing)
 - [9. Master Project Freeze, Turnkey Control Kit & Handover (Phase 28)](#9-master-project-freeze-turnkey-control-kit--handover-phase-28)
 - [10. Enterprise Documentation Suite (`docs/`)](#10-enterprise-documentation-suite-docs)
 - [11. License](#11-license)
@@ -318,7 +318,7 @@ Then open **`http://localhost:5001`** (or **`http://localhost:5262`**) and explo
 
 ### Option C: Run Mobile Clients (`.NET MAUI 10` & Side-by-Side `Flutter/Dart`)
 
-> **Note:** Both mobile clients talk to the same ASP.NET Core 10 BFF (`/api/mobile/*`, `/api/sql/*`, `/api/tts/speak`). Shared pure `net10.0` logic lives in [`src/Presentation/NET-Tutos.Mobile.Core`](src/Presentation/NET-Tutos.Mobile.Core) (`29/29` tests). The side-by-side Flutter/Dart client lives in [`mobile-flutter/`](mobile-flutter) (`applicationId: com.nettutos.mobile.flutter`, `16/16` tests, `linguist-generated=true` in `.gitattributes`).
+> **Note:** Both mobile clients talk to the same ASP.NET Core 10 BFF (`/api/mobile/*`, `/api/sql/*`, `/api/tts/speak`). Shared pure `net10.0` logic lives in [`src/Presentation/NET-Tutos.Mobile.Core`](src/Presentation/NET-Tutos.Mobile.Core) (`29/29` tests). The side-by-side Flutter/Dart client lives in [`mobile-flutter/`](mobile-flutter) (`applicationId: com.nettutos.mobile.flutter`, `25/25` tests, `linguist-generated=true` in `.gitattributes`).
 
 1. Ensure the backend is running on port `5000` (Android emulators connect to host `localhost:5000` via `10.0.2.2:5000`).
 2. Run **`.NET MAUI 10`** Android client:
@@ -356,9 +356,9 @@ Learners can sign in or register directly via **GitHub OAuth 2.0** (`/signin-git
 
 ---
 
-## 8. Automated Testing & CI Quality Gates (372/372 Passing)
+## 8. Automated Testing & CI Quality Gates (381/381 Passing)
 
-Every microservice, gateway route, distributed rate-limit partition, `.NET Aspire` AppHost & Kubernetes Cert-Manager Helm deployment manifest (with PVCs, escaped Prometheus alerts & Grafana dashboards), OpenTelemetry OTLP exporter, Redis scale-out backplane, domain value object, hybrid Redis cache, SQL Playground sandbox (12 challenges), Geo-IP detector, SEO engine, OAuth 2.0 SSO flow, OWASP Top 10:2025 `RoslynSemanticSandbox` + isolated out-of-process `NET-Tutos.CodeRunner.Worker` + `OutOfProcessWorkerPool`, `AccessDenied 403`, RFC 6238 TOTP MFA & strict enforced nonce-based `CSP` (`script-src-attr 'none'`), 101/101 bilingual tutorials & 102 bilingual quizzes, `PracticeBankExpansionSeeder`, Arena room-capacity eviction, Prometheus OpenMetrics exporter, Kafka analytics store, Neural TTS proxy, Persistent PostgreSQL SignalR coding arena, Hybrid `pgvector` Neural RAG engine, Stage-by-Stage Lock progression, Responsive Web Design, IDE Bridge API, `.NET MAUI 10` Mobile Core, side-by-side `Flutter/Dart` mobile client, Phase 28 Freeze & Health Matrix endpoints, VS Code extension client, and Playwright E2E live browser suite is verified by **372 automated tests** (**342 `.NET` tests across 8 projects + 16 Flutter/Dart tests + 5 VS Code Node tests + 9 Playwright E2E tests**, enforced via [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`.github/workflows/mobile-android.yml`](.github/workflows/mobile-android.yml), and [`.github/workflows/helm-deploy.yml`](.github/workflows/helm-deploy.yml)):
+Every microservice, gateway route, distributed rate-limit partition, `.NET Aspire` AppHost & Kubernetes Cert-Manager Helm deployment manifest (with PVCs, escaped Prometheus alerts & Grafana dashboards), OpenTelemetry OTLP exporter, Redis scale-out backplane, domain value object, hybrid Redis cache, SQL Playground sandbox (12 challenges), Geo-IP detector, SEO engine, OAuth 2.0 SSO flow, OWASP Top 10:2025 `RoslynSemanticSandbox` + isolated out-of-process `NET-Tutos.CodeRunner.Worker` + `OutOfProcessWorkerPool`, `AccessDenied 403`, RFC 6238 TOTP MFA & strict enforced nonce-based `CSP` (`script-src-attr 'none'`), 101/101 bilingual tutorials & 102 bilingual quizzes, `PracticeBankExpansionSeeder`, Arena room-capacity eviction, Prometheus OpenMetrics exporter, Kafka analytics store, Neural TTS proxy, Persistent PostgreSQL SignalR coding arena, Hybrid `pgvector` Neural RAG engine, Stage-by-Stage Lock progression, Responsive Web Design, IDE Bridge API, `.NET MAUI 10` Mobile Core, side-by-side `Flutter/Dart` mobile client, Phase 28 Freeze & Health Matrix endpoints, VS Code extension client, and Playwright E2E live browser suite is verified by **381 automated tests** (**342 `.NET` tests across 8 projects + 25 Flutter/Dart tests + 5 VS Code Node tests + 9 Playwright E2E tests**, enforced via [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`.github/workflows/mobile-android.yml`](.github/workflows/mobile-android.yml), and [`.github/workflows/helm-deploy.yml`](.github/workflows/helm-deploy.yml)):
 
 ```powershell
 # 1. YARP API Gateway routing, distributed rate limiting, OTLP/Tempo, /metrics, X-Correlation-ID & Aspire/Helm specs (11 tests)
@@ -391,7 +391,7 @@ npm --prefix extensions/vscode-atus test
 # 10. Playwright E2E live browser smoke suite against running Web BFF (9 tests)
 npm --prefix tests/e2e test
 
-# 11. Side-by-side Flutter/Dart unit & widget smoke tests (16 tests)
+# 11. Side-by-side Flutter/Dart unit & widget tests (25 tests)
 Push-Location mobile-flutter; flutter test; Pop-Location
 ```
 
