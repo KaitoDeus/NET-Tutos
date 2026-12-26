@@ -20,6 +20,7 @@ public class RoslynCodeRunnerEngine : ICodeRunnerEngine
             "System.Collections.Generic",
             "System.Linq",
             "System.Text",
+            "System.Threading.Channels",
             "System.Threading.Tasks",
             "System.Text.Json"
         )
@@ -28,6 +29,7 @@ public class RoslynCodeRunnerEngine : ICodeRunnerEngine
             typeof(Console).Assembly,
             typeof(Enumerable).Assembly,
             typeof(List<>).Assembly,
+            typeof(System.Threading.Channels.Channel).Assembly,
             typeof(System.Text.Json.JsonSerializer).Assembly
         );
 

@@ -187,3 +187,61 @@ public sealed class SpeechRecognitionResult
     public string LanguageCode { get; set; } = "vi-VN";
     public string? ErrorMessage { get; set; }
 }
+
+public sealed class OfflineCategoryRecord
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Slug { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string BadgeColor { get; set; } = "primary";
+    public string IconClass { get; set; } = "bi-book";
+    public int TutorialCount { get; set; }
+}
+
+public sealed class OfflineTutorialSummaryRecord
+{
+    public int Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string Slug { get; set; } = string.Empty;
+    public string Summary { get; set; } = string.Empty;
+    public int EstimatedReadingMinutes { get; set; }
+    public string Difficulty { get; set; } = "Beginner";
+    public int CategoryId { get; set; }
+    public string CategoryName { get; set; } = string.Empty;
+    public string CategorySlug { get; set; } = string.Empty;
+    public int OrderIndex { get; set; }
+    public int ViewCount { get; set; }
+    public bool IsCompleted { get; set; }
+}
+
+public sealed class OfflineQuizQuestionRecord
+{
+    public int Id { get; set; }
+    public string QuestionText { get; set; } = string.Empty;
+    public string OptionA { get; set; } = string.Empty;
+    public string OptionB { get; set; } = string.Empty;
+    public string OptionC { get; set; } = string.Empty;
+    public string OptionD { get; set; } = string.Empty;
+    public string CorrectOption { get; set; } = "A";
+    public string Explanation { get; set; } = string.Empty;
+}
+
+public sealed class OfflineTutorialDetailRecord
+{
+    public int Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string Slug { get; set; } = string.Empty;
+    public string Summary { get; set; } = string.Empty;
+    public string ContentMarkdown { get; set; } = string.Empty;
+    public int EstimatedReadingMinutes { get; set; }
+    public string Difficulty { get; set; } = "Beginner";
+    public int CategoryId { get; set; }
+    public string CategoryName { get; set; } = string.Empty;
+    public string CategorySlug { get; set; } = string.Empty;
+    public bool IsCompleted { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public List<OfflineQuizQuestionRecord> Quizzes { get; set; } = new();
+    public OfflineTutorialSummaryRecord? PreviousTutorial { get; set; }
+    public OfflineTutorialSummaryRecord? NextTutorial { get; set; }
+}

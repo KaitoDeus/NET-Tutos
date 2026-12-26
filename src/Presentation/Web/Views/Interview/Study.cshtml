@@ -108,7 +108,7 @@
                     </div>
 
                     <div class="border-top pt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
-                        <button type="button" id="btnToggleHint" class="btn btn-sm btn-outline-warning rounded-pill px-3" onclick="event.stopPropagation(); toggleHint();">
+                        <button type="button" id="btnToggleHint" class="btn btn-sm btn-outline-warning rounded-pill px-3" data-study-action="toggle-hint">
                             <i class="bi bi-lightbulb me-1"></i> @(isEn ? "Toggle Hint" : "Xem gợi ý")
                         </button>
                         <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-xs">
@@ -124,7 +124,7 @@
                             <span class="badge bg-success bg-opacity-15 text-success rounded-pill px-3 py-1 fw-bold">
                                 <i class="bi bi-check2-circle me-1"></i> @(isEn ? "STANDARD ANSWER" : "ĐÁP ÁN CHUẨN PHỎNG VẤN")
                             </span>
-                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1" onclick="event.stopPropagation(); flipCard();">
+                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1" data-study-action="flip-card">
                                 <i class="bi bi-arrow-counterclockwise me-1"></i> @(isEn ? "Flip back" : "Lật lại câu hỏi")
                             </button>
                         </div>
@@ -147,21 +147,21 @@
                     </div>
 
                     <!-- Leitner Spaced Repetition Rating Buttons -->
-                    <div class="border-top pt-3" onclick="event.stopPropagation();">
+                    <div class="border-top pt-3" data-study-stop-flip="true">
                         <div class="text-center small text-muted mb-2">
                             @(isEn ? "How well did you know this answer?" : "Mức độ ghi nhớ câu hỏi này của bạn?")
                         </div>
                         <div class="d-flex gap-2 justify-content-center flex-wrap">
-                            <button type="button" class="btn btn-outline-danger rounded-pill px-3 py-2 fw-semibold flex-grow-1" onclick="submitRating(1)">
+                            <button type="button" class="btn btn-outline-danger rounded-pill px-3 py-2 fw-semibold flex-grow-1" data-study-action="rate" data-rating="1">
                                 <i class="bi bi-x-circle me-1"></i> @(isEn ? "Again (1d)" : "Chưa thuộc (1 ngày)") <span class="kbd-shortcut ms-1 d-none d-sm-inline">1</span>
                             </button>
-                            <button type="button" class="btn btn-outline-warning text-dark rounded-pill px-3 py-2 fw-semibold flex-grow-1" onclick="submitRating(2)">
+                            <button type="button" class="btn btn-outline-warning text-dark rounded-pill px-3 py-2 fw-semibold flex-grow-1" data-study-action="rate" data-rating="2">
                                 <i class="bi bi-exclamation-circle me-1"></i> @(isEn ? "Hard (3d)" : "Hơi khó (3 ngày)") <span class="kbd-shortcut ms-1 d-none d-sm-inline">2</span>
                             </button>
-                            <button type="button" class="btn btn-outline-success rounded-pill px-3 py-2 fw-semibold flex-grow-1" onclick="submitRating(3)">
+                            <button type="button" class="btn btn-outline-success rounded-pill px-3 py-2 fw-semibold flex-grow-1" data-study-action="rate" data-rating="3">
                                 <i class="bi bi-check-circle me-1"></i> @(isEn ? "Good (7d)" : "Đã nhớ (7 ngày)") <span class="kbd-shortcut ms-1 d-none d-sm-inline">3</span>
                             </button>
-                            <button type="button" class="btn btn-success rounded-pill px-3 py-2 fw-bold flex-grow-1" onclick="submitRating(4)">
+                            <button type="button" class="btn btn-success rounded-pill px-3 py-2 fw-bold flex-grow-1" data-study-action="rate" data-rating="4">
                                 <i class="bi bi-patch-check-fill me-1"></i> @(isEn ? "Mastered (+10 XP)" : "Nắm vững (+10 XP)") <span class="kbd-shortcut ms-1 d-none d-sm-inline">4</span>
                             </button>
                         </div>
@@ -281,6 +281,28 @@
         }
 
         cardEl.addEventListener('click', function(e) {
+            const actionEl = e.target.closest('[data-study-action]');
+            if (actionEl) {
+                const action = actionEl.dataset.studyAction;
+                if (action === 'toggle-hint') {
+                    e.stopPropagation();
+                    toggleHint();
+                    return;
+                }
+                if (action === 'flip-card') {
+                    e.stopPropagation();
+                    flipCard();
+                    return;
+                }
+                if (action === 'rate') {
+                    e.stopPropagation();
+                    submitRating(Number(actionEl.dataset.rating));
+                    return;
+                }
+            }
+            if (e.target.closest('[data-study-stop-flip="true"]')) {
+                return;
+            }
             // Only flip when clicking background or front face button
             flipCard();
         });

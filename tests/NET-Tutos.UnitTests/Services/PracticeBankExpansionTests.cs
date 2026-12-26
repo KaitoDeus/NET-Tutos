@@ -26,8 +26,8 @@ public class PracticeBankExpansionTests
         var quizzes = await context.QuizQuestions.ToListAsync();
         var flashcards = await context.InterviewFlashcards.ToListAsync();
 
-        challenges.Should().HaveCount(5);
-        challenges.Sum(c => c.TestCases.Count).Should().Be(20);
+        challenges.Should().HaveCount(9);
+        challenges.Sum(c => c.TestCases.Count).Should().Be(36);
         quizzes.Should().HaveCount(15);
         flashcards.Should().HaveCount(10);
 

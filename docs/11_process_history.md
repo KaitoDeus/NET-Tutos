@@ -2,7 +2,7 @@
 
 Document Type: Chronological Development History, Wave Log & Verified Snapshot  
 System: **NET-Tutos** — Enterprise Distributed .NET 10 & C# 14 Learning Ecosystem  
-Repository Span: **`2026-09-29` → `2026-12-25` (`225` commits on `main`)**  
+Repository Span: **`2026-09-29` → `2026-12-26` (`227` commits on `main`)**  
 Companion SSOT: [**10. Project Roadmap, Completed Phases & AI Context Memory**](file:///d:/NET-Tutos/docs/10_project_roadmap_and_ai_memory.md)
 
 ---
@@ -112,20 +112,28 @@ flowchart LR
 - Built isolated out-of-process **`NET-Tutos.CodeRunner.Worker`** + `OutOfProcessSandboxRunner` (stripped host secrets, isolated temp working dir, UTF-8 no-BOM stdio, hard process-tree kill on timeout, non-root `USER $APP_UID` Dockerfile), wired into `NET-Tutos.slnx`, `RoslynCodeRunnerEngine`, `CodeExecutionService`, `ci.yml`, and Helm values.
 - Added `.github/workflows/mobile-android.yml` (`net10.0-android` APK build on Temurin JDK 17) and verified **322/322** automated tests (`308` `.NET` + `5` `node:test` + `9` Playwright E2E) + YAML checks.
 
+### Wave 13 — Phase 38 Strict CSP, 101/101 Bilingual Curriculum, Senior Labs, Worker Load Test & Mobile v1.1.0 (`2026-12-26`)
+- Triaged open Dependabot PRs (`#52`, `#46`, `#44`, `#42`, `#23`): bumped `Npgsql.EntityFrameworkCore.PostgreSQL` to `10.0.4` (`web.csproj`, `Gamification.Infrastructure`) and aligned `Gamification.Application` (`Microsoft.EntityFrameworkCore` & `Logging.Abstractions` -> `10.0.16`, `0` CVEs).
+- Eliminated all remaining **119** inline HTML event handlers (`116` across `AiTutor/Index`, `Interview/{Index,Mock,Study}`, `Playground/Index`, `Shared/_DiscussionSection` + `3` command-palette handlers in `wwwroot/js/site.js`) and `2` `javascript:` links, switching `Program.cs` to strict **`script-src-attr 'none'`** with `0` console/CSP violations.
+- Added 16-way mixed concurrent burst and 3 non-cancellable loop hard-kill load tests to `OutOfProcessSandboxRunnerTests.cs` (`0` orphan workers, `0` leaked temp dirs) plus bounded `WaitForExit(1000)` and stdin-cancel kill protection in `OutOfProcessSandboxRunner.cs`.
+- Authored **52** new bilingual VI+EN tutorials (`CurriculumExpansionSeeder.cs` + `Part1..Part5.cs`), integrated with `LocalizationHelper` & `TutorialContentTranslations`, and mapped **101/101** `CurriculumService` syllabus lessons to live DB tutorials.
+- Expanded Senior practice banks: **+4 Coding Challenges** (`ReadOnlySpan<char>`, `System.Threading.Channels`, `LRU Cache`, `Sliding Window Rate Limiter` -> `14` / `56` test cases, all Roslyn-verified with `System.Threading.Channels` reference added to Web/CodeRunner/Worker) and **+4 SQL Challenges** (`EF Core N+1`, `Running XP`, `Track Gap`, `ROW_NUMBER` -> `12` total).
+- Upgraded `.NET MAUI 10` Mobile to **v1.1.0** (`ApplicationVersion=2`): added `OfflineTutorialStore` (`+6` tests, `19/19`), wired `Xem tất cả →`, raised category card `MaxLines="2"`, added offline banner + retry and Streak check-in line, added `Kiểm tra kết nối` (`8 chuyên đề • 231 ms` verified live on `emulator-5554`), added VI/EN language switch, and localized `MobileTutorialsController`.
+
 ---
 
-## 4. Verified Project Snapshot (as of `2026-12-25`, Phase 37)
+## 4. Verified Project Snapshot (as of `2026-12-26`, Phase 38)
 
 | Metric | Verified Value | Source |
 | :--- | :--- | :--- |
-| Total Git Commits | **226** (`2026-09-29` → `2026-12-25`) | `git rev-list --count HEAD` |
-| Solution Projects | **32** across 6 folders (`00..05`, added `NET-Tutos.CodeRunner.Worker`) | `NET-Tutos.slnx` |
+| Total Git Commits | **227** (`2026-09-29` → `2026-12-26`) | `git rev-list --count HEAD` |
+| Solution Projects | **32** across 6 folders (`00..05`) | `NET-Tutos.slnx` |
 | Docker Compose Services | **13** (`postgres`, `redis`, `rabbitmq`, `kafka`, `coderunner`, `gamification`, `aitutor`, `catalog`, `web`, `gateway`, `prometheus`, `grafana`, `tempo`) | `docker-compose.yml` |
 | Helm Templates | **5** (`_helpers.tpl`, `infrastructure.yaml`, `microservices.yaml`, `observability.yaml`, `cert-manager.yaml`) + `dashboards/nettutos-observability.json` | `deploy/helm/nettutos/` |
-| Seeded Learning Catalog | **8** Categories, **49** Active Tutorials (**50/50** EN Markdown bodies), **50** Quiz Questions, **10** Coding Challenges (**40** Test Cases), **30** Flashcards, **8** SQL Challenges, **3** Capstone Projects, **1,000** Users | `DbInitializer`, `PracticeBankExpansionSeeder`, `SqlPlaygroundService` |
-| Automated Test Suite | **322/322** passing — `.NET` **308/308** (`AiTutor 16`, `Catalog 17`, `CodeRunner 24`, `Gamification 16`, `Gateway 11`, `Integration 64`, `Mobile 13`, `Unit 147`) + VS Code `node:test` **5/5** + Playwright E2E **9/9** | `dotnet test` + `npm test` + `npx playwright test` (2026-12-25) |
-| NuGet CVEs (`30/30` non-MAUI `.csproj`s) | **0** vulnerable packages (`MassTransit 8.3.7` Apache 2.0, `YamlDotNet 18.1.2`) | `dotnet list ... --vulnerable --include-transitive` |
-| `impeccable detect --changed` | **`[]`** (0 violations) | Phase 29, 30 & 36 |
+| Seeded Learning Catalog | **8** Categories, **101** Active Tutorials (**101/101** EN Markdown bodies & syllabus links), **50** Quiz Questions, **14** Coding Challenges (**56** Test Cases), **30** Flashcards, **12** SQL Challenges, **3** Capstone Projects, **1,000** Users | `DbInitializer`, `CurriculumExpansionSeeder`, `PracticeBankExpansionSeeder`, `SqlPlaygroundService` |
+| Automated Test Suite | **337/337** passing — `.NET` **323/323** (`AiTutor 16`, `Catalog 17`, `CodeRunner 26`, `Gamification 16`, `Gateway 11`, `Integration 64`, `Mobile 19`, `Unit 154`) + VS Code `node:test` **5/5** + Playwright E2E **9/9** | `dotnet test` + `npm test` + `npx playwright test` (2026-12-26) |
+| NuGet CVEs (`30/30` non-MAUI `.csproj`s) | **0** vulnerable packages (`MassTransit 8.3.7` Apache 2.0, `Npgsql 10.0.4`, `EF Core 10.0.16`, `YamlDotNet 18.1.2`) | `dotnet list ... --vulnerable --include-transitive` |
+| CSP Policy | Strict enforced nonce CSP with **`script-src-attr 'none'`** | `Program.cs` & Playwright E2E |
 
 ---
 

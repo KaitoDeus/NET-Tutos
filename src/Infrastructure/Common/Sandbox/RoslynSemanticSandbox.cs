@@ -25,6 +25,7 @@ public static class RoslynSemanticSandbox
         "System.Text.Json",
         "System.Text.Json.Serialization",
         "System.Text.RegularExpressions",
+        "System.Threading.Channels",
         "System.Threading.Tasks",
         "System.Numerics",
         "System.Globalization"

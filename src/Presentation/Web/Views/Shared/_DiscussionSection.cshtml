@@ -33,11 +33,11 @@
                 </div>
                 <div class="flex-grow-1">
                     <div class="d-flex align-items-center gap-2 mb-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded" aria-label="@(isEn ? "Bold text" : "Chữ in đậm")" onclick="insertMarkdownToolbar('**', '**', '@(isEn ? "Bold text" : "Chữ in đậm")')"><i class="bi bi-type-bold"></i></button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded" aria-label="@(isEn ? "Italic text" : "Chữ nghiêng")" onclick="insertMarkdownToolbar('*', '*', '@(isEn ? "Italic text" : "Chữ nghiêng")')"><i class="bi bi-type-italic"></i></button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded" aria-label="@(isEn ? "Inline code" : "Mã trong dòng")" onclick="insertMarkdownToolbar('`', '`', 'code')"><i class="bi bi-code"></i></button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded" onclick="insertMarkdownToolbar('\n```csharp\n', '\n```\n', '@(isEn ? "// C# code here" : "// Code C# ở đây")')"><i class="bi bi-code-square"></i> C#</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded" onclick="insertMarkdownToolbar('> ', '', '@(isEn ? "Quote" : "Trích dẫn")')"><i class="bi bi-quote"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded" aria-label="@(isEn ? "Bold text" : "Chữ in đậm")" data-disc-action="md-toolbar" data-prefix="**" data-suffix="**" data-placeholder="@(isEn ? "Bold text" : "Chữ in đậm")"><i class="bi bi-type-bold"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded" aria-label="@(isEn ? "Italic text" : "Chữ nghiêng")" data-disc-action="md-toolbar" data-prefix="*" data-suffix="*" data-placeholder="@(isEn ? "Italic text" : "Chữ nghiêng")"><i class="bi bi-type-italic"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded" aria-label="@(isEn ? "Inline code" : "Mã trong dòng")" data-disc-action="md-toolbar" data-prefix="`" data-suffix="`" data-placeholder="code"><i class="bi bi-code"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded" data-disc-action="md-toolbar" data-prefix="&#10;```csharp&#10;" data-suffix="&#10;```&#10;" data-placeholder="@(isEn ? "// C# code here" : "// Code C# ở đây")"><i class="bi bi-code-square"></i> C#</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 rounded" data-disc-action="md-toolbar" data-prefix="> " data-suffix="" data-placeholder="@(isEn ? "Quote" : "Trích dẫn")"><i class="bi bi-quote"></i></button>
                         <span class="text-muted small ms-auto d-none d-md-inline"><i class="bi bi-markdown me-1"></i>@(isEn ? "Markdown supported" : "Hỗ trợ Markdown")</span>
                     </div>
                     <textarea id="mainCommentInput" class="form-control rounded-3 border bg-body" rows="3" placeholder="@(isEn ? "Ask a question or share your perspective on this lesson (C# code, Markdown supported)..." : "Đặt câu hỏi hoặc chia sẻ góc nhìn của bạn về bài học này (hỗ trợ code C#, Markdown)...")"></textarea>
@@ -45,7 +45,7 @@
                         <span class="text-muted small">
                             <i class="bi bi-award text-warning me-1"></i>@(isEn ? "Post helpful discussion and earn" : "Đăng thảo luận hữu ích nhận ngay") <strong>+5 XP</strong>
                         </span>
-                        <button type="button" id="btnSubmitComment" class="btn btn-primary px-4 rounded-pill fw-semibold shadow-sm" onclick="submitNewComment(null, 'mainCommentInput')">
+                        <button type="button" id="btnSubmitComment" class="btn btn-primary px-4 rounded-pill fw-semibold shadow-sm" data-disc-action="submit-comment" data-input-id="mainCommentInput">
                             <span class="spinner-border spinner-border-sm d-none me-1" id="submitCommentSpinner"></span>
                             <i class="bi bi-send-fill me-1"></i> @(isEn ? "Post comment" : "Gửi thảo luận")
                         </button>
@@ -115,21 +115,21 @@
 
                             <!-- Comment Footer Actions -->
                             <div class="d-flex align-items-center gap-3 pt-2 border-top">
-                                <button type="button" class="btn btn-sm @(comment.IsUpvotedByCurrentUser ? "btn-primary" : "btn-outline-secondary") rounded-pill py-1 px-3 upvote-btn" data-comment-id="@comment.Id" onclick="toggleUpvote(@comment.Id, this)">
+                                <button type="button" class="btn btn-sm @(comment.IsUpvotedByCurrentUser ? "btn-primary" : "btn-outline-secondary") rounded-pill py-1 px-3 upvote-btn" data-comment-id="@comment.Id" data-disc-action="upvote">
                                     <i class="bi @(comment.IsUpvotedByCurrentUser ? "bi-hand-thumbs-up-fill" : "bi-hand-thumbs-up") me-1"></i>
                                     <span class="upvote-count">@comment.UpvotesCount</span>
                                 </button>
 
                                 @if (Model.IsAuthenticated)
                                 {
-                                    <button type="button" class="btn btn-sm btn-link text-decoration-none text-muted p-0" onclick="toggleReplyBox(@comment.Id)">
+                                    <button type="button" class="btn btn-sm btn-link text-decoration-none text-muted p-0" data-disc-action="toggle-reply" data-comment-id="@comment.Id">
                                         <i class="bi bi-reply-fill me-1"></i>@(isEn ? "Reply" : "Trả lời")
                                     </button>
                                 }
 
                                 @if (Model.IsAdmin || (Model.IsAuthenticated && comment.UserId == Model.CurrentUserId))
                                 {
-                                    <button type="button" class="btn btn-sm btn-link text-decoration-none text-danger p-0 ms-auto" onclick="deleteComment(@comment.Id)">
+                                    <button type="button" class="btn btn-sm btn-link text-decoration-none text-danger p-0 ms-auto" data-disc-action="delete-comment" data-comment-id="@comment.Id">
                                         <i class="bi bi-trash3 me-1"></i>@(isEn ? "Delete" : "Xóa")
                                     </button>
                                 }
@@ -140,8 +140,8 @@
                             {
                                 <div class="reply-box mt-3 pt-3 border-top d-none" id="replyBox-@comment.Id">
                                     <div class="d-flex gap-2">
-                                        <input type="text" class="form-control form-control-sm rounded-pill" id="replyInput-@comment.Id" placeholder="@(isEn ? "Write your reply..." : "Viết câu trả lời của bạn...")" onkeydown="if(event.key==='Enter') submitNewComment(@comment.Id, 'replyInput-@comment.Id')" />
-                                        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" onclick="submitNewComment(@comment.Id, 'replyInput-@comment.Id')">
+                                        <input type="text" class="form-control form-control-sm rounded-pill" id="replyInput-@comment.Id" placeholder="@(isEn ? "Write your reply..." : "Viết câu trả lời của bạn...")" data-disc-reply-input="true" data-parent-id="@comment.Id" />
+                                        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" data-disc-action="submit-comment" data-parent-id="@comment.Id" data-input-id="replyInput-@comment.Id">
                                             @(isEn ? "Send" : "Gửi")
                                         </button>
                                     </div>
@@ -169,7 +169,7 @@
                                                 }
                                                 @if ((Model.IsAdmin || (Model.IsAuthenticated && comment.UserId == Model.CurrentUserId)) && !reply.IsBestAnswer)
                                                 {
-                                                    <button type="button" class="btn btn-sm btn-link text-warning p-0" title="@(isEn ? "Mark as accepted solution" : "Đánh dấu là câu trả lời chính xác")" onclick="markBestAnswer(@reply.Id)">
+                                                    <button type="button" class="btn btn-sm btn-link text-warning p-0" title="@(isEn ? "Mark as accepted solution" : "Đánh dấu là câu trả lời chính xác")" data-disc-action="mark-best-answer" data-comment-id="@reply.Id">
                                                         <i class="bi bi-check-circle"></i>
                                                     </button>
                                                 }
@@ -179,13 +179,13 @@
                                             @Html.Raw(reply.ContentHtml)
                                         </div>
                                         <div class="d-flex align-items-center gap-2">
-                                            <button type="button" class="btn btn-sm @(reply.IsUpvotedByCurrentUser ? "btn-primary" : "btn-outline-secondary") rounded-pill py-0 px-2 upvote-btn" style="font-size: 0.75rem;" data-comment-id="@reply.Id" onclick="toggleUpvote(@reply.Id, this)">
+                                            <button type="button" class="btn btn-sm @(reply.IsUpvotedByCurrentUser ? "btn-primary" : "btn-outline-secondary") rounded-pill py-0 px-2 upvote-btn" style="font-size: 0.75rem;" data-comment-id="@reply.Id" data-disc-action="upvote">
                                                 <i class="bi @(reply.IsUpvotedByCurrentUser ? "bi-hand-thumbs-up-fill" : "bi-hand-thumbs-up")"></i>
                                                 <span class="upvote-count">@reply.UpvotesCount</span>
                                             </button>
                                             @if (Model.IsAdmin || (Model.IsAuthenticated && reply.UserId == Model.CurrentUserId))
                                             {
-                                                <button type="button" class="btn btn-sm btn-link text-danger p-0 ms-auto" style="font-size: 0.75rem;" onclick="deleteComment(@reply.Id)">
+                                                <button type="button" class="btn btn-sm btn-link text-danger p-0 ms-auto" style="font-size: 0.75rem;" data-disc-action="delete-comment" data-comment-id="@reply.Id">
                                                     <i class="bi bi-trash3"></i>
                                                 </button>
                                             }
@@ -515,17 +515,17 @@
                         ${c.contentHtml}
                     </div>
                     <div class="d-flex align-items-center gap-3 pt-2 border-top">
-                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-1 px-3 upvote-btn" data-comment-id="${c.id}" onclick="toggleUpvote(${c.id}, this)">
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-1 px-3 upvote-btn" data-comment-id="${c.id}" data-disc-action="upvote">
                             <i class="bi bi-hand-thumbs-up me-1"></i>
                             <span class="upvote-count">${c.upvotesCount}</span>
                         </button>
-                        ${isAuthenticated ? `<button type="button" class="btn btn-sm btn-link text-decoration-none text-muted p-0" onclick="toggleReplyBox(${c.id})"><i class="bi bi-reply-fill me-1"></i>@(isEn ? "Reply" : "Trả lời")</button>` : ''}
-                        ${(isAdmin || c.userId === currentUserId) ? `<button type="button" class="btn btn-sm btn-link text-decoration-none text-danger p-0 ms-auto" onclick="deleteComment(${c.id})"><i class="bi bi-trash3 me-1"></i>@(isEn ? "Delete" : "Xóa")</button>` : ''}
+                        ${isAuthenticated ? `<button type="button" class="btn btn-sm btn-link text-decoration-none text-muted p-0" data-disc-action="toggle-reply" data-comment-id="${c.id}"><i class="bi bi-reply-fill me-1"></i>@(isEn ? "Reply" : "Trả lời")</button>` : ''}
+                        ${(isAdmin || c.userId === currentUserId) ? `<button type="button" class="btn btn-sm btn-link text-decoration-none text-danger p-0 ms-auto" data-disc-action="delete-comment" data-comment-id="${c.id}"><i class="bi bi-trash3 me-1"></i>@(isEn ? "Delete" : "Xóa")</button>` : ''}
                     </div>
                     <div class="reply-box mt-3 pt-3 border-top d-none" id="replyBox-${c.id}">
                         <div class="d-flex gap-2">
-                            <input type="text" class="form-control form-control-sm rounded-pill" id="replyInput-${c.id}" placeholder="@(isEn ? "Write your reply..." : "Viết câu trả lời của bạn...")" onkeydown="if(event.key==='Enter') submitNewComment(${c.id}, 'replyInput-${c.id}')" />
-                            <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" onclick="submitNewComment(${c.id}, 'replyInput-${c.id}')">@(isEn ? "Send" : "Gửi")</button>
+                            <input type="text" class="form-control form-control-sm rounded-pill" id="replyInput-${c.id}" placeholder="@(isEn ? "Write your reply..." : "Viết câu trả lời của bạn...")" data-disc-reply-input="true" data-parent-id="${c.id}" />
+                            <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" data-disc-action="submit-comment" data-parent-id="${c.id}" data-input-id="replyInput-${c.id}">@(isEn ? "Send" : "Gửi")</button>
                         </div>
                     </div>
                     <div class="replies-container mt-3 ps-3 border-start border-2 d-flex flex-column gap-2" id="replies-${c.id}"></div>
@@ -558,17 +558,62 @@
                 ${r.contentHtml}
             </div>
             <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0 px-2 upvote-btn" style="font-size: 0.75rem;" data-comment-id="${r.id}" onclick="toggleUpvote(${r.id}, this)">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0 px-2 upvote-btn" style="font-size: 0.75rem;" data-comment-id="${r.id}" data-disc-action="upvote">
                     <i class="bi bi-hand-thumbs-up"></i>
                     <span class="upvote-count">${r.upvotesCount}</span>
                 </button>
-                ${(isAdmin || r.userId === currentUserId) ? `<button type="button" class="btn btn-sm btn-link text-danger p-0 ms-auto" style="font-size: 0.75rem;" aria-label="@(isEn ? "Delete reply" : "Xóa phản hồi")" onclick="deleteComment(${r.id})"><i class="bi bi-trash3"></i></button>` : ''}
+                ${(isAdmin || r.userId === currentUserId) ? `<button type="button" class="btn btn-sm btn-link text-danger p-0 ms-auto" style="font-size: 0.75rem;" aria-label="@(isEn ? "Delete reply" : "Xóa phản hồi")" data-disc-action="delete-comment" data-comment-id="${r.id}"><i class="bi bi-trash3"></i></button>` : ''}
             </div>
         `;
 
         repliesContainer.appendChild(div);
     }
 
+    function initDiscussionDelegates() {
+        const root = document.getElementById("discussionArea");
+        if (!root) return;
+
+        root.addEventListener("click", function (event) {
+            const el = event.target.closest("[data-disc-action]");
+            if (!el) return;
+
+            const action = el.dataset.discAction;
+            const commentId = el.dataset.commentId ? Number(el.dataset.commentId) : null;
+            const parentId = el.dataset.parentId ? Number(el.dataset.parentId) : null;
+
+            switch (action) {
+                case "md-toolbar":
+                    insertMarkdownToolbar(el.dataset.prefix || "", el.dataset.suffix || "", el.dataset.placeholder || "");
+                    break;
+                case "submit-comment":
+                    submitNewComment(parentId, el.dataset.inputId || "mainCommentInput");
+                    break;
+                case "upvote":
+                    if (commentId !== null) toggleUpvote(commentId, el);
+                    break;
+                case "toggle-reply":
+                    if (commentId !== null) toggleReplyBox(commentId);
+                    break;
+                case "delete-comment":
+                    if (commentId !== null) deleteComment(commentId);
+                    break;
+                case "mark-best-answer":
+                    if (commentId !== null) markBestAnswer(commentId);
+                    break;
+            }
+        });
+
+        root.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" && event.target.matches("[data-disc-reply-input='true']")) {
+                const parentId = event.target.dataset.parentId ? Number(event.target.dataset.parentId) : null;
+                if (parentId !== null) {
+                    submitNewComment(parentId, event.target.id);
+                }
+            }
+        });
+    }
+
+    initDiscussionDelegates();
     document.addEventListener("DOMContentLoaded", initSignalR);
 </script>
 

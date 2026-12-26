@@ -552,8 +552,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseForwardedHeaders();
 
-// Baseline security headers with enforced per-request nonce-based Content-Security-Policy.
-// script-src-attr remains 'unsafe-inline' only until the 4 remaining dynamic template views migrate all inline handlers.
+// Baseline security headers with strict enforced per-request nonce-based Content-Security-Policy.
 app.Use(async (context, next) =>
 {
     var nonceBytes = System.Security.Cryptography.RandomNumberGenerator.GetBytes(16);
@@ -565,7 +564,7 @@ app.Use(async (context, next) =>
     context.Response.Headers.TryAdd("Permissions-Policy", "camera=(), geolocation=(), microphone=(self)");
     context.Response.Headers.TryAdd(
         "Content-Security-Policy",
-        $"default-src 'self'; script-src 'self' 'nonce-{nonce}' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; script-src-elem 'self' 'nonce-{nonce}' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: https:; frame-src 'self' https://www.youtube-nocookie.com; connect-src 'self' ws: wss: https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'");
+        $"default-src 'self'; script-src 'self' 'nonce-{nonce}' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; script-src-elem 'self' 'nonce-{nonce}' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: https:; frame-src 'self' https://www.youtube-nocookie.com; connect-src 'self' ws: wss: https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'");
     context.Response.Headers.Remove("Server");
     await next();
 });

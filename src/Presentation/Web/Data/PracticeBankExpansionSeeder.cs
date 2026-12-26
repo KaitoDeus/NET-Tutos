@@ -281,6 +281,253 @@ public class Solution
                     new() { InputParameters = "\"([)]\"", ExpectedOutput = "False", IsHidden = true },
                     new() { InputParameters = "\"((()))\"", ExpectedOutput = "True", IsHidden = true }
                 }
+            },
+            new()
+            {
+                Title = "11. Tính tổng CSV zero-allocation với ReadOnlySpan<char>",
+                Slug = "span-csv-sum-zero-alloc",
+                ShortDescription = "Dùng ReadOnlySpan<char> tách chuỗi số nguyên không cấp phát mảng Split() và bỏ qua khoảng trắng/mục rỗng.",
+                InstructionsMarkdown = @"### Đề bài / Problem
+Viết hàm `SumCsvSpan(string csv)` sử dụng `ReadOnlySpan<char>` (tránh `string.Split`) để tính tổng các số nguyên phân tách bởi dấu phẩy. Bỏ qua phần tử rỗng hoặc khoảng trắng thừa.
+
+#### Ví dụ / Example:
+- Input: `""10, 20, , -5, 15""`
+- Output: `40`",
+                InitialCode = @"using System;
+
+public class Solution
+{
+    public static int SumCsvSpan(string csv)
+    {
+        // Parse with ReadOnlySpan<char> without allocating string[]
+        return 0;
+    }
+}",
+                SolutionCode = @"using System;
+
+public class Solution
+{
+    public static int SumCsvSpan(string csv)
+    {
+        ReadOnlySpan<char> span = csv.AsSpan();
+        int sum = 0;
+
+        while (!span.IsEmpty)
+        {
+            int comma = span.IndexOf(',');
+            ReadOnlySpan<char> token = comma >= 0 ? span[..comma] : span;
+            token = token.Trim();
+
+            if (!token.IsEmpty && int.TryParse(token, out int val))
+            {
+                sum += val;
+            }
+
+            if (comma < 0) break;
+            span = span[(comma + 1)..];
+        }
+
+        return sum;
+    }
+}",
+                Difficulty = DifficultyLevel.Advanced,
+                CategoryId = catOop?.Id,
+                XpReward = 80,
+                OrderIndex = 11,
+                TestCases = new List<CodeTestCase>
+                {
+                    new() { InputParameters = "\"10, 20, , -5, 15\"", ExpectedOutput = "40", IsHidden = false },
+                    new() { InputParameters = "\"1,2,3,4\"", ExpectedOutput = "10", IsHidden = false },
+                    new() { InputParameters = "\"   \"", ExpectedOutput = "0", IsHidden = true },
+                    new() { InputParameters = "\"-100, 250, 50\"", ExpectedOutput = "200", IsHidden = true }
+                }
+            },
+            new()
+            {
+                Title = "12. Bounded Channel Backpressure Batcher (System.Threading.Channels)",
+                Slug = "channel-bounded-backpressure-sum",
+                ShortDescription = "Mô phỏng producer-consumer có giới hạn bằng Channel.CreateBounded với TryWrite/TryRead để đếm tổng các phần tử được chấp nhận.",
+                InstructionsMarkdown = @"### Đề bài / Problem
+Viết hàm `AcceptAndDrainSum(int[] items, int capacity)` dùng `Channel.CreateBounded<int>` (mode `DropWrite`) nạp lần lượt các phần tử trong `items` qua `TryWrite`, đóng writer rồi đọc toàn bộ phần tử qua `TryRead` và trả về tổng của chúng.
+
+#### Ví dụ / Example:
+- Input: `[10, 20, 30, 40], 2`
+- Output: `30`",
+                InitialCode = @"using System.Threading.Channels;
+
+public class Solution
+{
+    public static int AcceptAndDrainSum(int[] items, int capacity)
+    {
+        return 0;
+    }
+}",
+                SolutionCode = @"using System.Threading.Channels;
+
+public class Solution
+{
+    public static int AcceptAndDrainSum(int[] items, int capacity)
+    {
+        var channel = Channel.CreateBounded<int>(new BoundedChannelOptions(capacity)
+        {
+            FullMode = BoundedChannelFullMode.DropWrite,
+            SingleWriter = true,
+            SingleReader = true
+        });
+
+        foreach (int item in items)
+        {
+            channel.Writer.TryWrite(item);
+        }
+
+        channel.Writer.Complete();
+
+        int sum = 0;
+        while (channel.Reader.TryRead(out int value))
+        {
+            sum += value;
+        }
+
+        return sum;
+    }
+}",
+                Difficulty = DifficultyLevel.Advanced,
+                CategoryId = catOop?.Id,
+                XpReward = 90,
+                OrderIndex = 12,
+                TestCases = new List<CodeTestCase>
+                {
+                    new() { InputParameters = "[10, 20, 30, 40], 2", ExpectedOutput = "30", IsHidden = false },
+                    new() { InputParameters = "[5, 5, 5], 5", ExpectedOutput = "15", IsHidden = false },
+                    new() { InputParameters = "[7, 8, 9], 1", ExpectedOutput = "7", IsHidden = true },
+                    new() { InputParameters = "[], 3", ExpectedOutput = "0", IsHidden = true }
+                }
+            },
+            new()
+            {
+                Title = "13. Mô phỏng LRU Cache O(1) (Dictionary + LinkedList)",
+                Slug = "lru-cache-o1-eviction",
+                ShortDescription = "Đọc chuỗi khóa truy cập trên LRU Cache dung lượng cố định và trả về thứ tự khóa còn lại từ mới nhất đến cũ nhất.",
+                InstructionsMarkdown = @"### Đề bài / Problem
+Viết hàm `SimulateLru(string[] accesses, int capacity)` mô phỏng bộ đệm LRU với `Dictionary<string, LinkedListNode<string>>` + `LinkedList<string>`. Trả về mảng các khóa còn lại theo thứ tự từ MRU (mới nhất) đến LRU (cũ nhất).
+
+#### Ví dụ / Example:
+- Input: `[""A"", ""B"", ""A"", ""C""], 2`
+- Output: `C, A`",
+                InitialCode = @"using System.Collections.Generic;
+
+public class Solution
+{
+    public static string[] SimulateLru(string[] accesses, int capacity)
+    {
+        return [];
+    }
+}",
+                SolutionCode = @"using System.Collections.Generic;
+
+public class Solution
+{
+    public static string[] SimulateLru(string[] accesses, int capacity)
+    {
+        if (capacity <= 0) return [];
+
+        var list = new LinkedList<string>();
+        var map = new Dictionary<string, LinkedListNode<string>>();
+
+        foreach (string key in accesses)
+        {
+            if (map.TryGetValue(key, out var existing))
+            {
+                list.Remove(existing);
+                list.AddFirst(existing);
+            }
+            else
+            {
+                if (map.Count >= capacity && list.Last is not null)
+                {
+                    map.Remove(list.Last.Value);
+                    list.RemoveLast();
+                }
+
+                var node = list.AddFirst(key);
+                map[key] = node;
+            }
+        }
+
+        var result = new string[list.Count];
+        list.CopyTo(result, 0);
+        return result;
+    }
+}",
+                Difficulty = DifficultyLevel.Advanced,
+                CategoryId = catDsa?.Id,
+                XpReward = 95,
+                OrderIndex = 13,
+                TestCases = new List<CodeTestCase>
+                {
+                    new() { InputParameters = "[\"A\", \"B\", \"A\", \"C\"], 2", ExpectedOutput = "C, A", IsHidden = false },
+                    new() { InputParameters = "[\"X\", \"Y\", \"Z\", \"W\"], 3", ExpectedOutput = "W, Z, Y", IsHidden = false },
+                    new() { InputParameters = "[\"K\", \"K\", \"K\"], 2", ExpectedOutput = "K", IsHidden = true },
+                    new() { InputParameters = "[\"A\", \"B\", \"C\", \"B\", \"D\"], 2", ExpectedOutput = "D, B", IsHidden = true }
+                }
+            },
+            new()
+            {
+                Title = "14. Sliding Window Rate Limiter (Cửa sổ thời gian cố định)",
+                Slug = "sliding-window-rate-limiter",
+                ShortDescription = "Dùng Queue<int> đếm số lượng request hợp lệ khi mỗi cửa sổ [t - windowSeconds, t] chỉ cho phép tối đa limit request.",
+                InstructionsMarkdown = @"### Đề bài / Problem
+Viết hàm `CountAllowedRequests(int[] timestamps, int windowSeconds, int limit)` nhận mảng thời điểm tăng dần (`timestamps`), độ dài cửa sổ trượt (`windowSeconds`, tính cả biên `ts - windowSeconds`) và giới hạn tối đa (`limit`). Trả về tổng số request được chấp nhận.
+
+#### Ví dụ / Example:
+- Input: `[1, 2, 3, 4, 10], 5, 2`
+- Output: `3`",
+                InitialCode = @"using System.Collections.Generic;
+
+public class Solution
+{
+    public static int CountAllowedRequests(int[] timestamps, int windowSeconds, int limit)
+    {
+        return 0;
+    }
+}",
+                SolutionCode = @"using System.Collections.Generic;
+
+public class Solution
+{
+    public static int CountAllowedRequests(int[] timestamps, int windowSeconds, int limit)
+    {
+        var window = new Queue<int>();
+        int allowed = 0;
+
+        foreach (int ts in timestamps)
+        {
+            while (window.Count > 0 && ts - window.Peek() > windowSeconds)
+            {
+                window.Dequeue();
+            }
+
+            if (window.Count < limit)
+            {
+                window.Enqueue(ts);
+                allowed++;
+            }
+        }
+
+        return allowed;
+    }
+}",
+                Difficulty = DifficultyLevel.Advanced,
+                CategoryId = catDsa?.Id,
+                XpReward = 85,
+                OrderIndex = 14,
+                TestCases = new List<CodeTestCase>
+                {
+                    new() { InputParameters = "[1, 2, 3, 4, 10], 5, 2", ExpectedOutput = "3", IsHidden = false },
+                    new() { InputParameters = "[0, 1, 2, 3, 4], 10, 3", ExpectedOutput = "3", IsHidden = false },
+                    new() { InputParameters = "[1, 10, 20, 30], 5, 1", ExpectedOutput = "4", IsHidden = true },
+                    new() { InputParameters = "[], 5, 2", ExpectedOutput = "0", IsHidden = true }
+                }
             }
         };
 

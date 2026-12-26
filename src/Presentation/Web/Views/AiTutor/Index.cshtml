@@ -11,24 +11,24 @@
 
 <div class="aitutor-viewport position-relative d-flex overflow-hidden bg-body border-top">
     <!-- Mobile Sidebar Dimmed Backdrop -->
-    <div class="aitutor-sidebar-backdrop d-none d-lg-none" id="chatSidebarBackdrop" onclick="closeSidebarOnMobile()"></div>
+    <div class="aitutor-sidebar-backdrop d-none d-lg-none" id="chatSidebarBackdrop" data-aitutor-action="close-sidebar-mobile"></div>
 
     <!-- LEFT SIDEBAR: CHAT HISTORY (ChatGPT-Style) -->
     <aside class="aitutor-sidebar d-flex flex-column border-end bg-body-tertiary flex-shrink-0" id="chatSidebar">
         <!-- Sidebar Header: New Chat Button + Mobile Close -->
         <div class="p-2.5 p-sm-3 border-bottom">
             <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-primary flex-grow-1 rounded-3 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2 shadow-sm" onclick="startNewChat()">
+                <button type="button" class="btn btn-primary flex-grow-1 rounded-3 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2 shadow-sm" data-aitutor-action="new-chat">
                     <i class="bi bi-plus-lg fs-6"></i>
                     <span>@(isEn ? "New Chat" : "Đoạn chat mới")</span>
                 </button>
-                <button type="button" id="closeSidebarBtn" class="btn btn-outline-secondary d-lg-none rounded-3 px-2.5 py-2 flex-shrink-0" onclick="closeSidebarOnMobile()" aria-label="@(isEn ? "Close sidebar" : "Đóng thanh bên")" title="@(isEn ? "Close sidebar" : "Đóng thanh bên")">
+                <button type="button" id="closeSidebarBtn" class="btn btn-outline-secondary d-lg-none rounded-3 px-2.5 py-2 flex-shrink-0" data-aitutor-action="close-sidebar-mobile" aria-label="@(isEn ? "Close sidebar" : "Đóng thanh bên")" title="@(isEn ? "Close sidebar" : "Đóng thanh bên")">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
             <div class="input-group input-group-sm mt-2">
                 <span class="input-group-text bg-body border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                <input type="text" class="form-control bg-body border-start-0 ps-0 shadow-none" id="searchChatInput" placeholder="@(isEn ? "Search conversations..." : "Tìm đoạn chat...")" oninput="filterConversations(this.value)">
+                <input type="text" class="form-control bg-body border-start-0 ps-0 shadow-none" id="searchChatInput" placeholder="@(isEn ? "Search conversations..." : "Tìm đoạn chat...")">
             </div>
         </div>
 
@@ -64,19 +64,19 @@
                         {
                             bool isActive = activeConv != null && activeConv.Id == c.Id;
                             <div class="conv-item rounded-3 px-2.5 py-2 d-flex align-items-center justify-content-between position-relative @(isActive ? "active bg-primary bg-opacity-10 text-primary fw-semibold" : "text-body")"
-                                 data-id="@c.Id" data-title="@c.Title" data-pinned="@(c.IsPinned ? "true" : "false")" onclick="selectConversation(this)">
+                                 data-id="@c.Id" data-title="@c.Title" data-pinned="@(c.IsPinned ? "true" : "false")" data-aitutor-action="select-conversation">
                                 <div class="d-flex align-items-center gap-2 overflow-hidden flex-grow-1 me-2">
                                     <i class="bi @(c.IsPinned ? "bi-pin-fill text-warning" : (isActive ? "bi-chat-dots-fill text-primary" : "bi-chat-left-text text-secondary")) flex-shrink-0" style="font-size: 0.85rem;"></i>
                                     <span class="conv-title text-truncate small">@c.Title</span>
                                 </div>
                                 <div class="conv-actions d-flex align-items-center gap-1 flex-shrink-0">
-                                    <button type="button" class="btn btn-icon btn-sm p-0 text-muted hover-icon" aria-label="@(isEn ? "Rename conversation" : "Đổi tên đoạn chat")" title="@(isEn ? "Rename" : "Đổi tên")" onclick="event.stopPropagation(); renameConversationPrompt(this)">
+                                    <button type="button" class="btn btn-icon btn-sm p-0 text-muted hover-icon" aria-label="@(isEn ? "Rename conversation" : "Đổi tên đoạn chat")" title="@(isEn ? "Rename" : "Đổi tên")" data-aitutor-action="rename-conversation">
                                         <i class="bi bi-pencil" style="font-size: 0.75rem;"></i>
                                     </button>
-                                    <button type="button" class="btn btn-icon btn-sm p-0 text-muted hover-icon" aria-label="@(c.IsPinned ? (isEn ? "Unpin conversation" : "Bỏ ghim đoạn chat") : (isEn ? "Pin conversation" : "Ghim đoạn chat"))" title="@(c.IsPinned ? (isEn ? "Unpin" : "Bỏ ghim") : (isEn ? "Pin" : "Ghim"))" onclick="event.stopPropagation(); togglePinConversation(this)">
+                                    <button type="button" class="btn btn-icon btn-sm p-0 text-muted hover-icon" aria-label="@(c.IsPinned ? (isEn ? "Unpin conversation" : "Bỏ ghim đoạn chat") : (isEn ? "Pin conversation" : "Ghim đoạn chat"))" title="@(c.IsPinned ? (isEn ? "Unpin" : "Bỏ ghim") : (isEn ? "Pin" : "Ghim"))" data-aitutor-action="toggle-pin">
                                         <i class="bi @(c.IsPinned ? "bi-pin-angle-fill text-warning" : "bi-pin-angle")" style="font-size: 0.75rem;"></i>
                                     </button>
-                                    <button type="button" class="btn btn-icon btn-sm p-0 text-muted hover-icon text-hover-danger" aria-label="@(isEn ? "Delete conversation" : "Xóa đoạn chat")" title="@(isEn ? "Delete" : "Xóa")" onclick="event.stopPropagation(); deleteConversationConfirm(this)">
+                                    <button type="button" class="btn btn-icon btn-sm p-0 text-muted hover-icon text-hover-danger" aria-label="@(isEn ? "Delete conversation" : "Xóa đoạn chat")" title="@(isEn ? "Delete" : "Xóa")" data-aitutor-action="delete-conversation">
                                         <i class="bi bi-trash3" style="font-size: 0.75rem;"></i>
                                     </button>
                                 </div>
@@ -132,7 +132,7 @@
         <!-- Top Bar in Chat -->
         <div class="aitutor-navbar d-flex align-items-center justify-content-between gap-2 px-2 px-sm-3 py-2 border-bottom bg-body z-2">
             <div class="d-flex align-items-center gap-2 overflow-hidden min-w-0 flex-grow-1">
-                <button type="button" class="btn btn-sm btn-outline-secondary border-0 p-1.5 rounded-3 flex-shrink-0" id="toggleSidebarBtn" onclick="toggleSidebar()" aria-label="@(isEn ? "Toggle sidebar" : "Ẩn/hiện thanh bên")" title="@(isEn ? "Toggle sidebar" : "Ẩn/hiện thanh bên")">
+                <button type="button" class="btn btn-sm btn-outline-secondary border-0 p-1.5 rounded-3 flex-shrink-0" id="toggleSidebarBtn" data-aitutor-action="toggle-sidebar" aria-label="@(isEn ? "Toggle sidebar" : "Ẩn/hiện thanh bên")" title="@(isEn ? "Toggle sidebar" : "Ẩn/hiện thanh bên")">
                     <i class="bi bi-layout-sidebar-inset fs-5"></i>
                 </button>
                 <div class="d-flex align-items-center gap-2 overflow-hidden min-w-0">
@@ -153,7 +153,7 @@
                     <i class="bi bi-terminal-fill"></i>
                     <span>@(isEn ? "C# Sandbox" : "C# Sandbox")</span>
                 </a>
-                <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 px-2.5 py-1 d-inline-flex align-items-center justify-content-center" onclick="startNewChat()" aria-label="@(isEn ? "New conversation" : "Tạo đoạn chat mới")" title="@(isEn ? "New conversation" : "Tạo đoạn chat mới")" style="font-size: 0.78rem;">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 px-2.5 py-1 d-inline-flex align-items-center justify-content-center" data-aitutor-action="new-chat" aria-label="@(isEn ? "New conversation" : "Tạo đoạn chat mới")" title="@(isEn ? "New conversation" : "Tạo đoạn chat mới")" style="font-size: 0.78rem;">
                     <i class="bi bi-plus-lg me-sm-1"></i><span class="d-none d-sm-inline">@(isEn ? "New Chat" : "Mới")</span>
                 </button>
             </div>
@@ -179,7 +179,7 @@
                     <!-- Prompt Starter Cards -->
                     <div class="row g-2 g-sm-3 mb-3 mb-sm-4">
                         <div class="col-md-6">
-                            <button type="button" class="starter-card w-100 text-start p-3 rounded-3 border bg-body-tertiary h-100" onclick="useStarterPrompt('@(isEn ? "How do I optimize Entity Framework Core queries with AsNoTracking and AsSplitQuery?" : "Làm thế nào để tối ưu hóa truy vấn Entity Framework Core bằng AsNoTracking và AsSplitQuery?")')">
+                            <button type="button" class="starter-card w-100 text-start p-3 rounded-3 border bg-body-tertiary h-100" data-aitutor-action="starter-prompt" data-prompt="@(isEn ? "How do I optimize Entity Framework Core queries with AsNoTracking and AsSplitQuery?" : "Làm thế nào để tối ưu hóa truy vấn Entity Framework Core bằng AsNoTracking và AsSplitQuery?")">
                                 <div class="d-flex align-items-center gap-2 mb-1.5 text-primary">
                                     <i class="bi bi-funnel-fill"></i>
                                     <span class="fw-semibold small">@(isEn ? "LINQ & EF Core Performance" : "Làm chủ LINQ & EF Core")</span>
@@ -190,7 +190,7 @@
                             </button>
                         </div>
                         <div class="col-md-6">
-                            <button type="button" class="starter-card w-100 text-start p-3 rounded-3 border bg-body-tertiary h-100" onclick="useStarterPrompt('@(isEn ? "Explain how async/await releases threads and interacts with the ThreadPool in .NET 10." : "Giải thích cơ chế giải phóng thread của Async/Await và ThreadPool trong .NET 10")')">
+                            <button type="button" class="starter-card w-100 text-start p-3 rounded-3 border bg-body-tertiary h-100" data-aitutor-action="starter-prompt" data-prompt="@(isEn ? "Explain how async/await releases threads and interacts with the ThreadPool in .NET 10." : "Giải thích cơ chế giải phóng thread của Async/Await và ThreadPool trong .NET 10")">
                                 <div class="d-flex align-items-center gap-2 mb-1.5 text-success">
                                     <i class="bi bi-cpu-fill"></i>
                                     <span class="fw-semibold small">@(isEn ? "Async/Await & Concurrency" : "Bất đồng bộ Async/Await & ThreadPool")</span>
@@ -201,7 +201,7 @@
                             </button>
                         </div>
                         <div class="col-md-6">
-                            <button type="button" class="starter-card w-100 text-start p-3 rounded-3 border bg-body-tertiary h-100" onclick="useStarterPrompt('@(isEn ? "Compare AddScoped, AddTransient, and AddSingleton and explain the Captive Dependency bug." : "Phân biệt AddScoped, AddTransient, AddSingleton và giải thích lỗi Captive Dependency")')">
+                            <button type="button" class="starter-card w-100 text-start p-3 rounded-3 border bg-body-tertiary h-100" data-aitutor-action="starter-prompt" data-prompt="@(isEn ? "Compare AddScoped, AddTransient, and AddSingleton and explain the Captive Dependency bug." : "Phân biệt AddScoped, AddTransient, AddSingleton và giải thích lỗi Captive Dependency")">
                                 <div class="d-flex align-items-center gap-2 mb-1.5 text-info">
                                     <i class="bi bi-diagram-3-fill"></i>
                                     <span class="fw-semibold small">@(isEn ? "Dependency Injection Lifetimes" : "3 Vòng đời Dependency Injection")</span>
@@ -212,7 +212,7 @@
                             </button>
                         </div>
                         <div class="col-md-6">
-                            <button type="button" class="starter-card w-100 text-start p-3 rounded-3 border bg-body-tertiary h-100" onclick="useStarterPrompt('@(isEn ? "I am hitting CS0103: The name does not exist in the current context. How do I fix it?" : "Tôi đang gặp lỗi CS0103 The name does not exist in current context, hãy giải thích cách sửa.")')">
+                            <button type="button" class="starter-card w-100 text-start p-3 rounded-3 border bg-body-tertiary h-100" data-aitutor-action="starter-prompt" data-prompt="@(isEn ? "I am hitting CS0103: The name does not exist in the current context. How do I fix it?" : "Tôi đang gặp lỗi CS0103 The name does not exist in current context, hãy giải thích cách sửa.")">
                                 <div class="d-flex align-items-center gap-2 mb-1.5 text-danger">
                                     <i class="bi bi-shield-x"></i>
                                     <span class="fw-semibold small">@(isEn ? "Compiler Diagnostic Assistant" : "Khắc phục Lỗi Biên Dịch C#")</span>
@@ -329,7 +329,7 @@
                                 <div class="fw-semibold text-truncate" id="attachedFileName" style="max-width: 240px;">file.cs</div>
                                 <div class="text-muted" id="attachedFileSize" style="font-size: 0.68rem;">0 KB</div>
                             </div>
-                            <button type="button" class="btn btn-sm btn-icon p-0 ms-2 text-muted text-hover-danger" onclick="removeAttachedFile()" title="@(isEn ? "Remove file" : "Gỡ bỏ tệp")">
+                            <button type="button" class="btn btn-sm btn-icon p-0 ms-2 text-muted text-hover-danger" data-aitutor-action="remove-file" title="@(isEn ? "Remove file" : "Gỡ bỏ tệp")">
                                 <i class="bi bi-x-circle-fill"></i>
                             </button>
                         </div>
@@ -337,17 +337,16 @@
 
                     <!-- Input Box Card -->
                     <div class="input-card border rounded-4 p-2 bg-body shadow-sm d-flex align-items-end gap-2 focus-ring-card position-relative" id="chatDropZone">
-                        <input type="file" id="chatFileInput" class="d-none" accept=".cs,.txt,.log,.json,.md,.xml,.sql,.yaml,.yml" onchange="handleFileSelected(event)">
+                        <input type="file" id="chatFileInput" class="d-none" accept=".cs,.txt,.log,.json,.md,.xml,.sql,.yaml,.yml">
                         
-                        <button type="button" class="btn btn-outline-secondary border-0 rounded-circle p-0 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;" onclick="document.getElementById('chatFileInput').click()" title="@(isEn ? "Attach C# or log file" : "Đính kèm tệp C# hoặc log lỗi")">
+                        <button type="button" class="btn btn-outline-secondary border-0 rounded-circle p-0 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;" data-aitutor-action="attach-file" title="@(isEn ? "Attach C# or log file" : "Đính kèm tệp C# hoặc log lỗi")">
                             <i class="bi bi-paperclip fs-5"></i>
                         </button>
 
                         <textarea class="form-control border-0 bg-transparent shadow-none p-2 resize-none" id="chatMessageInput" rows="1"
-                                  placeholder="@(isEn ? "Message Atus (Press Enter to send, Shift + Enter for new line)..." : "Nhắn tin cho Atus (Enter để gửi, Shift + Enter để xuống dòng)...")"
-                                  oninput="autoResizeTextarea(this)" onkeydown="handleInputKeydown(event)"></textarea>
+                                  placeholder="@(isEn ? "Message Atus (Press Enter to send, Shift + Enter for new line)..." : "Nhắn tin cho Atus (Enter để gửi, Shift + Enter để xuống dòng)...")"></textarea>
                         
-                        <button type="button" class="btn btn-primary rounded-2 p-0 d-flex align-items-center justify-content-center flex-shrink-0 send-btn" id="sendMessageBtn" onclick="sendMessage()" aria-label="@(isEn ? "Send message" : "Gửi tin nhắn")" title="@(isEn ? "Send message" : "Gửi tin nhắn")">
+                        <button type="button" class="btn btn-primary rounded-2 p-0 d-flex align-items-center justify-content-center flex-shrink-0 send-btn" id="sendMessageBtn" data-aitutor-action="send-message" aria-label="@(isEn ? "Send message" : "Gửi tin nhắn")" title="@(isEn ? "Send message" : "Gửi tin nhắn")">
                             <i class="bi bi-arrow-up fs-5"></i>
                         </button>
                     </div>
@@ -371,7 +370,7 @@
             </div>
             <div class="modal-footer border-0 pt-0">
                 <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">@(isEn ? "Cancel" : "Hủy")</button>
-                <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" onclick="submitRename()">@(isEn ? "Save" : "Lưu")</button>
+                <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" data-aitutor-action="submit-rename">@(isEn ? "Save" : "Lưu")</button>
             </div>
         </div>
     </div>
@@ -392,7 +391,7 @@
                 <input type="hidden" id="deleteConvId">
                 <div class="d-flex gap-2 justify-content-center">
                     <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">@(isEn ? "Cancel" : "Hủy")</button>
-                    <button type="button" class="btn btn-sm btn-danger rounded-pill px-3 fw-semibold" onclick="submitDeleteConversation()">@(isEn ? "Delete" : "Xác nhận xóa")</button>
+                    <button type="button" class="btn btn-sm btn-danger rounded-pill px-3 fw-semibold" data-aitutor-action="submit-delete">@(isEn ? "Delete" : "Xác nhận xóa")</button>
                 </div>
             </div>
         </div>
@@ -941,19 +940,19 @@
                 const isActive = currentConversationId === c.id;
                 html += `
                     <div class="conv-item rounded-3 px-2.5 py-2 d-flex align-items-center justify-content-between position-relative ${isActive ? 'active bg-primary bg-opacity-10 text-primary fw-semibold' : 'text-body'}"
-                         data-id="${escapeHtml(c.id)}" data-title="${escapeHtml(c.title)}" data-pinned="${c.isPinned ? 'true' : 'false'}" onclick="selectConversation(this)">
+                         data-id="${escapeHtml(c.id)}" data-title="${escapeHtml(c.title)}" data-pinned="${c.isPinned ? 'true' : 'false'}" data-aitutor-action="select-conversation">
                         <div class="d-flex align-items-center gap-2 overflow-hidden flex-grow-1 me-2">
                             <i class="bi ${c.isPinned ? 'bi-pin-fill text-warning' : (isActive ? 'bi-chat-dots-fill text-primary' : 'bi-chat-left-text text-secondary')} flex-shrink-0" style="font-size: 0.85rem;"></i>
                             <span class="conv-title text-truncate small">${escapeHtml(c.title)}</span>
                         </div>
                         <div class="conv-actions d-flex align-items-center gap-1 flex-shrink-0">
-                            <button type="button" class="btn btn-icon btn-sm p-0 text-muted hover-icon" title="${isEn ? 'Rename' : 'Đổi tên'}" onclick="event.stopPropagation(); renameConversationPrompt(this)">
+                            <button type="button" class="btn btn-icon btn-sm p-0 text-muted hover-icon" title="${isEn ? 'Rename' : 'Đổi tên'}" data-aitutor-action="rename-conversation">
                                 <i class="bi bi-pencil" style="font-size: 0.75rem;"></i>
                             </button>
-                            <button type="button" class="btn btn-icon btn-sm p-0 text-muted hover-icon" title="${c.isPinned ? (isEn ? 'Unpin' : 'Bỏ ghim') : (isEn ? 'Pin' : 'Ghim')}" onclick="event.stopPropagation(); togglePinConversation(this)">
+                            <button type="button" class="btn btn-icon btn-sm p-0 text-muted hover-icon" title="${c.isPinned ? (isEn ? 'Unpin' : 'Bỏ ghim') : (isEn ? 'Pin' : 'Ghim')}" data-aitutor-action="toggle-pin">
                                 <i class="bi ${c.isPinned ? 'bi-pin-angle-fill text-warning' : 'bi-pin-angle'}" style="font-size: 0.75rem;"></i>
                             </button>
-                            <button type="button" class="btn btn-icon btn-sm p-0 text-muted hover-icon text-hover-danger" title="${isEn ? 'Delete' : 'Xóa'}" onclick="event.stopPropagation(); deleteConversationConfirm(this)">
+                            <button type="button" class="btn btn-icon btn-sm p-0 text-muted hover-icon text-hover-danger" title="${isEn ? 'Delete' : 'Xóa'}" data-aitutor-action="delete-conversation">
                                 <i class="bi bi-trash3" style="font-size: 0.75rem;"></i>
                             </button>
                         </div>
@@ -1233,14 +1232,14 @@
                             <span>C# (.NET 10)</span>
                         </span>
                         <div class="d-flex gap-1.5 align-items-center">
-                            <button type="button" class="btn btn-sm btn-success py-0 px-2 fw-semibold d-inline-flex align-items-center gap-1" style="font-size: 0.68rem;" onclick="runInlineCode(this)" title="${isEn ? 'Execute code directly' : 'Chạy trực tiếp mã nguồn'}">
+                            <button type="button" class="btn btn-sm btn-success py-0 px-2 fw-semibold d-inline-flex align-items-center gap-1" style="font-size: 0.68rem;" data-aitutor-action="run-inline-code" title="${isEn ? 'Execute code directly' : 'Chạy trực tiếp mã nguồn'}">
                                 <i class="bi bi-play-fill"></i>
                                 <span>${isEn ? 'Run' : 'Chạy trực tiếp'}</span>
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" style="font-size: 0.68rem;" onclick="copyCodeToClipboard(this)">
+                            <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" style="font-size: 0.68rem;" data-aitutor-action="copy-inline-code">
                                 <i class="bi bi-clipboard me-1"></i>${isEn ? 'Copy' : 'Sao chép'}
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-info py-0 px-2" style="font-size: 0.68rem;" onclick="openInSandbox(this)" title="${isEn ? 'Open in full sandbox' : 'Mở trong Sandbox'}">
+                            <button type="button" class="btn btn-sm btn-outline-info py-0 px-2" style="font-size: 0.68rem;" data-aitutor-action="open-in-sandbox" title="${isEn ? 'Open in full sandbox' : 'Mở trong Sandbox'}">
                                 <i class="bi bi-box-arrow-up-right me-1"></i>${isEn ? 'Sandbox' : 'Sandbox'}
                             </button>
                         </div>
@@ -1256,7 +1255,7 @@
                             </div>
                             <div class="d-flex align-items-center gap-2 text-muted" style="font-size: 0.7rem;">
                                 <span><i class="bi bi-stopwatch me-1"></i><span class="inline-terminal-time">0 ms</span></span>
-                                <button type="button" class="btn btn-sm btn-icon p-0 text-muted text-hover-light" onclick="closeInlineTerminal(this)" title="${isEn ? 'Close terminal' : 'Đóng terminal'}">
+                                <button type="button" class="btn btn-sm btn-icon p-0 text-muted text-hover-light" data-aitutor-action="close-inline-terminal" title="${isEn ? 'Close terminal' : 'Đóng terminal'}">
                                     <i class="bi bi-x-lg"></i>
                                 </button>
                             </div>
@@ -1302,6 +1301,90 @@
         // Restore extracted code blocks
         return text.replace(/\u0000CODE_BLOCK_(\d+)\u0000/g, (_, idx) => codeBlocks[Number(idx)] || '');
     }
+
+    // Delegated CSP-safe event listeners replacing inline HTML event handlers
+    document.addEventListener('click', (event) => {
+        const el = event.target.closest('[data-aitutor-action]');
+        if (!el) return;
+
+        switch (el.dataset.aitutorAction) {
+            case 'close-sidebar-mobile':
+                closeSidebarOnMobile();
+                break;
+            case 'toggle-sidebar':
+                toggleSidebar();
+                break;
+            case 'new-chat':
+                startNewChat();
+                break;
+            case 'select-conversation':
+                selectConversation(el);
+                break;
+            case 'rename-conversation':
+                event.stopPropagation();
+                renameConversationPrompt(el);
+                break;
+            case 'toggle-pin':
+                event.stopPropagation();
+                togglePinConversation(el);
+                break;
+            case 'delete-conversation':
+                event.stopPropagation();
+                deleteConversationConfirm(el);
+                break;
+            case 'starter-prompt':
+                useStarterPrompt(el.dataset.prompt || '');
+                break;
+            case 'remove-file':
+                removeAttachedFile();
+                break;
+            case 'attach-file':
+                document.getElementById('chatFileInput')?.click();
+                break;
+            case 'send-message':
+                sendMessage();
+                break;
+            case 'submit-rename':
+                submitRename();
+                break;
+            case 'submit-delete':
+                submitDeleteConversation();
+                break;
+            case 'run-inline-code':
+                runInlineCode(el);
+                break;
+            case 'copy-inline-code':
+                copyCodeToClipboard(el);
+                break;
+            case 'open-in-sandbox':
+                openInSandbox(el);
+                break;
+            case 'close-inline-terminal':
+                closeInlineTerminal(el);
+                break;
+        }
+    });
+
+    document.addEventListener('input', (event) => {
+        const target = event.target;
+        if (target.id === 'searchChatInput') {
+            filterConversations(target.value);
+        } else if (target.id === 'chatMessageInput') {
+            autoResizeTextarea(target);
+        }
+    });
+
+    document.addEventListener('change', (event) => {
+        if (event.target.id === 'chatFileInput') {
+            handleFileSelected(event);
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.target.id === 'chatMessageInput') {
+            handleInputKeydown(event);
+        }
+    });
 </script>
 
 <style>

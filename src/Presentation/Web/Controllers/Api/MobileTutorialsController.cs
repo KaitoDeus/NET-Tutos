@@ -46,22 +46,51 @@ public class MobileTutorialsController : ControllerBase
         return isValid ? userId : null;
     }
 
+    private bool IsEnglishRequest()
+    {
+        if (Request.Query.TryGetValue("culture", out var queryCulture))
+        {
+            var raw = queryCulture.ToString().Trim();
+            if (raw.StartsWith("en", StringComparison.OrdinalIgnoreCase)) return true;
+            if (raw.StartsWith("vi", StringComparison.OrdinalIgnoreCase)) return false;
+        }
+
+        var acceptLanguage = Request.Headers.AcceptLanguage.FirstOrDefault();
+        if (!string.IsNullOrWhiteSpace(acceptLanguage))
+        {
+            var primary = acceptLanguage.Split(',')[0].Split(';')[0].Trim();
+            if (primary.StartsWith("en", StringComparison.OrdinalIgnoreCase)) return true;
+        }
+
+        return false;
+    }
+
     [HttpGet("categories")]
     public async Task<IActionResult> GetCategories()
     {
-        var categories = await _context.Categories
+        var isEn = IsEnglishRequest();
+        var rawCategories = await _context.Categories
+            .AsNoTracking()
             .OrderBy(c => c.OrderIndex)
-            .Select(c => new MobileCategoryDto
+            .Select(c => new
             {
-                Id = c.Id,
-                Name = c.Name,
-                Slug = c.Slug,
-                Description = c.Description ?? string.Empty,
-                BadgeColor = c.BadgeColor ?? "primary",
-                IconClass = c.IconClass ?? "bi-book",
+                Category = c,
                 TutorialCount = c.Tutorials.Count
             })
             .ToListAsync();
+
+        var categories = rawCategories
+            .Select(x => new MobileCategoryDto
+            {
+                Id = x.Category.Id,
+                Name = x.Category.GetTitle(isEn),
+                Slug = x.Category.Slug,
+                Description = isEn ? x.Category.GetDesc(true) : (x.Category.Description ?? string.Empty),
+                BadgeColor = x.Category.BadgeColor ?? "primary",
+                IconClass = x.Category.IconClass ?? "bi-book",
+                TutorialCount = x.TutorialCount
+            })
+            .ToList();
 
         return Ok(categories);
     }
@@ -73,16 +102,23 @@ public class MobileTutorialsController : ControllerBase
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 50)
     {
+        var isEn = IsEnglishRequest();
+        var safePage = page < 1 ? 1 : page;
+        var safePageSize = pageSize < 1 ? 50 : pageSize;
+
         var query = _context.Tutorials.AsNoTracking().Include(t => t.Category).AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(category))
         {
-            query = query.Where(t => t.Category != null && (t.Category.Slug == category || t.Category.Name == category));
+            var canonicalCategory = LocalizationHelper.GetCanonicalSlug(category.Trim());
+            query = query.Where(t => t.Category != null &&
+                (t.Category.Slug == category || t.Category.Slug == canonicalCategory || t.Category.Name == category));
         }
 
-        if (!string.IsNullOrWhiteSpace(search))
+        var hasSearch = !string.IsNullOrWhiteSpace(search);
+        if (hasSearch && !isEn)
         {
-            var s = search.Trim().ToLower();
+            var s = search!.Trim().ToLower();
             query = query.Where(t => t.Title.ToLower().Contains(s) || (t.Summary != null && t.Summary.ToLower().Contains(s)));
         }
 
@@ -97,25 +133,49 @@ public class MobileTutorialsController : ControllerBase
                 .ToHashSet();
         }
 
-        var tutorials = await query
-            .OrderBy(t => t.OrderIndex)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
+        List<Tutorial> entities;
+        if (hasSearch && isEn)
+        {
+            var keyword = search!.Trim();
+            var candidates = await query
+                .OrderBy(t => t.OrderIndex)
+                .ToListAsync();
+
+            entities = candidates
+                .Where(t =>
+                    t.Title.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                    (t.Summary?.Contains(keyword, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    t.GetTitle(true).Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                    t.GetSummary(true).Contains(keyword, StringComparison.OrdinalIgnoreCase))
+                .Skip((safePage - 1) * safePageSize)
+                .Take(safePageSize)
+                .ToList();
+        }
+        else
+        {
+            entities = await query
+                .OrderBy(t => t.OrderIndex)
+                .Skip((safePage - 1) * safePageSize)
+                .Take(safePageSize)
+                .ToListAsync();
+        }
+
+        var tutorials = entities
             .Select(t => new MobileTutorialSummaryDto
             {
                 Id = t.Id,
-                Title = t.Title,
+                Title = t.GetTitle(isEn),
                 Slug = t.Slug,
-                Summary = t.Summary,
+                Summary = t.GetSummary(isEn),
                 EstimatedReadingMinutes = t.EstimatedReadingMinutes,
                 Difficulty = t.Difficulty.ToString(),
                 CategoryId = t.CategoryId,
-                CategoryName = t.Category != null ? t.Category.Name : string.Empty,
+                CategoryName = t.Category != null ? t.Category.GetTitle(isEn) : string.Empty,
                 OrderIndex = t.OrderIndex,
                 ViewCount = t.ViewCount,
                 IsCompleted = completedIds.Contains(t.Id)
             })
-            .ToListAsync();
+            .ToList();
 
         return Ok(tutorials);
     }
@@ -123,14 +183,17 @@ public class MobileTutorialsController : ControllerBase
     [HttpGet("tutorials/{slug}")]
     public async Task<IActionResult> GetTutorialDetail(string slug)
     {
+        var isEn = IsEnglishRequest();
+        var canonicalSlug = LocalizationHelper.GetCanonicalSlug(slug);
+
         var tutorial = await _context.Tutorials
             .Include(t => t.Category)
             .Include(t => t.QuizQuestions)
-            .FirstOrDefaultAsync(t => t.Slug == slug || t.Id.ToString() == slug);
+            .FirstOrDefaultAsync(t => t.Slug == slug || t.Slug == canonicalSlug || t.Id.ToString() == slug);
 
         if (tutorial == null)
         {
-            return NotFound(new { message = "Không tìm thấy bài học." });
+            return NotFound(new { message = isEn ? "Tutorial not found." : "Không tìm thấy bài học." });
         }
 
         // Increase view count
@@ -146,49 +209,53 @@ public class MobileTutorialsController : ControllerBase
         }
 
         // Previous and Next tutorials in same category or sequence
-        var prevTutorial = await _context.Tutorials
+        var prevEntity = await _context.Tutorials
+            .AsNoTracking()
             .Where(t => t.CategoryId == tutorial.CategoryId && t.OrderIndex < tutorial.OrderIndex)
             .OrderByDescending(t => t.OrderIndex)
-            .Select(t => new MobileTutorialSummaryDto
-            {
-                Id = t.Id,
-                Title = t.Title,
-                Slug = t.Slug,
-                Summary = t.Summary,
-                EstimatedReadingMinutes = t.EstimatedReadingMinutes,
-                Difficulty = t.Difficulty.ToString(),
-                CategoryId = t.CategoryId,
-                OrderIndex = t.OrderIndex
-            })
             .FirstOrDefaultAsync();
 
-        var nextTutorial = await _context.Tutorials
+        var nextEntity = await _context.Tutorials
+            .AsNoTracking()
             .Where(t => t.CategoryId == tutorial.CategoryId && t.OrderIndex > tutorial.OrderIndex)
             .OrderBy(t => t.OrderIndex)
-            .Select(t => new MobileTutorialSummaryDto
-            {
-                Id = t.Id,
-                Title = t.Title,
-                Slug = t.Slug,
-                Summary = t.Summary,
-                EstimatedReadingMinutes = t.EstimatedReadingMinutes,
-                Difficulty = t.Difficulty.ToString(),
-                CategoryId = t.CategoryId,
-                OrderIndex = t.OrderIndex
-            })
             .FirstOrDefaultAsync();
+
+        var prevTutorial = prevEntity == null ? null : new MobileTutorialSummaryDto
+        {
+            Id = prevEntity.Id,
+            Title = prevEntity.GetTitle(isEn),
+            Slug = prevEntity.Slug,
+            Summary = prevEntity.GetSummary(isEn),
+            EstimatedReadingMinutes = prevEntity.EstimatedReadingMinutes,
+            Difficulty = prevEntity.Difficulty.ToString(),
+            CategoryId = prevEntity.CategoryId,
+            OrderIndex = prevEntity.OrderIndex
+        };
+
+        var nextTutorial = nextEntity == null ? null : new MobileTutorialSummaryDto
+        {
+            Id = nextEntity.Id,
+            Title = nextEntity.GetTitle(isEn),
+            Slug = nextEntity.Slug,
+            Summary = nextEntity.GetSummary(isEn),
+            EstimatedReadingMinutes = nextEntity.EstimatedReadingMinutes,
+            Difficulty = nextEntity.Difficulty.ToString(),
+            CategoryId = nextEntity.CategoryId,
+            OrderIndex = nextEntity.OrderIndex
+        };
 
         var detailDto = new MobileTutorialDetailDto
         {
             Id = tutorial.Id,
-            Title = tutorial.Title,
+            Title = tutorial.GetTitle(isEn),
             Slug = tutorial.Slug,
-            Summary = tutorial.Summary,
-            ContentMarkdown = tutorial.ContentMarkdown,
+            Summary = tutorial.GetSummary(isEn),
+            ContentMarkdown = tutorial.GetContentMarkdown(isEn),
             EstimatedReadingMinutes = tutorial.EstimatedReadingMinutes,
             Difficulty = tutorial.Difficulty.ToString(),
             CategoryId = tutorial.CategoryId,
-            CategoryName = tutorial.Category?.Name ?? string.Empty,
+            CategoryName = tutorial.Category?.GetTitle(isEn) ?? string.Empty,
             CategorySlug = tutorial.Category?.Slug ?? string.Empty,
             IsCompleted = isCompleted,
             CreatedAt = tutorial.CreatedAt,
@@ -256,6 +323,7 @@ public class MobileTutorialsController : ControllerBase
     [HttpGet("roadmap")]
     public async Task<IActionResult> GetRoadmap()
     {
+        var isEn = IsEnglishRequest();
         var userId = GetCurrentUserId();
         var completedSlugs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (!string.IsNullOrEmpty(userId))
@@ -275,9 +343,9 @@ public class MobileTutorialsController : ControllerBase
             var lessons = mod.Lessons.Select(l => new MobileTutorialSummaryDto
             {
                 Id = l.LessonNumber,
-                Title = l.TitleVi,
+                Title = l.GetTitle(isEn),
                 Slug = l.MatchingTutorialSlug ?? l.Slug,
-                Summary = l.SummaryVi,
+                Summary = l.GetSummary(isEn),
                 EstimatedReadingMinutes = l.EstimatedMinutes,
                 Difficulty = l.Difficulty.ToString(),
                 OrderIndex = l.LessonNumber,
@@ -288,8 +356,8 @@ public class MobileTutorialsController : ControllerBase
             result.Add(new MobileRoadmapModuleDto
             {
                 ModuleNumber = mod.SectionNumber,
-                Title = mod.TitleVi,
-                Description = mod.DescriptionVi,
+                Title = mod.GetTitle(isEn),
+                Description = mod.GetDescription(isEn),
                 TotalLessons = lessons.Count,
                 CompletedLessons = lessons.Count(l => l.IsCompleted),
                 Lessons = lessons

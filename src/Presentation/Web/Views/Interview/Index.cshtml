@@ -120,7 +120,7 @@
                 </h5>
             </div>
             <div class="d-flex flex-wrap gap-2 flex-shrink-0">
-                <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold" id="btnGenerateAdaptiveChallenge" onclick="openAdaptiveChallenge(defaultAdaptiveTopic)">
+                <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold" id="btnGenerateAdaptiveChallenge" data-interview-action="open-default-challenge">
                     <i class="bi bi-code-slash me-1"></i> @(isEn ? "Generate Practice Code" : "Sinh Bài Tập Code")
                 </button>
                 <a asp-action="Mock" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
@@ -368,13 +368,13 @@
                     </div>
                     <textarea id="adaptiveCodeEditor" class="form-control bg-dark text-light font-monospace rounded-3 p-3 mb-3 border-secondary" rows="9" style="font-size: 0.82rem; line-height: 1.5;" spellcheck="false"></textarea>
                     <div class="d-flex flex-wrap gap-2 mb-3">
-                        <button type="button" class="btn btn-sm btn-success rounded-pill px-3.5 fw-semibold" id="btnRunAdaptiveCode" onclick="runAdaptiveCode()">
+                        <button type="button" class="btn btn-sm btn-success rounded-pill px-3.5 fw-semibold" id="btnRunAdaptiveCode" data-interview-action="run-adaptive-code">
                             <i class="bi bi-play-fill me-1"></i> @(isEn ? "Run in Roslyn Sandbox" : "Chạy thử (Roslyn Sandbox)")
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-3 fw-semibold" onclick="toggleAdaptiveHint()">
+                        <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-3 fw-semibold" data-interview-action="toggle-adaptive-hint">
                             <i class="bi bi-lightbulb me-1"></i> @(isEn ? "Hint" : "Gợi ý")
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold" onclick="loadAdaptiveSolution()">
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold" data-interview-action="load-adaptive-solution">
                             <i class="bi bi-code-square me-1"></i> @(isEn ? "Load Reference Solution" : "Nạp lời giải chuẩn")
                         </button>
                     </div>
@@ -399,9 +399,12 @@
 
     function escHtml(str) {
         if (!str) return '';
-        const div = document.createElement('div');
-        div.textContent = str;
-        return div.innerHTML;
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     async function openAdaptiveChallenge(topic) {
@@ -518,7 +521,7 @@
                         weakRow.classList.remove('d-none');
                         weakRow.innerHTML = `<span class="small text-muted fw-semibold align-self-center">${isEn ? 'Click weak spot to practice:' : 'Bấm điểm yếu để luyện code ngay:'}</span>` +
                             data.detectedWeakSpots.slice(0, 4).map(w =>
-                                `<button type="button" onclick="openAdaptiveChallenge('${escHtml(w.topic).replace(/'/g, "\\'")}')" class="btn btn-sm badge bg-warning bg-opacity-10 text-dark border border-warning border-opacity-25 rounded-pill px-2.5 py-1 fw-medium" style="font-size: 0.72rem;">
+                                `<button type="button" data-interview-action="open-challenge" data-topic="${escHtml(w.topic)}" class="btn btn-sm badge bg-warning bg-opacity-10 text-dark border border-warning border-opacity-25 rounded-pill px-2.5 py-1 fw-medium" style="font-size: 0.72rem;">
                                     <i class="bi bi-code-slash text-warning me-1"></i>${escHtml(w.topic)} (${w.lowestScore}/100)
                                 </button>`
                             ).join('');
@@ -549,5 +552,29 @@
             })
             .catch(() => { });
     })();
+
+    // Delegated CSP-safe event listener replacing inline HTML event handlers
+    document.addEventListener('click', (event) => {
+        const el = event.target.closest('[data-interview-action]');
+        if (!el) return;
+
+        switch (el.dataset.interviewAction) {
+            case 'open-default-challenge':
+                openAdaptiveChallenge(defaultAdaptiveTopic);
+                break;
+            case 'open-challenge':
+                openAdaptiveChallenge(el.dataset.topic || defaultAdaptiveTopic);
+                break;
+            case 'run-adaptive-code':
+                runAdaptiveCode();
+                break;
+            case 'toggle-adaptive-hint':
+                toggleAdaptiveHint();
+                break;
+            case 'load-adaptive-solution':
+                loadAdaptiveSolution();
+                break;
+        }
+    });
 </script>
 }

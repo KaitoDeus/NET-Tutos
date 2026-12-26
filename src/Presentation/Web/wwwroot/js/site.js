@@ -1079,11 +1079,11 @@ function renderCommandPaletteResults(query) {
     if (filteredActions.length > 0) {
         html += `<div class="command-palette-group-header">${isEn ? 'Quick Navigation & Actions' : 'Điều hướng & Tác vụ'}</div>`;
         filteredActions.forEach(item => {
-            const clickAttr = item.url 
-                ? `onclick="window.location.href='${item.url}'"` 
-                : `onclick="window.__triggerPaletteAction('${item.title}')"`;
+            const dataAttr = item.url
+                ? `data-palette-url="${escapeHtml(item.url)}"`
+                : `data-palette-action="${escapeHtml(item.title)}"`;
             html += `
-                <div class="command-palette-item" ${clickAttr}>
+                <div class="command-palette-item" ${dataAttr}>
                     <div class="item-icon bg-body-tertiary">
                         <i class="bi ${item.icon}"></i>
                     </div>
@@ -1110,7 +1110,7 @@ function renderCommandPaletteResults(query) {
             html += `<div class="command-palette-group-header">${isEn ? 'Lessons & Tutorials' : 'Bài học & Hướng dẫn'}</div>`;
             filteredLessons.forEach(item => {
                 html += `
-                    <div class="command-palette-item" onclick="window.location.href='/Tutorials/Details/${encodeURIComponent(item.slug)}'">
+                    <div class="command-palette-item" data-palette-url="/Tutorials/Details/${encodeURIComponent(item.slug)}">
                         <div class="item-icon bg-primary-subtle text-primary">
                             <i class="bi bi-book"></i>
                         </div>
@@ -1144,6 +1144,19 @@ function renderCommandPaletteResults(query) {
         const found = quickActions.find(a => a.title === title);
         if (found && found.action) found.action();
     };
+
+    if (!container.dataset.paletteBound) {
+        container.dataset.paletteBound = '1';
+        container.addEventListener('click', (event) => {
+            const el = event.target.closest('.command-palette-item');
+            if (!el || !container.contains(el)) return;
+            if (el.dataset.paletteUrl) {
+                window.location.href = el.dataset.paletteUrl;
+            } else if (el.dataset.paletteAction) {
+                window.__triggerPaletteAction(el.dataset.paletteAction);
+            }
+        });
+    }
 
     const firstItem = container.querySelector('.command-palette-item');
     if (firstItem) firstItem.classList.add('active');

@@ -67,7 +67,7 @@
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding OpenSettingsCommand}" />
                             </Border.GestureRecognizers>
-                            <Label Text="Cài đặt"
+                            <Label Text="{Binding SettingsButtonText}"
                                    TextColor="{AppThemeBinding Light=#4338CA, Dark=#A5B4FC}"
                                    FontSize="12"
                                    FontAttributes="Bold"
@@ -75,6 +75,49 @@
                         </Border>
                     </HorizontalStackLayout>
                 </Grid>
+
+                <!-- Offline / Connection Error Banner -->
+                <Border IsVisible="{Binding HasConnectionError}"
+                        StrokeShape="RoundRectangle 14"
+                        Stroke="#E11D48"
+                        StrokeThickness="1.2"
+                        BackgroundColor="{AppThemeBinding Light=#FFF1F2, Dark=#4C0519}"
+                        Padding="14,10">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsUsingOfflineCache}" Value="True">
+                            <Setter Property="Stroke" Value="#D97706" />
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#FFFBEB, Dark=#451A03}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" VerticalOptions="Center">
+                        <Label Grid.Column="0"
+                               Text="{Binding ConnectionErrorMessage}"
+                               TextColor="{AppThemeBinding Light=#9F1239, Dark=#FECDD3}"
+                               FontSize="12.5"
+                               FontAttributes="Bold"
+                               LineHeight="1.25"
+                               VerticalOptions="Center">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding IsUsingOfflineCache}" Value="True">
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light=#92400E, Dark=#FDE68A}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                        <Button Grid.Column="1"
+                                Text="{Binding RetryButtonText}"
+                                Command="{Binding LoadDataCommand}"
+                                BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E293B}"
+                                BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#475569}"
+                                BorderWidth="1"
+                                TextColor="{AppThemeBinding Light=#4338CA, Dark=#A5B4FC}"
+                                FontSize="12"
+                                FontAttributes="Bold"
+                                CornerRadius="10"
+                                HeightRequest="34"
+                                Padding="12,0"
+                                VerticalOptions="Center" />
+                    </Grid>
+                </Border>
 
                 <!-- Hero Greeting & Stats Card -->
                 <Border StrokeShape="RoundRectangle 22"
@@ -88,14 +131,31 @@
                         </LinearGradientBrush>
                     </Border.Background>
                     <VerticalStackLayout Spacing="18">
-                        <VerticalStackLayout Spacing="4">
+                        <VerticalStackLayout Spacing="6">
                             <Label Text="{Binding GreetingText}"
                                    TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
                                    FontSize="21"
                                    FontAttributes="Bold" />
-                            <Label Text="Lộ trình học tập .NET 10 chuẩn mực &amp; thực chiến"
+                            <Label Text="{Binding HeroSubtitleText}"
                                    TextColor="{AppThemeBinding Light=#4F46E5, Dark=#A5B4FC}"
                                    FontSize="13" />
+                            <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                <BoxView WidthRequest="7"
+                                         HeightRequest="7"
+                                         CornerRadius="3.5"
+                                         Color="#F59E0B"
+                                         VerticalOptions="Center">
+                                    <BoxView.Triggers>
+                                        <DataTrigger TargetType="BoxView" Binding="{Binding IsStreakActiveToday}" Value="True">
+                                            <Setter Property="Color" Value="#10B981" />
+                                        </DataTrigger>
+                                    </BoxView.Triggers>
+                                </BoxView>
+                                <Label Text="{Binding StreakStatusText}"
+                                       TextColor="{AppThemeBinding Light=#334155, Dark=#CBD5E1}"
+                                       FontSize="11.5"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
                         </VerticalStackLayout>
 
                         <!-- Stats Row with distinct colors -->
@@ -112,7 +172,7 @@
                                            FontSize="20"
                                            FontAttributes="Bold"
                                            HorizontalOptions="Center" />
-                                    <Label Text="ĐIỂM XP"
+                                    <Label Text="{Binding XpLabelText}"
                                            TextColor="{AppThemeBinding Light=#0369A1, Dark=#BAE6FD}"
                                            FontSize="11"
                                            FontAttributes="Bold"
@@ -132,7 +192,7 @@
                                            FontSize="20"
                                            FontAttributes="Bold"
                                            HorizontalOptions="Center" />
-                                    <Label Text="CẤP ĐỘ"
+                                    <Label Text="{Binding LevelLabelText}"
                                            TextColor="{AppThemeBinding Light=#047857, Dark=#A7F3D0}"
                                            FontSize="11"
                                            FontAttributes="Bold"
@@ -152,7 +212,7 @@
                                            FontSize="20"
                                            FontAttributes="Bold"
                                            HorizontalOptions="Center" />
-                                    <Label Text="ĐÃ HỌC"
+                                    <Label Text="{Binding CompletedLabelText}"
                                            TextColor="{AppThemeBinding Light=#BE123C, Dark=#FECDD3}"
                                            FontSize="11"
                                            FontAttributes="Bold"
@@ -200,17 +260,17 @@
 
                         <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
                             <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
-                                <Label Text="Thẻ Ôn Tập Phỏng Vấn"
+                                <Label Text="{Binding FlashcardsTitleText}"
                                        TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
                                        FontSize="15"
                                        FontAttributes="Bold" />
                                 <Border StrokeShape="RoundRectangle 8"
                                         BackgroundColor="#064E3B"
                                         Padding="6,2">
-                                    <Label Text="MỚI" TextColor="#6EE7B7" FontSize="9" FontAttributes="Bold" />
+                                    <Label Text="{Binding FlashcardsBadgeText}" TextColor="#6EE7B7" FontSize="9" FontAttributes="Bold" />
                                 </Border>
                             </HorizontalStackLayout>
-                            <Label Text="Ôn 50+ câu hỏi phỏng vấn C# &amp; .NET theo phương pháp Spaced Repetition"
+                            <Label Text="{Binding FlashcardsDescText}"
                                    TextColor="{AppThemeBinding Light=#475569, Dark=#A5B4FC}"
                                    FontSize="11"
                                    LineHeight="1.3" />
@@ -221,7 +281,7 @@
                                 BackgroundColor="#4F46E5"
                                 Padding="12,8"
                                 VerticalOptions="Center">
-                            <Label Text="Luyện ngay →"
+                            <Label Text="{Binding FlashcardsCtaText}"
                                    TextColor="White"
                                    FontSize="11"
                                    FontAttributes="Bold"
@@ -246,7 +306,7 @@
                                    TextColor="{AppThemeBinding Light=#0369A1, Dark=#38BDF8}"
                                    FontSize="13.5"
                                    FontAttributes="Bold" />
-                            <Label Text="Chat SSE thời gian thực &amp; giải đáp C#/.NET 10"
+                            <Label Text="{Binding AtusDescText}"
                                    TextColor="{AppThemeBinding Light=#475569, Dark=#BAE6FD}"
                                    FontSize="11"
                                    LineHeight="1.25" />
@@ -263,11 +323,11 @@
                             <TapGestureRecognizer Command="{Binding OpenVoiceTrainingCommand}" />
                         </Border.GestureRecognizers>
                         <VerticalStackLayout Spacing="4">
-                            <Label Text="Luyện Nói Voice AI"
+                            <Label Text="{Binding VoiceTitleText}"
                                    TextColor="{AppThemeBinding Light=#047857, Dark=#34D399}"
                                    FontSize="13.5"
                                    FontAttributes="Bold" />
-                            <Label Text="Speech-to-Text &amp; Neural TTS song ngữ VI/EN"
+                            <Label Text="{Binding VoiceDescText}"
                                    TextColor="{AppThemeBinding Light=#475569, Dark=#A7F3D0}"
                                    FontSize="11"
                                    LineHeight="1.25" />
@@ -278,8 +338,18 @@
                 <!-- Featured Categories Section -->
                 <VerticalStackLayout Spacing="14">
                     <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
-                        <Label Grid.Column="0" Text="Chuyên Đề Lập Trình" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" FontSize="18" FontAttributes="Bold" />
-                        <Label Grid.Column="1" Text="Xem tất cả →" TextColor="{AppThemeBinding Light=#4338CA, Dark=#818CF8}" FontSize="13" FontAttributes="Bold" VerticalOptions="Center" />
+                        <Label Grid.Column="0" Text="{Binding CategoriesSectionTitle}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" FontSize="18" FontAttributes="Bold" />
+                        <Label Grid.Column="1"
+                               Text="{Binding SeeAllText}"
+                               TextColor="{AppThemeBinding Light=#4338CA, Dark=#818CF8}"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               Padding="6,4"
+                               VerticalOptions="Center">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenAllCategoriesCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
                     </Grid>
 
                     <CollectionView ItemsSource="{Binding Categories}">
@@ -292,8 +362,8 @@
                                 <Border StrokeShape="RoundRectangle 18"
                                         Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#24324D}"
                                         WidthRequest="160"
-                                        HeightRequest="120"
-                                        Padding="14">
+                                        HeightRequest="136"
+                                        Padding="14,12">
                                     <Border.Background>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                             <GradientStop Color="{AppThemeBinding Light=#FFFFFF, Dark=#141E33}" Offset="0.0" />
@@ -304,7 +374,7 @@
                                         <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, Path=OpenCategoryCommand}"
                                                               CommandParameter="{Binding .}" />
                                     </Border.GestureRecognizers>
-                                    <VerticalStackLayout Spacing="8" VerticalOptions="Center">
+                                    <VerticalStackLayout Spacing="6" VerticalOptions="Center">
                                         <!-- Category Code Badge -->
                                         <Border StrokeShape="RoundRectangle 8"
                                                 BackgroundColor="{Binding IconBgColor}"
@@ -321,7 +391,8 @@
                                                TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
                                                FontSize="13"
                                                FontAttributes="Bold"
-                                               MaxLines="1"
+                                               LineHeight="1.2"
+                                               MaxLines="2"
                                                LineBreakMode="TailTruncation" />
                                         <Label Text="{Binding TutorialCount, StringFormat='{0} bài học'}"
                                                TextColor="{AppThemeBinding Light=#4F46E5, Dark=#818CF8}"
@@ -336,7 +407,30 @@
 
                 <!-- Recent Tutorials Section -->
                 <VerticalStackLayout Spacing="14">
-                    <Label Text="Bài Học Mới Nhất" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" FontSize="18" FontAttributes="Bold" />
+                    <Label Text="{Binding RecentTutorialsTitle}" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" FontSize="18" FontAttributes="Bold" />
+
+                    <Border IsVisible="{Binding ShowEmptyState}"
+                            StrokeShape="RoundRectangle 16"
+                            Stroke="{AppThemeBinding Light=#CBD5E1, Dark=#334155}"
+                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}"
+                            Padding="18">
+                        <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+                            <Label Text="{Binding EmptyTutorialsText}"
+                                   TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}"
+                                   FontSize="13"
+                                   HorizontalTextAlignment="Center" />
+                            <Button Text="{Binding RetryButtonText}"
+                                    Command="{Binding LoadDataCommand}"
+                                    BackgroundColor="#4F46E5"
+                                    TextColor="White"
+                                    FontSize="13"
+                                    FontAttributes="Bold"
+                                    CornerRadius="10"
+                                    HeightRequest="38"
+                                    HorizontalOptions="Center"
+                                    Padding="20,0" />
+                        </VerticalStackLayout>
+                    </Border>
 
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding RecentTutorials}" Spacing="12">
                         <BindableLayout.ItemTemplate>

@@ -32,10 +32,12 @@ public partial class TutorialDetailViewModel : BaseViewModel, IQueryAttributable
 
     public ObservableCollection<QuizItem> Quizzes { get; } = new();
 
+    private bool IsEnglish => string.Equals(_apiService.Language, "en", StringComparison.OrdinalIgnoreCase);
+
     public TutorialDetailViewModel(IApiService apiService)
     {
         _apiService = apiService;
-        Title = "Chi tiết bài học";
+        Title = IsEnglish ? "Tutorial Detail" : "Chi tiết bài học";
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -68,10 +70,15 @@ public partial class TutorialDetailViewModel : BaseViewModel, IQueryAttributable
                     Quizzes.Add(q);
                 }
             }
+            else
+            {
+                Title = IsEnglish ? "Unable to load tutorial" : "Không thể tải bài học";
+            }
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Error loading tutorial detail: {ex.Message}");
+            Title = IsEnglish ? "Unable to load tutorial" : "Không thể tải bài học";
         }
         finally
         {
@@ -83,12 +90,12 @@ public partial class TutorialDetailViewModel : BaseViewModel, IQueryAttributable
     {
         if (IsCompleted)
         {
-            CompletionButtonText = "✓ Đã hoàn thành (Bấm để hủy)";
+            CompletionButtonText = IsEnglish ? "✓ Completed (Tap to undo)" : "✓ Đã hoàn thành (Bấm để hủy)";
             CompletionButtonColor = Color.FromArgb("#10b981");
         }
         else
         {
-            CompletionButtonText = "Đánh dấu đã hoàn thành (+20 XP)";
+            CompletionButtonText = IsEnglish ? "Mark as completed (+20 XP)" : "Đánh dấu đã hoàn thành (+20 XP)";
             CompletionButtonColor = Color.FromArgb("#512bd4");
         }
     }
@@ -100,7 +107,12 @@ public partial class TutorialDetailViewModel : BaseViewModel, IQueryAttributable
 
         if (!_apiService.IsAuthenticated)
         {
-            await Shell.Current.DisplayAlertAsync("Thông báo", "Vui lòng đăng nhập để lưu tiến độ và nhận điểm XP.", "Đồng ý");
+            await Shell.Current.DisplayAlertAsync(
+                IsEnglish ? "Notice" : "Thông báo",
+                IsEnglish
+                    ? "Please sign in to save your progress and earn XP."
+                    : "Vui lòng đăng nhập để lưu tiến độ và nhận điểm XP.",
+                IsEnglish ? "OK" : "Đồng ý");
             return;
         }
 
@@ -115,18 +127,20 @@ public partial class TutorialDetailViewModel : BaseViewModel, IQueryAttributable
                 UpdateCompletionState();
 
                 await Shell.Current.DisplayAlertAsync(
-                    IsCompleted ? "Thành công" : "Thông báo",
+                    IsCompleted
+                        ? (IsEnglish ? "Success" : "Thành công")
+                        : (IsEnglish ? "Notice" : "Thông báo"),
                     result.Message,
                     "OK");
             }
             else
             {
-                await Shell.Current.DisplayAlertAsync("Lỗi", result.Message, "OK");
+                await Shell.Current.DisplayAlertAsync(IsEnglish ? "Error" : "Lỗi", result.Message, "OK");
             }
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlertAsync("Lỗi", ex.Message, "OK");
+            await Shell.Current.DisplayAlertAsync(IsEnglish ? "Error" : "Lỗi", ex.Message, "OK");
         }
         finally
         {

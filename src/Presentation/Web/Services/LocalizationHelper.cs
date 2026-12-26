@@ -608,6 +608,13 @@ public static class LocalizationHelper
             {
                 return trans.TitleEn;
             }
+
+            var expanded = NET_Tutos.Data.CurriculumExpansionSeeder.FindBySlug(canonical)
+                ?? NET_Tutos.Data.CurriculumExpansionSeeder.FindBySlug(tut.Slug);
+            if (expanded != null)
+            {
+                return expanded.TitleEn;
+            }
         }
 
         if (!string.IsNullOrEmpty(tut.Title))
@@ -633,6 +640,13 @@ public static class LocalizationHelper
             if (TutorialTranslations.TryGetValue(canonical, out var trans) || TutorialTranslations.TryGetValue(tut.Slug, out trans))
             {
                 return trans.SummaryEn;
+            }
+
+            var expanded = NET_Tutos.Data.CurriculumExpansionSeeder.FindBySlug(canonical)
+                ?? NET_Tutos.Data.CurriculumExpansionSeeder.FindBySlug(tut.Slug);
+            if (expanded != null)
+            {
+                return expanded.SummaryEn;
             }
         }
 

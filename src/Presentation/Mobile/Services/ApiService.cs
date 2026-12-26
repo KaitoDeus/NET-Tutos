@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -7,12 +8,23 @@ using NET_Tutos.Mobile.Models;
 
 namespace NET_Tutos.Mobile.Services;
 
+public sealed class ApiConnectionCheckResult
+{
+    public bool IsOnline { get; set; }
+    public int CategoryCount { get; set; }
+    public long ElapsedMs { get; set; }
+    public string? ErrorMessage { get; set; }
+}
+
 public interface IApiService
 {
     bool IsAuthenticated { get; }
     string? CurrentToken { get; }
     UserProfile? CurrentUser { get; }
     string BaseUrl { get; set; }
+    string Language { get; set; }
+    bool LastCallUsedCache { get; }
+    string? LastErrorMessage { get; }
 
     Task<AuthResult> LoginAsync(string usernameOrEmail, string password);
     Task<AuthResult> RegisterAsync(string username, string email, string password, string fullName);
@@ -23,6 +35,7 @@ public interface IApiService
     Task<CompleteLessonResult> ToggleCompleteTutorialAsync(int tutorialId);
     Task<List<RoadmapModule>> GetRoadmapAsync();
     Task<StreakInfo?> GetStreakAsync();
+    Task<ApiConnectionCheckResult> TestConnectionAsync(string? baseUrlOverride = null, CancellationToken cancellationToken = default);
     Task<List<FlashcardTopicItem>> GetFlashcardTopicsAsync();
     Task<List<FlashcardItem>> GetFlashcardsAsync(string? topic = null, string? difficulty = null, int limit = 50, bool dueOnly = false);
     Task<FlashcardReviewResult> ReviewFlashcardAsync(int flashcardId, int rating);
@@ -40,10 +53,13 @@ public class ApiService : IApiService
 {
     private readonly HttpClient _httpClient;
     private readonly OfflineFlashcardStore _offlineStore;
+    private readonly OfflineTutorialStore _tutorialStoreVi;
+    private readonly OfflineTutorialStore _tutorialStoreEn;
     private readonly AtusMobileClient _atusClient;
     private readonly NeuralTtsCacheService _ttsCache;
     private const string TokenKey = "net_tutos_mobile_token";
     private const string BaseUrlKey = "net_tutos_mobile_base_url";
+    private const string LanguageKey = "net_tutos_mobile_lang";
 
     public string BaseUrl
     {
@@ -54,6 +70,20 @@ public class ApiService : IApiService
             _httpClient.BaseAddress = MobileEndpointResolver.NormalizeMobileApiUri(value);
         }
     }
+
+    public string Language
+    {
+        get => NormalizeLanguage(Preferences.Default.Get(LanguageKey, "vi"));
+        set
+        {
+            var normalized = NormalizeLanguage(value);
+            Preferences.Default.Set(LanguageKey, normalized);
+            ApplyLanguageHeader(normalized);
+        }
+    }
+
+    public bool LastCallUsedCache { get; private set; }
+    public string? LastErrorMessage { get; private set; }
 
     public string? CurrentToken { get; private set; }
     public UserProfile? CurrentUser { get; private set; }
@@ -73,8 +103,12 @@ public class ApiService : IApiService
         };
 
         _httpClient.BaseAddress = MobileEndpointResolver.NormalizeMobileApiUri(BaseUrl);
+        ApplyLanguageHeader(Language);
 
         _offlineStore = new OfflineFlashcardStore(Path.Combine(FileSystem.AppDataDirectory, "offline_flashcards"));
+        var tutorialCacheRoot = Path.Combine(FileSystem.AppDataDirectory, "offline_tutorials");
+        _tutorialStoreVi = new OfflineTutorialStore(tutorialCacheRoot);
+        _tutorialStoreEn = new OfflineTutorialStore(Path.Combine(tutorialCacheRoot, "en"));
         _atusClient = new AtusMobileClient(_httpClient);
         _ttsCache = new NeuralTtsCacheService(
             _httpClient,
@@ -87,6 +121,28 @@ public class ApiService : IApiService
             _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", CurrentToken);
         }
     }
+
+    private static string NormalizeLanguage(string? language)
+        => !string.IsNullOrWhiteSpace(language) && language.Trim().StartsWith("en", StringComparison.OrdinalIgnoreCase)
+            ? "en"
+            : "vi";
+
+    private void ApplyLanguageHeader(string language)
+    {
+        _httpClient.DefaultRequestHeaders.AcceptLanguage.Clear();
+        _httpClient.DefaultRequestHeaders.AcceptLanguage.Add(new StringWithQualityHeaderValue(language));
+    }
+
+    private string AppendCultureQuery(string pathAndQuery)
+    {
+        var separator = pathAndQuery.Contains('?') ? '&' : '?';
+        return $"{pathAndQuery}{separator}culture={Uri.EscapeDataString(Language)}";
+    }
+
+    private OfflineTutorialStore GetTutorialStore()
+        => string.Equals(Language, "en", StringComparison.OrdinalIgnoreCase)
+            ? _tutorialStoreEn
+            : _tutorialStoreVi;
 
     private void SetToken(string? token)
     {
@@ -177,19 +233,46 @@ public class ApiService : IApiService
 
     public async Task<List<CategoryItem>> GetCategoriesAsync()
     {
+        LastCallUsedCache = false;
+        LastErrorMessage = null;
+        var store = GetTutorialStore();
+
         try
         {
-            var items = await _httpClient.GetFromJsonAsync<List<CategoryItem>>("categories");
-            return items ?? new List<CategoryItem>();
+            var url = AppendCultureQuery("categories");
+            var items = await _httpClient.GetFromJsonAsync<List<CategoryItem>>(url);
+            if (items != null)
+            {
+                if (items.Count > 0)
+                {
+                    await store.SaveCategoriesAsync(items.Select(MapToOfflineCategory));
+                }
+
+                return items;
+            }
+
+            return new List<CategoryItem>();
         }
-        catch
+        catch (Exception ex)
         {
+            LastErrorMessage = ex.Message;
+            var cached = await store.LoadCategoriesAsync();
+            if (cached.Count > 0)
+            {
+                LastCallUsedCache = true;
+                return cached.Select(MapToCategoryItem).ToList();
+            }
+
             return new List<CategoryItem>();
         }
     }
 
     public async Task<List<TutorialSummary>> GetTutorialsAsync(string? category = null, string? search = null, int page = 1, int pageSize = 50)
     {
+        LastCallUsedCache = false;
+        LastErrorMessage = null;
+        var store = GetTutorialStore();
+
         try
         {
             var query = new List<string>();
@@ -198,24 +281,73 @@ public class ApiService : IApiService
             if (page > 1) query.Add($"page={page}");
             if (pageSize != 50) query.Add($"pageSize={pageSize}");
 
-            var url = "tutorials" + (query.Count > 0 ? "?" + string.Join("&", query) : "");
+            var rawUrl = "tutorials" + (query.Count > 0 ? "?" + string.Join("&", query) : "");
+            var url = AppendCultureQuery(rawUrl);
             var items = await _httpClient.GetFromJsonAsync<List<TutorialSummary>>(url);
-            return items ?? new List<TutorialSummary>();
+            if (items != null)
+            {
+                if (items.Count > 0)
+                {
+                    var hasSubsetFilter = !string.IsNullOrWhiteSpace(category) ||
+                                          !string.IsNullOrWhiteSpace(search) ||
+                                          page > 1 ||
+                                          pageSize < 50;
+                    await store.SaveTutorialsAsync(
+                        items.Select(item => MapToOfflineTutorialSummary(item, category)),
+                        mergeWithExisting: hasSubsetFilter);
+                }
+
+                return items;
+            }
+
+            return new List<TutorialSummary>();
         }
-        catch
+        catch (Exception ex)
         {
+            LastErrorMessage = ex.Message;
+            var cached = await store.LoadTutorialsAsync(category, search);
+            if (cached.Count > 0)
+            {
+                LastCallUsedCache = true;
+                return cached
+                    .Skip((Math.Max(page, 1) - 1) * Math.Max(pageSize, 1))
+                    .Take(Math.Max(pageSize, 1))
+                    .Select(MapToTutorialSummary)
+                    .ToList();
+            }
+
             return new List<TutorialSummary>();
         }
     }
 
     public async Task<TutorialDetail?> GetTutorialDetailAsync(string slug)
     {
+        LastCallUsedCache = false;
+        LastErrorMessage = null;
+        var store = GetTutorialStore();
+
         try
         {
-            return await _httpClient.GetFromJsonAsync<TutorialDetail>($"tutorials/{Uri.EscapeDataString(slug)}");
+            var url = AppendCultureQuery($"tutorials/{Uri.EscapeDataString(slug)}");
+            var detail = await _httpClient.GetFromJsonAsync<TutorialDetail>(url);
+            if (detail != null)
+            {
+                await store.SaveTutorialDetailAsync(MapToOfflineTutorialDetail(detail));
+                return detail;
+            }
+
+            return null;
         }
-        catch
+        catch (Exception ex)
         {
+            LastErrorMessage = ex.Message;
+            var cached = await store.LoadTutorialDetailAsync(slug);
+            if (cached != null)
+            {
+                LastCallUsedCache = true;
+                return MapToTutorialDetail(cached);
+            }
+
             return null;
         }
     }
@@ -246,14 +378,75 @@ public class ApiService : IApiService
 
     public async Task<List<RoadmapModule>> GetRoadmapAsync()
     {
+        LastCallUsedCache = false;
+        LastErrorMessage = null;
         try
         {
-            var modules = await _httpClient.GetFromJsonAsync<List<RoadmapModule>>("roadmap");
+            var url = AppendCultureQuery("roadmap");
+            var modules = await _httpClient.GetFromJsonAsync<List<RoadmapModule>>(url);
             return modules ?? new List<RoadmapModule>();
         }
-        catch
+        catch (Exception ex)
         {
+            LastErrorMessage = ex.Message;
             return new List<RoadmapModule>();
+        }
+    }
+
+    public async Task<ApiConnectionCheckResult> TestConnectionAsync(
+        string? baseUrlOverride = null,
+        CancellationToken cancellationToken = default)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        try
+        {
+            var rawBaseUrl = string.IsNullOrWhiteSpace(baseUrlOverride) ? BaseUrl : baseUrlOverride.Trim();
+            var normalizedBaseUri = MobileEndpointResolver.NormalizeMobileApiUri(rawBaseUrl);
+
+            using var handler = new HttpClientHandler();
+#if DEBUG
+            // Allow self-signed certificates only for local debug builds.
+            handler.ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true;
+#endif
+            using var probeClient = new HttpClient(handler)
+            {
+                BaseAddress = normalizedBaseUri,
+                Timeout = TimeSpan.FromSeconds(5)
+            };
+            probeClient.DefaultRequestHeaders.AcceptLanguage.Add(new StringWithQualityHeaderValue(Language));
+
+            using var response = await probeClient.GetAsync(
+                AppendCultureQuery("categories"),
+                cancellationToken);
+            stopwatch.Stop();
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return new ApiConnectionCheckResult
+                {
+                    IsOnline = false,
+                    ElapsedMs = stopwatch.ElapsedMilliseconds,
+                    ErrorMessage = $"HTTP {(int)response.StatusCode} {response.ReasonPhrase}"
+                };
+            }
+
+            var categories = await response.Content.ReadFromJsonAsync<List<CategoryItem>>(cancellationToken: cancellationToken);
+            return new ApiConnectionCheckResult
+            {
+                IsOnline = true,
+                CategoryCount = categories?.Count ?? 0,
+                ElapsedMs = stopwatch.ElapsedMilliseconds
+            };
+        }
+        catch (Exception ex)
+        {
+            stopwatch.Stop();
+            return new ApiConnectionCheckResult
+            {
+                IsOnline = false,
+                ElapsedMs = stopwatch.ElapsedMilliseconds,
+                ErrorMessage = ex.Message
+            };
         }
     }
 
@@ -450,6 +643,123 @@ public class ApiService : IApiService
         string language = "vi",
         CancellationToken cancellationToken = default)
         => _ttsCache.GetOrFetchAudioFileAsync(text, language, cancellationToken);
+
+    private static OfflineCategoryRecord MapToOfflineCategory(CategoryItem item) => new()
+    {
+        Id = item.Id,
+        Name = item.Name,
+        Slug = item.Slug,
+        Description = item.Description,
+        BadgeColor = item.BadgeColor,
+        IconClass = item.IconClass,
+        TutorialCount = item.TutorialCount
+    };
+
+    private static CategoryItem MapToCategoryItem(OfflineCategoryRecord rec) => new()
+    {
+        Id = rec.Id,
+        Name = rec.Name,
+        Slug = rec.Slug,
+        Description = rec.Description,
+        BadgeColor = rec.BadgeColor,
+        IconClass = rec.IconClass,
+        TutorialCount = rec.TutorialCount
+    };
+
+    private static OfflineTutorialSummaryRecord MapToOfflineTutorialSummary(
+        TutorialSummary item,
+        string? categorySlugHint = null) => new()
+    {
+        Id = item.Id,
+        Title = item.Title,
+        Slug = item.Slug,
+        Summary = item.Summary,
+        EstimatedReadingMinutes = item.EstimatedReadingMinutes,
+        Difficulty = item.Difficulty,
+        CategoryId = item.CategoryId,
+        CategoryName = item.CategoryName,
+        CategorySlug = categorySlugHint ?? string.Empty,
+        OrderIndex = item.OrderIndex,
+        ViewCount = item.ViewCount,
+        IsCompleted = item.IsCompleted
+    };
+
+    private static TutorialSummary MapToTutorialSummary(OfflineTutorialSummaryRecord rec) => new()
+    {
+        Id = rec.Id,
+        Title = rec.Title,
+        Slug = rec.Slug,
+        Summary = rec.Summary,
+        EstimatedReadingMinutes = rec.EstimatedReadingMinutes,
+        Difficulty = rec.Difficulty,
+        CategoryId = rec.CategoryId,
+        CategoryName = rec.CategoryName,
+        OrderIndex = rec.OrderIndex,
+        ViewCount = rec.ViewCount,
+        IsCompleted = rec.IsCompleted
+    };
+
+    private static OfflineTutorialDetailRecord MapToOfflineTutorialDetail(TutorialDetail item) => new()
+    {
+        Id = item.Id,
+        Title = item.Title,
+        Slug = item.Slug,
+        Summary = item.Summary,
+        ContentMarkdown = item.ContentMarkdown,
+        EstimatedReadingMinutes = item.EstimatedReadingMinutes,
+        Difficulty = item.Difficulty,
+        CategoryId = item.CategoryId,
+        CategoryName = item.CategoryName,
+        CategorySlug = item.CategorySlug,
+        IsCompleted = item.IsCompleted,
+        CreatedAt = item.CreatedAt,
+        Quizzes = item.Quizzes.Select(q => new OfflineQuizQuestionRecord
+        {
+            Id = q.Id,
+            QuestionText = q.QuestionText,
+            OptionA = q.OptionA,
+            OptionB = q.OptionB,
+            OptionC = q.OptionC,
+            OptionD = q.OptionD,
+            CorrectOption = q.CorrectOption,
+            Explanation = q.Explanation
+        }).ToList(),
+        PreviousTutorial = item.PreviousTutorial != null
+            ? MapToOfflineTutorialSummary(item.PreviousTutorial, item.CategorySlug)
+            : null,
+        NextTutorial = item.NextTutorial != null
+            ? MapToOfflineTutorialSummary(item.NextTutorial, item.CategorySlug)
+            : null
+    };
+
+    private static TutorialDetail MapToTutorialDetail(OfflineTutorialDetailRecord rec) => new()
+    {
+        Id = rec.Id,
+        Title = rec.Title,
+        Slug = rec.Slug,
+        Summary = rec.Summary,
+        ContentMarkdown = rec.ContentMarkdown,
+        EstimatedReadingMinutes = rec.EstimatedReadingMinutes,
+        Difficulty = rec.Difficulty,
+        CategoryId = rec.CategoryId,
+        CategoryName = rec.CategoryName,
+        CategorySlug = rec.CategorySlug,
+        IsCompleted = rec.IsCompleted,
+        CreatedAt = rec.CreatedAt,
+        Quizzes = rec.Quizzes.Select(q => new QuizItem
+        {
+            Id = q.Id,
+            QuestionText = q.QuestionText,
+            OptionA = q.OptionA,
+            OptionB = q.OptionB,
+            OptionC = q.OptionC,
+            OptionD = q.OptionD,
+            CorrectOption = q.CorrectOption,
+            Explanation = q.Explanation
+        }).ToList(),
+        PreviousTutorial = rec.PreviousTutorial != null ? MapToTutorialSummary(rec.PreviousTutorial) : null,
+        NextTutorial = rec.NextTutorial != null ? MapToTutorialSummary(rec.NextTutorial) : null
+    };
 
     private static OfflineFlashcardRecord MapToOfflineRecord(FlashcardItem item) => new()
     {

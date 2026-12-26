@@ -107,9 +107,23 @@ public static class OutOfProcessSandboxRunner
                 ?? throw new InvalidOperationException("Failed to start isolated Roslyn sandbox worker process.");
 
             string requestJson = JsonSerializer.Serialize(new SandboxWorkerRequest(code, safeTimeoutMs), JsonOptions);
-            await process.StandardInput.WriteAsync(requestJson.AsMemory(), cancellationToken);
-            await process.StandardInput.FlushAsync(cancellationToken);
-            process.StandardInput.Close();
+            try
+            {
+                await process.StandardInput.WriteAsync(requestJson.AsMemory(), cancellationToken);
+                await process.StandardInput.FlushAsync(cancellationToken);
+                process.StandardInput.Close();
+            }
+            catch (OperationCanceledException)
+            {
+                TryKillProcessTree(process);
+                stopwatch.Stop();
+                return new SandboxWorkerResult(
+                    IsSuccess: false,
+                    Output: string.Empty,
+                    Error: $"Thời gian chạy vượt quá giới hạn an toàn ({safeTimeoutMs / 1000.0:F1}s). Tiến trình cô lập đã bị dừng.",
+                    ExecutionTimeMs: stopwatch.ElapsedMilliseconds,
+                    IsTimeout: true);
+            }
 
             var stdoutTask = ReadBoundedAsync(process.StandardOutput, SandboxGuardrails.MaxOutputCharacters * 4);
             var stderrTask = ReadBoundedAsync(process.StandardError, MaxStderrChars);
@@ -200,6 +214,7 @@ public static class OutOfProcessSandboxRunner
             if (!process.HasExited)
             {
                 process.Kill(entireProcessTree: true);
+                process.WaitForExit(1000);
             }
         }
         catch

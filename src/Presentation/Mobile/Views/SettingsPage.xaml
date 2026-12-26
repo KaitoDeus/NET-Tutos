@@ -14,7 +14,7 @@
             <!-- Top Navigation & Title Bar -->
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" VerticalOptions="Center">
                 <Button Grid.Column="0"
-                        Text="← Quay lại"
+                        Text="{Binding BackButtonText}"
                         Command="{Binding GoBackCommand}"
                         BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#111827}"
                         BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#334155}"
@@ -27,7 +27,7 @@
                         Padding="14,0" />
 
                 <Label Grid.Column="1"
-                       Text="Cài Đặt Hệ Thống"
+                       Text="{Binding Title}"
                        TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
                        FontSize="20"
                        FontAttributes="Bold"
@@ -48,7 +48,7 @@
 
             <!-- SECTION 1: THEME & COLOR MODE -->
             <VerticalStackLayout Spacing="10">
-                <Label Text="GIAO DIỆN &amp; MÀU SẮC"
+                <Label Text="{Binding ThemeSectionHeader}"
                        TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}"
                        FontSize="12"
                        FontAttributes="Bold"
@@ -98,7 +98,7 @@
                                          CornerRadius="3"
                                          Color="{AppThemeBinding Light=#4F46E5, Dark=#818CF8}"
                                          VerticalOptions="Center" />
-                                <Label Text="Đang dùng"
+                                <Label Text="{Binding InUseBadgeText}"
                                        TextColor="{AppThemeBinding Light=#4338CA, Dark=#C7D2FE}"
                                        FontSize="11"
                                        FontAttributes="Bold"
@@ -149,7 +149,7 @@
                                          CornerRadius="3"
                                          Color="{AppThemeBinding Light=#4F46E5, Dark=#818CF8}"
                                          VerticalOptions="Center" />
-                                <Label Text="Đang dùng"
+                                <Label Text="{Binding InUseBadgeText}"
                                        TextColor="{AppThemeBinding Light=#4338CA, Dark=#C7D2FE}"
                                        FontSize="11"
                                        FontAttributes="Bold"
@@ -200,7 +200,7 @@
                                          CornerRadius="3"
                                          Color="{AppThemeBinding Light=#4F46E5, Dark=#818CF8}"
                                          VerticalOptions="Center" />
-                                <Label Text="Đang dùng"
+                                <Label Text="{Binding InUseBadgeText}"
                                        TextColor="{AppThemeBinding Light=#4338CA, Dark=#C7D2FE}"
                                        FontSize="11"
                                        FontAttributes="Bold"
@@ -214,7 +214,7 @@
 
             <!-- SECTION 2: READER FONT SIZE -->
             <VerticalStackLayout Spacing="10">
-                <Label Text="CỠ CHỮ ĐỌC BÀI HỌC"
+                <Label Text="{Binding FontSectionHeader}"
                        TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}"
                        FontSize="12"
                        FontAttributes="Bold"
@@ -283,9 +283,64 @@
                 </Grid>
             </VerticalStackLayout>
 
-            <!-- SECTION 3: API SERVER CONFIG -->
+            <!-- SECTION 3: LANGUAGE SELECTOR -->
             <VerticalStackLayout Spacing="10">
-                <Label Text="KẾT NỐI MÁY CHỦ API"
+                <Label Text="{Binding LanguageSectionHeader}"
+                       TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}"
+                       FontSize="12"
+                       FontAttributes="Bold"
+                       CharacterSpacing="1" />
+
+                <Label Text="{Binding CurrentLanguageSummary}"
+                       TextColor="{AppThemeBinding Light=#6366F1, Dark=#818CF8}"
+                       FontSize="13" />
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <Border Grid.Column="0"
+                            StrokeShape="RoundRectangle 12"
+                            Stroke="{AppThemeBinding Light=#CBD5E1, Dark=#334155}"
+                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#111827}"
+                            Padding="12,12">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SelectLanguageCommand}" CommandParameter="vi" />
+                        </Border.GestureRecognizers>
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsVietnameseLanguage}" Value="True">
+                                <Setter Property="Stroke" Value="#4F46E5" />
+                                <Setter Property="StrokeThickness" Value="1.5" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
+                            <Label Text="Tiếng Việt" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" FontSize="14" FontAttributes="Bold" HorizontalOptions="Center" />
+                            <Label Text="VI • Mặc định" TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}" FontSize="11" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Column="1"
+                            StrokeShape="RoundRectangle 12"
+                            Stroke="{AppThemeBinding Light=#CBD5E1, Dark=#334155}"
+                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#111827}"
+                            Padding="12,12">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding SelectLanguageCommand}" CommandParameter="en" />
+                        </Border.GestureRecognizers>
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsEnglishLanguage}" Value="True">
+                                <Setter Property="Stroke" Value="#4F46E5" />
+                                <Setter Property="StrokeThickness" Value="1.5" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
+                            <Label Text="English" TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" FontSize="14" FontAttributes="Bold" HorizontalOptions="Center" />
+                            <Label Text="EN • Bilingual API" TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}" FontSize="11" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+            </VerticalStackLayout>
+
+            <!-- SECTION 4: API SERVER CONFIG -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="{Binding ApiSectionHeader}"
                        TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}"
                        FontSize="12"
                        FontAttributes="Bold"
@@ -296,7 +351,7 @@
                         BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}"
                         Padding="16,14">
                     <VerticalStackLayout Spacing="12">
-                        <Label Text="Địa chỉ Backend API"
+                        <Label Text="{Binding ApiAddressLabel}"
                                TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
                                FontSize="14"
                                FontAttributes="Bold" />
@@ -312,7 +367,7 @@
 
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                             <Button Grid.Column="0"
-                                    Text="Lưu địa chỉ"
+                                    Text="{Binding SaveUrlButtonText}"
                                     Command="{Binding SaveServerUrlCommand}"
                                     BackgroundColor="#4F46E5"
                                     TextColor="#FFFFFF"
@@ -322,7 +377,7 @@
                                     HeightRequest="42" />
 
                             <Button Grid.Column="1"
-                                    Text="Mặc định"
+                                    Text="{Binding DefaultUrlButtonText}"
                                     Command="{Binding ResetDefaultServerUrlCommand}"
                                     BackgroundColor="{AppThemeBinding Light=#E2E8F0, Dark=#1E293B}"
                                     TextColor="{AppThemeBinding Light=#0F172A, Dark=#CBD5E1}"
@@ -330,13 +385,62 @@
                                     CornerRadius="10"
                                     HeightRequest="42" />
                         </Grid>
+
+                        <Button Text="{Binding TestConnectionButtonText}"
+                                Command="{Binding TestConnectionCommand}"
+                                IsEnabled="{Binding IsNotTestingConnection}"
+                                BackgroundColor="{AppThemeBinding Light=#F0F9FF, Dark=#0C4A6E}"
+                                BorderColor="{AppThemeBinding Light=#BAE6FD, Dark=#0284C7}"
+                                BorderWidth="1"
+                                TextColor="{AppThemeBinding Light=#0369A1, Dark=#38BDF8}"
+                                FontSize="13"
+                                FontAttributes="Bold"
+                                CornerRadius="10"
+                                HeightRequest="42" />
+
+                        <Border IsVisible="{Binding HasConnectionCheckResult}"
+                                StrokeShape="RoundRectangle 10"
+                                Stroke="#E11D48"
+                                BackgroundColor="{AppThemeBinding Light=#FFF1F2, Dark=#4C0519}"
+                                Padding="12,8">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsConnectionOnline}" Value="True">
+                                    <Setter Property="Stroke" Value="#059669" />
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#ECFDF5, Dark=#022C22}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                                <BoxView WidthRequest="8"
+                                         HeightRequest="8"
+                                         CornerRadius="4"
+                                         Color="#E11D48"
+                                         VerticalOptions="Center">
+                                    <BoxView.Triggers>
+                                        <DataTrigger TargetType="BoxView" Binding="{Binding IsConnectionOnline}" Value="True">
+                                            <Setter Property="Color" Value="#10B981" />
+                                        </DataTrigger>
+                                    </BoxView.Triggers>
+                                </BoxView>
+                                <Label Text="{Binding ConnectionCheckResultText}"
+                                       TextColor="{AppThemeBinding Light=#9F1239, Dark=#FECDD3}"
+                                       FontSize="12.5"
+                                       FontAttributes="Bold"
+                                       VerticalOptions="Center">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsConnectionOnline}" Value="True">
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light=#065F46, Dark=#6EE7B7}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </HorizontalStackLayout>
+                        </Border>
                     </VerticalStackLayout>
                 </Border>
             </VerticalStackLayout>
 
-            <!-- SECTION 4: DATA & CACHE -->
+            <!-- SECTION 5: DATA & CACHE -->
             <VerticalStackLayout Spacing="10">
-                <Label Text="BỘ NHỚ &amp; DỮ LIỆU"
+                <Label Text="{Binding DataSectionHeader}"
                        TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}"
                        FontSize="12"
                        FontAttributes="Bold"
@@ -348,16 +452,16 @@
                         Padding="16,14">
                     <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
                         <VerticalStackLayout Grid.Column="0" Spacing="4">
-                            <Label Text="Bộ nhớ đệm ứng dụng"
+                            <Label Text="{Binding CacheTitleText}"
                                    TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
                                    FontSize="14"
                                    FontAttributes="Bold" />
-                            <Label Text="Làm mới bộ nhớ tạm thời của các bài học và chuyên đề"
+                            <Label Text="{Binding CacheDescText}"
                                    TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}"
                                    FontSize="12" />
                         </VerticalStackLayout>
                         <Button Grid.Column="1"
-                                Text="Xóa Cache"
+                                Text="{Binding ClearCacheButtonText}"
                                 Command="{Binding ClearCacheCommand}"
                                 BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}"
                                 TextColor="{AppThemeBinding Light=#DC2626, Dark=#F87171}"
@@ -370,7 +474,7 @@
                 </Border>
             </VerticalStackLayout>
 
-            <!-- SECTION 5: APP INFO -->
+            <!-- SECTION 6: APP INFO -->
             <Border StrokeShape="RoundRectangle 16"
                     Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#1E293B}"
                     BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}"
@@ -380,7 +484,7 @@
                            TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}"
                            FontSize="12"
                            HorizontalOptions="Center" />
-                    <Label Text="Học lập trình C# 14 &amp; ASP.NET Core 10 Thực Chiến"
+                    <Label Text="{Binding AppTaglineText}"
                            TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
                            FontSize="13"
                            FontAttributes="Bold"

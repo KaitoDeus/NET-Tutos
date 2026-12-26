@@ -1314,6 +1314,7 @@ public class UsersController : ControllerBase
             await InterviewFlashcardSeeder.SeedInterviewFlashcardsAsync(context);
         }
 
+        await CurriculumExpansionSeeder.SeedAsync(context);
         await PracticeBankExpansionSeeder.SeedAsync(context);
     }
 

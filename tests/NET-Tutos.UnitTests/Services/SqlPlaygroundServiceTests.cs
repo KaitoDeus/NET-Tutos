@@ -16,7 +16,7 @@ public class SqlPlaygroundServiceTests
 
         schema.Should().HaveCount(4);
         schema.Select(s => s.TableName).Should().Contain(["Students", "Tracks", "Enrollments", "Submissions"]);
-        challenges.Should().HaveCount(8);
+        challenges.Should().HaveCount(12);
     }
 
     [Theory]
@@ -28,6 +28,10 @@ public class SqlPlaygroundServiceTests
     [InlineData(6)]
     [InlineData(7)]
     [InlineData(8)]
+    [InlineData(9)]
+    [InlineData(10)]
+    [InlineData(11)]
+    [InlineData(12)]
     public async Task ExecuteQueryAsync_AllStarterChallenges_PassVerification(int challengeId)
     {
         var challenge = _service.GetChallenges().First(c => c.Id == challengeId);

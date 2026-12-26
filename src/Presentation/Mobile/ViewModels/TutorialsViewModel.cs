@@ -19,10 +19,12 @@ public partial class TutorialsViewModel : BaseViewModel, IQueryAttributable
     public ObservableCollection<CategoryItem> Categories { get; } = new();
     public ObservableCollection<TutorialSummary> Tutorials { get; } = new();
 
+    private bool IsEnglish => string.Equals(_apiService.Language, "en", StringComparison.OrdinalIgnoreCase);
+
     public TutorialsViewModel(IApiService apiService)
     {
         _apiService = apiService;
-        Title = "Kho Bài Học";
+        Title = IsEnglish ? "Tutorials Library" : "Kho Bài Học";
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -39,9 +41,10 @@ public partial class TutorialsViewModel : BaseViewModel, IQueryAttributable
     {
         try
         {
+            Title = IsEnglish ? "Tutorials Library" : "Kho Bài Học";
             var cats = await _apiService.GetCategoriesAsync();
             Categories.Clear();
-            var allCat = new CategoryItem { Id = 0, Name = "Tất cả", Slug = "", IsSelected = string.IsNullOrEmpty(SelectedCategorySlug) };
+            var allCat = new CategoryItem { Id = 0, Name = IsEnglish ? "All" : "Tất cả", Slug = "", IsSelected = string.IsNullOrEmpty(SelectedCategorySlug) };
             Categories.Add(allCat);
             foreach (var c in cats)
             {

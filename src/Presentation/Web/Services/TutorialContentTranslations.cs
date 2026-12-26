@@ -811,6 +811,12 @@ builder.Services.AddSingleton<IMemoryCacheService, MemoryCacheService>();
         if (Additional1EnglishMarkdown.TryGetValue(key, out md!)) return true;
         if (Additional2EnglishMarkdown.TryGetValue(key, out md!)) return true;
         if (SeniorEnglishMarkdown.TryGetValue(key, out md!)) return true;
+        var expanded = NET_Tutos.Data.CurriculumExpansionSeeder.FindBySlug(key);
+        if (expanded != null)
+        {
+            md = expanded.ContentMarkdownEn;
+            return true;
+        }
         md = string.Empty;
         return false;
     }
