@@ -13,6 +13,7 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./scripts/postgres/init-databases.sql:/docker-entrypoint-initdb.d/01-init-databases.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d nettutos_db"]
       interval: 5s
@@ -178,7 +179,7 @@ services:
       - Services__Catalog__Url=http://catalog:8080
       - Kafka__BootstrapServers=kafka:9092
       - Kafka__Enabled=true
-      - Gemini__ApiKey=${GEMINI_API_KEY}
+      - Gemini__ApiKey=${GEMINI_API_KEY:-}
       - Gemini__Model=${GEMINI_MODEL:-gemini-3.8-flash}
       - Gemini__Enabled=${GEMINI_ENABLED:-true}
       - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID:-}

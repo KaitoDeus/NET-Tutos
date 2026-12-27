@@ -43,8 +43,15 @@ public sealed class ObservabilityDiagnosticsSnapshot
     public long UptimeSeconds { get; set; }
     public long TotalHttpRequests { get; set; }
     public long FailedHttpRequests { get; set; }
+    public long Status2xxCount { get; set; }
+    public long Status3xxCount { get; set; }
+    public long Status4xxCount { get; set; }
+    public long Status5xxCount { get; set; }
     public double HttpSuccessRatePercent { get; set; }
     public double AverageHttpLatencyMs { get; set; }
+    public NET_Tutos.BuildingBlocks.Common.Telemetry.HistogramSnapshot? HttpLatencyHistogram { get; set; }
+    public NET_Tutos.BuildingBlocks.Common.Telemetry.HistogramSnapshot? TtsLatencyHistogram { get; set; }
+    public NET_Tutos.BuildingBlocks.Common.Telemetry.HistogramSnapshot? AiLatencyHistogram { get; set; }
     public List<MicroserviceHealthMetric> DownstreamMicroservices { get; set; } = [];
     public CacheTelemetrySnapshot? CacheDiagnostics { get; set; }
     public TtsTelemetrySnapshot? TtsDiagnostics { get; set; }
@@ -84,7 +91,14 @@ public sealed class ObservabilityService : IObservabilityService
 
     private long _totalRequests;
     private long _failedRequests;
+    private long _status2xx;
+    private long _status3xx;
+    private long _status4xx;
+    private long _status5xx;
     private long _totalLatencyMicros;
+    private readonly NET_Tutos.BuildingBlocks.Common.Telemetry.LatencyHistogram _promHttpHistogram = new();
+    private readonly NET_Tutos.BuildingBlocks.Common.Telemetry.LatencyHistogram _promTtsHistogram = new();
+    private readonly NET_Tutos.BuildingBlocks.Common.Telemetry.LatencyHistogram _promAiHistogram = new();
 
     private long _ttsTotalRequests;
     private long _ttsCacheHits;
@@ -128,11 +142,20 @@ public sealed class ObservabilityService : IObservabilityService
             Interlocked.Increment(ref _failedRequests);
         }
 
+        switch (statusCode)
+        {
+            case >= 500: Interlocked.Increment(ref _status5xx); break;
+            case >= 400: Interlocked.Increment(ref _status4xx); break;
+            case >= 300: Interlocked.Increment(ref _status3xx); break;
+            default: Interlocked.Increment(ref _status2xx); break;
+        }
+
         long micros = (long)Math.Max(0, durationMs * 1000.0);
         Interlocked.Add(ref _totalLatencyMicros, micros);
 
         _httpRequestsCounter.Add(1, new KeyValuePair<string, object?>("status_code", statusCode));
         _httpLatencyHistogram.Record(durationMs);
+        _promHttpHistogram.Observe(durationMs);
     }
 
     public void RecordDownstreamCall(
@@ -172,6 +195,7 @@ public sealed class ObservabilityService : IObservabilityService
             new KeyValuePair<string, object?>("cache_hit", cacheHit),
             new KeyValuePair<string, object?>("success", isSuccess));
         _ttsLatencyHistogram.Record(durationMs);
+        _promTtsHistogram.Observe(durationMs);
     }
 
     public void RecordAiRequest(string operation, bool isFallback, bool isSuccess, double durationMs)
@@ -195,6 +219,7 @@ public sealed class ObservabilityService : IObservabilityService
             new KeyValuePair<string, object?>("fallback", isFallback),
             new KeyValuePair<string, object?>("success", isSuccess));
         _aiLatencyHistogram.Record(durationMs);
+        _promAiHistogram.Observe(durationMs);
     }
 
     public async Task<ObservabilityDiagnosticsSnapshot> GetDiagnosticsAsync(CancellationToken cancellationToken = default)
@@ -234,8 +259,15 @@ public sealed class ObservabilityService : IObservabilityService
             UptimeSeconds = (long)Math.Max(0, (DateTime.UtcNow - _startedAtUtc).TotalSeconds),
             TotalHttpRequests = total,
             FailedHttpRequests = failed,
+            Status2xxCount = Interlocked.Read(ref _status2xx),
+            Status3xxCount = Interlocked.Read(ref _status3xx),
+            Status4xxCount = Interlocked.Read(ref _status4xx),
+            Status5xxCount = Interlocked.Read(ref _status5xx),
             HttpSuccessRatePercent = successRate,
             AverageHttpLatencyMs = avgLatencyMs,
+            HttpLatencyHistogram = _promHttpHistogram.GetSnapshot(),
+            TtsLatencyHistogram = _promTtsHistogram.GetSnapshot(),
+            AiLatencyHistogram = _promAiHistogram.GetSnapshot(),
             DownstreamMicroservices = downstream,
             CacheDiagnostics = cacheStats,
             TtsDiagnostics = new TtsTelemetrySnapshot

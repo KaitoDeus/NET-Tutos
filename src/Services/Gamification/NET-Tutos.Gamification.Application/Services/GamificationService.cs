@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using NET_Tutos.Gamification.Application.Common.Interfaces;
 using NET_Tutos.Gamification.Application.Contracts;
@@ -8,18 +7,18 @@ namespace NET_Tutos.Gamification.Application.Services;
 
 public class GamificationService : IGamificationService
 {
-    private readonly IGamificationDbContext _context;
+    private readonly IGamificationRepository _repository;
     private readonly ILogger<GamificationService> _logger;
 
-    public GamificationService(IGamificationDbContext context, ILogger<GamificationService> logger)
+    public GamificationService(IGamificationRepository repository, ILogger<GamificationService> logger)
     {
-        _context = context;
+        _repository = repository;
         _logger = logger;
     }
 
     public async Task<StreakDto> GetUserStreakAsync(string userId)
     {
-        var streak = await _context.Streaks.FirstOrDefaultAsync(s => s.UserId == userId);
+        var streak = await _repository.GetStreakByUserIdAsync(userId);
         if (streak == null)
         {
             return new StreakDto
@@ -51,7 +50,7 @@ public class GamificationService : IGamificationService
     public async Task<CheckInResultDto> CheckInTodayAsync(string userId)
     {
         var today = DateTime.UtcNow.Date;
-        var streak = await _context.Streaks.FirstOrDefaultAsync(s => s.UserId == userId);
+        var streak = await _repository.GetStreakByUserIdAsync(userId);
 
         if (streak == null)
         {
@@ -64,7 +63,7 @@ public class GamificationService : IGamificationService
                 CreatedAt = DateTime.UtcNow,
                 UpdatedAt = DateTime.UtcNow
             };
-            _context.Streaks.Add(streak);
+            _repository.AddStreak(streak);
         }
         else
         {
@@ -102,7 +101,7 @@ public class GamificationService : IGamificationService
         int streakBonus = Math.Min(streak.CurrentStreak * 2, 40);
         int totalXpEarned = 10 + streakBonus;
 
-        _context.CheckIns.Add(new DailyCheckIn
+        _repository.AddCheckIn(new DailyCheckIn
         {
             UserId = userId,
             CheckInDate = DateTime.UtcNow,
@@ -115,7 +114,7 @@ public class GamificationService : IGamificationService
         // Check milestone badges
         var unlockedBadges = await CheckAndAwardMilestoneBadgesAsync(userId, streak.CurrentStreak);
 
-        await _context.SaveChangesAsync();
+        await _repository.SaveChangesAsync();
 
         return new CheckInResultDto
         {
@@ -130,23 +129,19 @@ public class GamificationService : IGamificationService
     public async Task<UserProgressDto> AwardXpAsync(string userId, int xpAmount, string reason)
     {
         var progress = await AwardXpInternalAsync(userId, xpAmount);
-        await _context.SaveChangesAsync();
+        await _repository.SaveChangesAsync();
         _logger.LogInformation("Awarded {Amount} XP to User {UserId}. Reason: {Reason}", xpAmount, userId, reason);
         return progress;
     }
 
     public async Task<List<BadgeDto>> GetBadgesAsync(string? userId = null)
     {
-        var allBadges = await _context.Badges.AsNoTracking().ToListAsync();
+        var allBadges = await _repository.GetAllBadgesAsync();
         var userBadgeMap = new Dictionary<int, DateTime>();
 
         if (!string.IsNullOrEmpty(userId))
         {
-            var userBadges = await _context.UserBadges
-                .Where(ub => ub.UserId == userId)
-                .AsNoTracking()
-                .ToListAsync();
-
+            var userBadges = await _repository.GetUserBadgesAsync(userId);
             userBadgeMap = userBadges.ToDictionary(ub => ub.BadgeId, ub => ub.UnlockedAt);
         }
 
@@ -164,17 +159,9 @@ public class GamificationService : IGamificationService
 
     public async Task<List<LeaderboardEntryDto>> GetLeaderboardAsync(int top = 50)
     {
-        var records = await _context.XpRecords
-            .AsNoTracking()
-            .OrderByDescending(r => r.TotalXp)
-            .Take(top)
-            .ToListAsync();
-
+        var records = await _repository.GetTopXpRecordsAsync(top);
         var userIds = records.Select(r => r.UserId).ToList();
-        var streaks = await _context.Streaks
-            .AsNoTracking()
-            .Where(s => userIds.Contains(s.UserId))
-            .ToDictionaryAsync(s => s.UserId, s => s.CurrentStreak);
+        var streaks = await _repository.GetStreakCountsByUserIdsAsync(userIds);
 
         int rank = 1;
         return records.Select(r => new LeaderboardEntryDto
@@ -189,7 +176,7 @@ public class GamificationService : IGamificationService
 
     private async Task<UserProgressDto> AwardXpInternalAsync(string userId, int xpAmount)
     {
-        var record = await _context.XpRecords.FirstOrDefaultAsync(r => r.UserId == userId);
+        var record = await _repository.GetXpRecordByUserIdAsync(userId);
         if (record == null)
         {
             record = new UserXpRecord
@@ -199,7 +186,7 @@ public class GamificationService : IGamificationService
                 CurrentLevel = 1,
                 LastUpdated = DateTime.UtcNow
             };
-            _context.XpRecords.Add(record);
+            _repository.AddXpRecord(record);
         }
 
         record.TotalXp += xpAmount;
@@ -235,13 +222,13 @@ public class GamificationService : IGamificationService
 
         if (targetBadgeCode == null) return newlyUnlocked;
 
-        var badge = await _context.Badges.FirstOrDefaultAsync(b => b.Code == targetBadgeCode);
+        var badge = await _repository.GetBadgeByCodeAsync(targetBadgeCode);
         if (badge == null) return newlyUnlocked;
 
-        bool alreadyHas = await _context.UserBadges.AnyAsync(ub => ub.UserId == userId && ub.BadgeId == badge.Id);
+        bool alreadyHas = await _repository.HasUserBadgeAsync(userId, badge.Id);
         if (!alreadyHas)
         {
-            _context.UserBadges.Add(new UserBadge
+            _repository.AddUserBadge(new UserBadge
             {
                 UserId = userId,
                 BadgeId = badge.Id,

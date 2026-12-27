@@ -182,18 +182,26 @@ flowchart LR
 - Retired the duplicate `.NET MAUI 10` client (`src/Presentation/Mobile`, `src/Presentation/NET-Tutos.Mobile.Core`, `tests/NET-Tutos.Mobile.Tests`, `scripts/start-mobile.ps1`, `.github/workflows/mobile-android.yml`) so [`KaitoDeus/NET-Tutos-Mobile`](https://github.com/KaitoDeus/NET-Tutos-Mobile) is the sole mobile client (`NET-Tutos.slnx`: **32 -> 29 projects**), updating `ci.yml` and `security-audit.yml`.
 - Relocated `AI_skills.md` -> `docs/AI_SKILLS.md`, preserved `auto-pr.yml` / `auto-merge.yml` / `scripts/New-AutoPullRequest.ps1` for GitOps showcase, and tightened root `README.md` into a concise recruiter-ready overview.
 
+### Wave 24 — Phase 51 Local MVP Full-Stack, Testing Standards & Realistic Metrics (`2026-12-27`)
+- **Telemetry & Alert Fixes**: Replaced `status="total"|"failed"` with exact `status="2xx|3xx|4xx|5xx"` across Web BFF, `YarpGateway`, and all 4 microservices (`ServiceTelemetry.cs`, `ObservabilityService.cs`, `PrometheusTelemetryExporter.cs`), fixing the dead `NetTutosHighHttpErrorRate` alert (`status=~"5.."`). Added lock-free `LatencyHistogram` (`_bucket/_sum/_count`) and updated `alerts.yml`, Helm `observability.yaml`, and both Grafana dashboards to real `p50`/`p95`/`p99` quantiles and `rate(...[1m])`.
+- **Clean Architecture & Coverage Standards**: Refactored `Gamification.Application` off `Microsoft.EntityFrameworkCore` via `IGamificationRepository` + `EfGamificationRepository`, added `ArchitectureBoundaryTests` (`+3` tests), added `coverlet.collector 10.1.1` to `AiTutor.Tests`, `CodeRunner.Tests`, and `Gamification.Tests` (and aligned `Catalog.Tests`), and added `scripts/summarize-coverage.py` + CI **`>= 70%`** gate (measured deduped coverage: **`78.3%` line / `39.6%` branch** across 19 assemblies).
+- **Live 13-Container MVP & Real Benchmarks**: Booted full Docker Compose stack (`13/13` containers, `8/8` health endpoints `200`, `7/7` Prometheus targets `UP`, `5/5` rules `health=ok`, Tempo OTLP traces with `correlation.id`, Redis hit ratio **`84.62%`**, Strangler Fig `Catalog`-down fallback `HTTP 200`). Caught & fixed: missing `nettutos_gamification_db` (`scripts/postgres/init-databases.sql`), `YarpGateway` `Server: Kestrel` leak, `Register.cshtml` `6 → 8` char label, empty `GEMINI_API_KEY` Compose warning, and `LeaderboardService` 5-way Cartesian `Include()` (**`48.42 → 481.50 RPS`**, p95 **`198.22 → 21.22 ms`**).
+- **E2E Expansion**: Added `tests/e2e/tests/mvp-authenticated.spec.ts` (full Register → Tutorial → Roslyn C# → SQL → Leaderboard privacy → Prometheus histogram check; **`10/10`** Playwright tests).
+
 ---
 
-## 4. Verified Project Snapshot (as of `2026-12-27`, Phase 50)
+## 4. Verified Project Snapshot (as of `2026-12-27`, Phase 51)
 
 | Metric | Verified Value | Source |
 | :--- | :--- | :--- |
-| Total Git Commits | **238** (`2026-09-29` → `2026-12-27`) | `git rev-list --count HEAD` |
+| Total Git Commits | **239** (`2026-09-29` → `2026-12-27`) | `git rev-list --count HEAD` |
 | Solution Projects | **29** across 6 folders (`00..05`) + **`mobile-flutter/`** submodule (`KaitoDeus/NET-Tutos-Mobile`) | `NET-Tutos.slnx`, `.gitmodules` |
 | Docker Compose Services | **13** (`postgres`, `redis`, `rabbitmq`, `kafka`, `coderunner`, `gamification`, `aitutor`, `catalog`, `web`, `gateway`, `prometheus`, `grafana`, `tempo`) | `docker-compose.yml` |
 | Helm Templates | **5** (`_helpers.tpl`, `infrastructure.yaml`, `microservices.yaml`, `observability.yaml`, `cert-manager.yaml`) + `dashboards/nettutos-observability.json` | `deploy/helm/nettutos/` |
 | Seeded Learning Catalog | **8** Categories, **101** Active Tutorials (**101/101** EN Markdown bodies & syllabus links), **161** Quiz Questions (VI/EN), **14** Coding Challenges (**56** Test Cases), **30** Flashcards, **12** SQL Challenges, **3** Capstone Projects, **1,000** Users | `DbInitializer`, `CurriculumExpansionSeeder`, `CurriculumQuizExpansionSeeder`, `CoreQuizDepthSeeder`, `DeepDomainQuizSeeder`, `PracticeBankExpansionSeeder`, `SqlPlaygroundService` |
-| Automated Test Suite | **402/402** ecosystem — `NET-Tutos` **363/363** (`.NET` **348/348**: `AiTutor 16`, `Catalog 17`, `CodeRunner 30`, `Gamification 16`, `Gateway 11`, `Integration 76`, `Unit 182`; VS Code `node:test` **6/6**; Playwright E2E **9/9**) + **Flutter `39/39`** in `NET-Tutos-Mobile` | `dotnet test` (Release) + `npm test` + Playwright E2E CI + `flutter test` (2026-12-27) |
+| Automated Test Suite | **406/406** ecosystem — `NET-Tutos` **367/367** (`.NET` **351/351**: `AiTutor 16`, `Catalog 17`, `CodeRunner 30`, `Gamification 16`, `Gateway 11`, `Integration 76`, `Unit 185`; VS Code `node:test` **6/6**; Playwright E2E **10/10**) + **Flutter `39/39`** in `NET-Tutos-Mobile` | `dotnet test` (Release + Coverage) + `npm test` + Playwright E2E (`:5000`) + `flutter test` (2026-12-27) |
+| Deduplicated Code Coverage | **`78.3%` line** (`36,186 / 46,192`) • **`39.6%` branch** (`5,773 / 14,564`) across 19 assemblies (CI gate: `>= 70%`) | `scripts/summarize-coverage.py` |
+| Local Benchmark (`:5000`) | Web SSR **`209 RPS`** (p95 `51ms`), Tutorials **`683 RPS`** (p95 `15ms`), SQL **`1,008 RPS`** (p95 `15ms`), Leaderboard **`482 RPS`** (p95 `21ms`, post-fix `9.9×`), `/metrics` **`1,653 RPS`** (p95 `3ms`) | `scripts/bench-local.mjs` |
 | NuGet CVEs (`30/30` non-MAUI `.csproj`s) | **0** vulnerable packages (`MassTransit 8.3.7` Apache 2.0, `Npgsql 10.0.4`, `EF Core 10.0.16`, `YamlDotNet 18.1.2`) | `dotnet list ... --vulnerable --include-transitive` |
 | CSP Policy | Strict enforced nonce CSP with **`script-src-attr 'none'`** | `Program.cs` & Playwright E2E |
 

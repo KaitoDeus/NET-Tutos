@@ -4,7 +4,7 @@
   "tags": ["net-tutos", "dotnet10", "kafka", "atus-ai", "prometheus"],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "5s",
   "time": { "from": "now-30m", "to": "now" },
   "panels": [
@@ -20,38 +20,38 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Web HTTP Success Rate",
+      "title": "Web 5xx Error Rate (5m)",
       "gridPos": { "h": 4, "w": 4, "x": 4, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "nettutos-prometheus" },
-      "targets": [{ "expr": "nettutos_web_http_success_rate_percent", "refId": "A" }],
-      "fieldConfig": { "defaults": { "unit": "percent", "thresholds": { "steps": [{ "color": "red", "value": 0 }, { "color": "yellow", "value": 95 }, { "color": "green", "value": 99 }] } } }
+      "targets": [{ "expr": "100 * (sum(rate(nettutos_web_http_requests_total{status=\"5xx\"}[5m])) / clamp_min(sum(rate(nettutos_web_http_requests_total[5m])), 0.001))", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "percent", "thresholds": { "steps": [{ "color": "green", "value": 0 }, { "color": "yellow", "value": 1 }, { "color": "red", "value": 5 }] } } }
     },
     {
       "id": 3,
       "type": "stat",
-      "title": "Redis L1/L2 Cache Hit Ratio",
+      "title": "Web p95 Latency (5m)",
       "gridPos": { "h": 4, "w": 4, "x": 8, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "nettutos-prometheus" },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le) (rate(nettutos_web_http_duration_ms_bucket[5m])))", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "ms", "thresholds": { "steps": [{ "color": "green", "value": 0 }, { "color": "yellow", "value": 500 }, { "color": "red", "value": 1500 }] } } }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Redis L1/L2 Cache Hit Ratio",
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "nettutos-prometheus" },
       "targets": [{ "expr": "nettutos_cache_hit_ratio_percent", "refId": "A" }],
       "fieldConfig": { "defaults": { "unit": "percent" } }
     },
     {
-      "id": 4,
+      "id": 5,
       "type": "stat",
       "title": "TTS Neural Cache Hit Ratio",
-      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 0 },
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "nettutos-prometheus" },
       "targets": [{ "expr": "nettutos_tts_cache_hit_ratio_percent", "refId": "A" }],
       "fieldConfig": { "defaults": { "unit": "percent" } }
-    },
-    {
-      "id": 5,
-      "type": "stat",
-      "title": "Atus AI Avg Latency",
-      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 0 },
-      "datasource": { "type": "prometheus", "uid": "nettutos-prometheus" },
-      "targets": [{ "expr": "nettutos_ai_avg_latency_ms", "refId": "A" }],
-      "fieldConfig": { "defaults": { "unit": "ms" } }
     },
     {
       "id": 6,
@@ -69,22 +69,22 @@
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
       "datasource": { "type": "prometheus", "uid": "nettutos-prometheus" },
       "targets": [
-        { "expr": "rate(nettutos_web_http_requests_total{status=\"total\"}[1m])", "legendFormat": "Web BFF", "refId": "A" },
-        { "expr": "rate(nettutos_service_requests_total{status=\"total\"}[1m])", "legendFormat": "{{job}}", "refId": "B" }
+        { "expr": "sum by (service) (rate(nettutos_web_http_requests_total[1m]))", "legendFormat": "{{service}}", "refId": "A" },
+        { "expr": "sum by (service) (rate(nettutos_service_requests_total[1m]))", "legendFormat": "{{service}}", "refId": "B" }
       ],
       "fieldConfig": { "defaults": { "unit": "reqps" } }
     },
     {
       "id": 8,
       "type": "timeseries",
-      "title": "Web & Downstream Microservice Avg Latency (ms)",
+      "title": "HTTP Latency Quantiles p50 / p95 / p99 (5m, ms)",
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
       "datasource": { "type": "prometheus", "uid": "nettutos-prometheus" },
       "targets": [
-        { "expr": "nettutos_web_http_avg_latency_ms", "legendFormat": "Web BFF HTTP", "refId": "A" },
-        { "expr": "nettutos_downstream_avg_latency_ms", "legendFormat": "Downstream: {{target}}", "refId": "B" },
-        { "expr": "nettutos_ai_avg_latency_ms", "legendFormat": "Atus AI", "refId": "C" },
-        { "expr": "nettutos_tts_avg_latency_ms", "legendFormat": "Neural TTS", "refId": "D" }
+        { "expr": "histogram_quantile(0.50, sum by (le, service) (rate(nettutos_web_http_duration_ms_bucket[5m])))", "legendFormat": "Web p50", "refId": "A" },
+        { "expr": "histogram_quantile(0.95, sum by (le, service) (rate(nettutos_web_http_duration_ms_bucket[5m])))", "legendFormat": "Web p95", "refId": "B" },
+        { "expr": "histogram_quantile(0.99, sum by (le, service) (rate(nettutos_web_http_duration_ms_bucket[5m])))", "legendFormat": "Web p99", "refId": "C" },
+        { "expr": "histogram_quantile(0.95, sum by (le, service) (rate(nettutos_service_duration_ms_bucket[5m])))", "legendFormat": "{{service}} p95", "refId": "D" }
       ],
       "fieldConfig": { "defaults": { "unit": "ms" } }
     },
@@ -103,14 +103,15 @@
     {
       "id": 10,
       "type": "timeseries",
-      "title": "Cache Hits (L1/L2) vs TTS Synthesis Outcomes",
+      "title": "Cache Hits (L1/L2) & TTS Outcomes (req/s)",
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
       "datasource": { "type": "prometheus", "uid": "nettutos-prometheus" },
       "targets": [
-        { "expr": "nettutos_cache_hits_total", "legendFormat": "Cache Hits ({{tier}})", "refId": "A" },
-        { "expr": "nettutos_cache_misses_total", "legendFormat": "Cache Misses", "refId": "B" },
-        { "expr": "nettutos_tts_requests_total", "legendFormat": "TTS ({{outcome}})", "refId": "C" }
-      ]
+        { "expr": "rate(nettutos_cache_hits_total[1m])", "legendFormat": "Cache Hits ({{tier}}) /s", "refId": "A" },
+        { "expr": "rate(nettutos_cache_misses_total[1m])", "legendFormat": "Cache Misses /s", "refId": "B" },
+        { "expr": "rate(nettutos_tts_requests_total[1m])", "legendFormat": "TTS ({{outcome}}) /s", "refId": "C" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps" } }
     },
     {
       "id": 11,
@@ -127,13 +128,14 @@
     {
       "id": 12,
       "type": "timeseries",
-      "title": "Atus AI Outcomes & Downstream Circuit Breakers",
+      "title": "Atus AI p95 Latency, Outcomes & Downstream Circuit Breakers",
       "gridPos": { "h": 7, "w": 12, "x": 12, "y": 20 },
       "datasource": { "type": "prometheus", "uid": "nettutos-prometheus" },
       "targets": [
-        { "expr": "nettutos_ai_requests_total", "legendFormat": "AI ({{outcome}})", "refId": "A" },
-        { "expr": "nettutos_downstream_retries_total", "legendFormat": "Retries: {{target}}", "refId": "B" },
-        { "expr": "nettutos_downstream_circuit_open", "legendFormat": "CB Open: {{target}}", "refId": "C" }
+        { "expr": "rate(nettutos_ai_requests_total[1m])", "legendFormat": "AI ({{outcome}}) /s", "refId": "A" },
+        { "expr": "histogram_quantile(0.95, sum by (le) (rate(nettutos_ai_duration_ms_bucket[5m])))", "legendFormat": "AI p95 (ms)", "refId": "B" },
+        { "expr": "rate(nettutos_downstream_retries_total[1m])", "legendFormat": "Retries: {{target}} /s", "refId": "C" },
+        { "expr": "nettutos_downstream_circuit_open", "legendFormat": "CB Open: {{target}}", "refId": "D" }
       ]
     }
   ]

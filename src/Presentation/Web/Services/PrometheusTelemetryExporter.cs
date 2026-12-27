@@ -40,10 +40,27 @@ public sealed class PrometheusTelemetryExporter : IPrometheusTelemetryExporter
 
         var builder = new PrometheusMetricsBuilder()
             .AppendStandardRuntimeMetrics(ServiceLabel, obs.UptimeSeconds)
-            .AddCounter("nettutos_web_http_requests_total", "Total HTTP requests processed by Web BFF.", obs.TotalHttpRequests, ("service", ServiceLabel), ("status", "total"))
-            .AddCounter("nettutos_web_http_requests_total", "Total HTTP requests processed by Web BFF.", obs.FailedHttpRequests, ("service", ServiceLabel), ("status", "failed"))
+            .AddCounter("nettutos_web_http_requests_total", "Total HTTP requests processed by Web BFF by status class.", obs.Status2xxCount, ("service", ServiceLabel), ("status", "2xx"))
+            .AddCounter("nettutos_web_http_requests_total", "Total HTTP requests processed by Web BFF by status class.", obs.Status3xxCount, ("service", ServiceLabel), ("status", "3xx"))
+            .AddCounter("nettutos_web_http_requests_total", "Total HTTP requests processed by Web BFF by status class.", obs.Status4xxCount, ("service", ServiceLabel), ("status", "4xx"))
+            .AddCounter("nettutos_web_http_requests_total", "Total HTTP requests processed by Web BFF by status class.", obs.Status5xxCount, ("service", ServiceLabel), ("status", "5xx"))
             .AddGauge("nettutos_web_http_success_rate_percent", "Percentage of non-5xx Web BFF HTTP requests.", obs.HttpSuccessRatePercent, ("service", ServiceLabel))
             .AddGauge("nettutos_web_http_avg_latency_ms", "Average Web BFF HTTP request latency in milliseconds.", obs.AverageHttpLatencyMs, ("service", ServiceLabel));
+
+        if (obs.HttpLatencyHistogram != null)
+        {
+            builder.AddHistogram("nettutos_web_http_duration_ms", "Web BFF HTTP request duration histogram in milliseconds.", obs.HttpLatencyHistogram, ("service", ServiceLabel));
+        }
+
+        if (obs.TtsLatencyHistogram != null)
+        {
+            builder.AddHistogram("nettutos_tts_duration_ms", "Neural TTS synthesis duration histogram in milliseconds.", obs.TtsLatencyHistogram, ("service", ServiceLabel));
+        }
+
+        if (obs.AiLatencyHistogram != null)
+        {
+            builder.AddHistogram("nettutos_ai_duration_ms", "Atus AI execution duration histogram in milliseconds.", obs.AiLatencyHistogram, ("service", ServiceLabel));
+        }
 
         foreach (var downstream in obs.DownstreamMicroservices)
         {

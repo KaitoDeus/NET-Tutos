@@ -71,7 +71,7 @@
                             <label asp-for="Password" class="form-label fw-semibold small">@(isEn ? "Password" : "Mật khẩu")</label>
                             <div class="input-group input-group-auth">
                                 <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                                <input asp-for="Password" class="form-control" id="regPassword" type="password" placeholder="@(isEn ? "At least 6 characters" : "Tối thiểu 6 ký tự")" autocomplete="new-password" />
+                                <input asp-for="Password" class="form-control" id="regPassword" type="password" placeholder="@(isEn ? "At least 8 characters" : "Tối thiểu 8 ký tự")" autocomplete="new-password" />
                                 <button class="btn btn-outline-secondary border-start-0" type="button" id="toggleRegPasswordBtn" title="@(isEn ? "Show/Hide password" : "Hiện/Ẩn mật khẩu")">
                                     <i class="bi bi-eye" id="toggleRegPasswordIcon"></i>
                                 </button>
@@ -95,7 +95,7 @@
                                 <div class="d-flex flex-column gap-1">
                                     <div class="password-req-check" id="reqLength">
                                         <i class="bi bi-circle"></i>
-                                        <span>@(isEn ? "At least 6 characters" : "Tối thiểu 6 ký tự")</span>
+                                        <span>@(isEn ? "At least 8 characters" : "Tối thiểu 8 ký tự")</span>
                                     </div>
                                     <div class="password-req-check" id="reqCase">
                                         <i class="bi bi-circle"></i>

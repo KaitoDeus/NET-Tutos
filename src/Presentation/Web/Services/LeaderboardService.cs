@@ -113,38 +113,37 @@ public class LeaderboardService : ILeaderboardService
 
     public async Task<LeaderboardViewModel> GetLeaderboardAsync(string? currentUserId, int count = 25)
     {
-        var users = await _context.Users
+        // Project counts in SQL to avoid 5-way Cartesian Include() explosions and loading large blob columns.
+        var topRows = await _context.Users
             .AsNoTracking()
-            .Include(u => u.LessonProgresses)
-            .Include(u => u.Submissions)
-            .Include(u => u.Certificates)
-            .Include(u => u.Comments)
-            .Include(u => u.Badges)
             .OrderByDescending(u => u.ExperiencePoints)
             .ThenByDescending(u => u.LessonProgresses.Count(p => p.IsCompleted))
             .Take(count)
-            .ToListAsync();
-
-        var topUserItems = new List<LeaderboardUserItem>();
-        int rank = 1;
-
-        foreach (var u in users)
-        {
-            var item = new LeaderboardUserItem
+            .Select(u => new
             {
-                Rank = rank++,
-                UserId = u.Id,
-                FullName = string.IsNullOrWhiteSpace(u.FullName) ? (u.UserName ?? "Học viên ẩn danh") : u.FullName,
-                Email = u.Email ?? "",
-                AvatarUrl = u.AvatarUrl,
-                ExperiencePoints = u.ExperiencePoints,
+                u.Id,
+                u.FullName,
+                u.UserName,
+                u.Email,
+                u.AvatarUrl,
+                u.ExperiencePoints,
                 CompletedLessonsCount = u.LessonProgresses.Count(p => p.IsCompleted),
                 CompletedChallengesCount = u.Submissions.Where(s => s.IsPassed).Select(s => s.CodingChallengeId).Distinct().Count(),
                 CertificatesCount = u.Certificates.Count,
                 HelpfulCommentsCount = u.Comments.Count(c => c.IsBestAnswer),
-                CurrentStreak = u.CurrentStreak,
-                LongestStreak = u.LongestStreak,
-                Badges = u.Badges.Select(b => new UserBadgeDto
+                u.CurrentStreak,
+                u.LongestStreak
+            })
+            .ToListAsync();
+
+        var userIds = topRows.Select(u => u.Id).ToList();
+        var badgesByUser = (await _context.UserBadges
+            .AsNoTracking()
+            .Where(b => userIds.Contains(b.UserId))
+            .Select(b => new
+            {
+                b.UserId,
+                Dto = new UserBadgeDto
                 {
                     BadgeCode = b.BadgeCode,
                     Title = b.Title,
@@ -152,9 +151,33 @@ public class LeaderboardService : ILeaderboardService
                     IconClass = b.IconClass,
                     ColorClass = b.ColorClass,
                     EarnedAt = b.EarnedAt
-                }).ToList()
-            };
-            topUserItems.Add(item);
+                }
+            })
+            .ToListAsync())
+            .GroupBy(x => x.UserId)
+            .ToDictionary(g => g.Key, g => g.Select(x => x.Dto).ToList());
+
+        var topUserItems = new List<LeaderboardUserItem>(topRows.Count);
+        int rank = 1;
+
+        foreach (var u in topRows)
+        {
+            topUserItems.Add(new LeaderboardUserItem
+            {
+                Rank = rank++,
+                UserId = u.Id,
+                FullName = string.IsNullOrWhiteSpace(u.FullName) ? (u.UserName ?? "Học viên ẩn danh") : u.FullName,
+                Email = u.Email ?? "",
+                AvatarUrl = u.AvatarUrl,
+                ExperiencePoints = u.ExperiencePoints,
+                CompletedLessonsCount = u.CompletedLessonsCount,
+                CompletedChallengesCount = u.CompletedChallengesCount,
+                CertificatesCount = u.CertificatesCount,
+                HelpfulCommentsCount = u.HelpfulCommentsCount,
+                CurrentStreak = u.CurrentStreak,
+                LongestStreak = u.LongestStreak,
+                Badges = badgesByUser.TryGetValue(u.Id, out var userBadges) ? userBadges : new List<UserBadgeDto>()
+            });
         }
 
         LeaderboardUserItem? currentUserItem = null;
@@ -172,18 +195,43 @@ public class LeaderboardService : ILeaderboardService
             {
                 var currentUser = await _context.Users
                     .AsNoTracking()
-                    .Include(u => u.LessonProgresses)
-                    .Include(u => u.Submissions)
-                    .Include(u => u.Certificates)
-                    .Include(u => u.Comments)
-                    .Include(u => u.Badges)
-                    .FirstOrDefaultAsync(u => u.Id == currentUserId);
+                    .Where(u => u.Id == currentUserId)
+                    .Select(u => new
+                    {
+                        u.Id,
+                        u.FullName,
+                        u.UserName,
+                        u.Email,
+                        u.AvatarUrl,
+                        u.ExperiencePoints,
+                        CompletedLessonsCount = u.LessonProgresses.Count(p => p.IsCompleted),
+                        CompletedChallengesCount = u.Submissions.Where(s => s.IsPassed).Select(s => s.CodingChallengeId).Distinct().Count(),
+                        CertificatesCount = u.Certificates.Count,
+                        HelpfulCommentsCount = u.Comments.Count(c => c.IsBestAnswer),
+                        u.CurrentStreak,
+                        u.LongestStreak
+                    })
+                    .FirstOrDefaultAsync();
 
                 if (currentUser != null)
                 {
                     int totalAbove = await _context.Users
                         .CountAsync(u => u.ExperiencePoints > currentUser.ExperiencePoints);
                     currentUserRank = totalAbove + 1;
+
+                    var currentBadges = await _context.UserBadges
+                        .AsNoTracking()
+                        .Where(b => b.UserId == currentUser.Id)
+                        .Select(b => new UserBadgeDto
+                        {
+                            BadgeCode = b.BadgeCode,
+                            Title = b.Title,
+                            Description = b.Description,
+                            IconClass = b.IconClass,
+                            ColorClass = b.ColorClass,
+                            EarnedAt = b.EarnedAt
+                        })
+                        .ToListAsync();
 
                     currentUserItem = new LeaderboardUserItem
                     {
@@ -193,21 +241,13 @@ public class LeaderboardService : ILeaderboardService
                         Email = currentUser.Email ?? "",
                         AvatarUrl = currentUser.AvatarUrl,
                         ExperiencePoints = currentUser.ExperiencePoints,
-                        CompletedLessonsCount = currentUser.LessonProgresses.Count(p => p.IsCompleted),
-                        CompletedChallengesCount = currentUser.Submissions.Where(s => s.IsPassed).Select(s => s.CodingChallengeId).Distinct().Count(),
-                        CertificatesCount = currentUser.Certificates.Count,
-                        HelpfulCommentsCount = currentUser.Comments.Count(c => c.IsBestAnswer),
+                        CompletedLessonsCount = currentUser.CompletedLessonsCount,
+                        CompletedChallengesCount = currentUser.CompletedChallengesCount,
+                        CertificatesCount = currentUser.CertificatesCount,
+                        HelpfulCommentsCount = currentUser.HelpfulCommentsCount,
                         CurrentStreak = currentUser.CurrentStreak,
                         LongestStreak = currentUser.LongestStreak,
-                        Badges = currentUser.Badges.Select(b => new UserBadgeDto
-                        {
-                            BadgeCode = b.BadgeCode,
-                            Title = b.Title,
-                            Description = b.Description,
-                            IconClass = b.IconClass,
-                            ColorClass = b.ColorClass,
-                            EarnedAt = b.EarnedAt
-                        }).ToList()
+                        Badges = currentBadges
                     };
                 }
             }

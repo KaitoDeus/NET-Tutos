@@ -5,6 +5,7 @@ using NET_Tutos.YarpGateway.Middlewares;
 using NET_Tutos.YarpGateway.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 var gatewayTelemetry = new ServiceTelemetry("NET-Tutos.YarpGateway");
 builder.Services.AddSingleton(gatewayTelemetry);
@@ -47,12 +48,12 @@ app.Use(async (context, next) =>
     {
         await next();
         sw.Stop();
-        gatewayTelemetry.RecordOperation(context.Request.Method, sw.Elapsed.TotalMilliseconds, context.Response.StatusCode < 500);
+        gatewayTelemetry.RecordOperation(context.Request.Method, sw.Elapsed.TotalMilliseconds, context.Response.StatusCode);
     }
     catch
     {
         sw.Stop();
-        gatewayTelemetry.RecordOperation(context.Request.Method, sw.Elapsed.TotalMilliseconds, isSuccess: false);
+        gatewayTelemetry.RecordOperation(context.Request.Method, sw.Elapsed.TotalMilliseconds, 500);
         throw;
     }
 });

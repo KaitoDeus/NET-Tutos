@@ -31,10 +31,15 @@ public sealed class ServiceTelemetry
     private readonly DateTime _startedAtUtc = DateTime.UtcNow;
     private readonly Counter<long> _requestCounter;
     private readonly Histogram<double> _latencyHistogram;
+    private readonly LatencyHistogram _promLatencyHistogram = new();
     private readonly ConcurrentDictionary<string, OperationTracker> _operations = new(StringComparer.OrdinalIgnoreCase);
 
     private long _totalRequests;
     private long _failedRequests;
+    private long _status2xx;
+    private long _status3xx;
+    private long _status4xx;
+    private long _status5xx;
     private long _totalLatencyMicros;
 
     public ActivitySource ActivitySource { get; }
@@ -56,11 +61,23 @@ public sealed class ServiceTelemetry
     }
 
     public void RecordOperation(string operation, double durationMs, bool isSuccess)
+        => RecordOperation(operation, durationMs, isSuccess ? 200 : 500);
+
+    public void RecordOperation(string operation, double durationMs, int statusCode)
     {
+        bool isSuccess = statusCode < 500;
         Interlocked.Increment(ref _totalRequests);
         if (!isSuccess)
         {
             Interlocked.Increment(ref _failedRequests);
+        }
+
+        switch (statusCode)
+        {
+            case >= 500: Interlocked.Increment(ref _status5xx); break;
+            case >= 400: Interlocked.Increment(ref _status4xx); break;
+            case >= 300: Interlocked.Increment(ref _status3xx); break;
+            default: Interlocked.Increment(ref _status2xx); break;
         }
 
         long micros = (long)Math.Max(0, durationMs * 1000.0);
@@ -72,8 +89,11 @@ public sealed class ServiceTelemetry
             safeOp = "other";
         }
 
-        _requestCounter.Add(1, new KeyValuePair<string, object?>("operation", safeOp), new KeyValuePair<string, object?>("success", isSuccess));
+        _requestCounter.Add(1,
+            new KeyValuePair<string, object?>("operation", safeOp),
+            new KeyValuePair<string, object?>("status_class", PrometheusMetricsBuilder.FormatStatusClass(statusCode)));
         _latencyHistogram.Record(durationMs, new KeyValuePair<string, object?>("operation", safeOp));
+        _promLatencyHistogram.Observe(durationMs);
 
         var tracker = _operations.GetOrAdd(safeOp, _ => new OperationTracker());
         tracker.Record(micros, isSuccess);
@@ -84,10 +104,13 @@ public sealed class ServiceTelemetry
         var snapshot = GetSnapshot();
         var builder = new PrometheusMetricsBuilder()
             .AppendStandardRuntimeMetrics(snapshot.ServiceName, snapshot.UptimeSeconds)
-            .AddCounter("nettutos_service_requests_total", "Total HTTP/RPC requests handled by the service.", snapshot.TotalRequests, ("service", snapshot.ServiceName), ("status", "total"))
-            .AddCounter("nettutos_service_requests_total", "Total HTTP/RPC requests handled by the service.", snapshot.FailedRequests, ("service", snapshot.ServiceName), ("status", "failed"))
+            .AddCounter("nettutos_service_requests_total", "Total HTTP/RPC requests handled by the service by status class.", Interlocked.Read(ref _status2xx), ("service", snapshot.ServiceName), ("status", "2xx"))
+            .AddCounter("nettutos_service_requests_total", "Total HTTP/RPC requests handled by the service by status class.", Interlocked.Read(ref _status3xx), ("service", snapshot.ServiceName), ("status", "3xx"))
+            .AddCounter("nettutos_service_requests_total", "Total HTTP/RPC requests handled by the service by status class.", Interlocked.Read(ref _status4xx), ("service", snapshot.ServiceName), ("status", "4xx"))
+            .AddCounter("nettutos_service_requests_total", "Total HTTP/RPC requests handled by the service by status class.", Interlocked.Read(ref _status5xx), ("service", snapshot.ServiceName), ("status", "5xx"))
             .AddGauge("nettutos_service_success_rate_percent", "Percentage of non-5xx requests.", snapshot.SuccessRatePercent, ("service", snapshot.ServiceName))
-            .AddGauge("nettutos_service_avg_latency_ms", "Average request processing latency in milliseconds.", snapshot.AverageLatencyMs, ("service", snapshot.ServiceName));
+            .AddGauge("nettutos_service_avg_latency_ms", "Average request processing latency in milliseconds.", snapshot.AverageLatencyMs, ("service", snapshot.ServiceName))
+            .AddHistogram("nettutos_service_duration_ms", "HTTP/RPC request duration histogram in milliseconds.", _promLatencyHistogram.GetSnapshot(), ("service", snapshot.ServiceName));
 
         foreach (var op in snapshot.Operations)
         {

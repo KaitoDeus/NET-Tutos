@@ -4,6 +4,7 @@ using NET_Tutos.Gamification.Application.Common.Interfaces;
 using NET_Tutos.Gamification.Application.Services;
 using NET_Tutos.Gamification.Infrastructure.Consumers;
 using NET_Tutos.Gamification.Infrastructure.Data;
+using NET_Tutos.Gamification.Infrastructure.Persistence;
 using NET_Tutos.Gamification.Infrastructure.Services;
 
 namespace NET_Tutos.Gamification.API.Extensions;
@@ -27,7 +28,7 @@ public static class GamificationServiceExtensions
             }
         });
 
-        services.AddScoped<IGamificationDbContext>(sp => sp.GetRequiredService<GamificationDbContext>());
+        services.AddScoped<IGamificationRepository, EfGamificationRepository>();
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
 
         // 2. Messaging with MassTransit & RabbitMQ (supports explicit host or Aspire URI connection string)

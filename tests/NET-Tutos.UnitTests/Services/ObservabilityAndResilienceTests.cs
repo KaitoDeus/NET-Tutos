@@ -109,12 +109,41 @@ public class ObservabilityAndResilienceTests
         var metricsText = await exporter.ExportMetricsAsync();
 
         metricsText.Should().Contain("# TYPE nettutos_web_http_requests_total counter");
-        metricsText.Should().Contain("nettutos_web_http_requests_total{service=\"NET-Tutos.Web.BFF\",status=\"total\"} 1");
+        metricsText.Should().Contain("nettutos_web_http_requests_total{service=\"NET-Tutos.Web.BFF\",status=\"2xx\"} 1");
+        metricsText.Should().Contain("nettutos_web_http_requests_total{service=\"NET-Tutos.Web.BFF\",status=\"5xx\"} 0");
+        metricsText.Should().NotContain("status=\"total\"");
+        metricsText.Should().Contain("# TYPE nettutos_web_http_duration_ms histogram");
+        metricsText.Should().Contain("nettutos_web_http_duration_ms_bucket{service=\"NET-Tutos.Web.BFF\",le=\"25\"} 1");
+        metricsText.Should().Contain("nettutos_web_http_duration_ms_bucket{service=\"NET-Tutos.Web.BFF\",le=\"+Inf\"} 1");
+        metricsText.Should().Contain("nettutos_web_http_duration_ms_count{service=\"NET-Tutos.Web.BFF\"} 1");
+        metricsText.Should().Contain("nettutos_ai_duration_ms_bucket{service=\"NET-Tutos.Web.BFF\",le=\"500\"} 1");
         metricsText.Should().Contain("nettutos_tts_cache_hit_ratio_percent 50");
         metricsText.Should().Contain("nettutos_tts_requests_total{outcome=\"cache_hit\"} 1");
         metricsText.Should().Contain("nettutos_ai_avg_latency_ms 320");
         metricsText.Should().Contain("nettutos_kafka_consumer_lag_messages{topic=\"nettutos.atus.ai-telemetry\"} 7");
         metricsText.Should().Contain("nettutos_kafka_consumer_total_lag_messages 7");
+
+        // Guard against exporter/alert label drift
+        var repoRoot = FindRepoRoot();
+        var alertsYaml = await File.ReadAllTextAsync(Path.Combine(repoRoot, "observability", "prometheus", "alerts.yml"));
+        var helmObsYaml = await File.ReadAllTextAsync(Path.Combine(repoRoot, "deploy", "helm", "nettutos", "templates", "observability.yaml"));
+
+        alertsYaml.Should().Contain("nettutos_web_http_requests_total{status=\"5xx\"}");
+        alertsYaml.Should().Contain("nettutos_web_http_duration_ms_bucket");
+        alertsYaml.Should().Contain("nettutos_service_requests_total{status=\"5xx\"}");
+        helmObsYaml.Should().Contain("nettutos_web_http_requests_total{status=\"5xx\"}");
+        helmObsYaml.Should().Contain("nettutos_web_http_duration_ms_bucket");
+        helmObsYaml.Should().NotContain("status=~\"5..\"");
+    }
+
+    private static string FindRepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "NET-Tutos.slnx")))
+        {
+            dir = dir.Parent;
+        }
+        return dir?.FullName ?? throw new DirectoryNotFoundException("Could not locate NET-Tutos.slnx.");
     }
 
     private sealed class StubHttpMessageHandler : HttpMessageHandler

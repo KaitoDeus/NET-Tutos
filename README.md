@@ -3,7 +3,8 @@
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![C# 14](https://img.shields.io/badge/C%23-14.0-239120?logo=csharp)](https://learn.microsoft.com/dotnet/csharp/)
 [![Projects](https://img.shields.io/badge/Solution-29_Projects-512BD4)](NET-Tutos.slnx)
-[![Tests](https://img.shields.io/badge/Tests-402%2F402_Ecosystem-10B981)](#test-suite-summary)
+[![Tests](https://img.shields.io/badge/Tests-406%2F406_Ecosystem-10B981)](#test-suite-summary)
+[![Coverage](https://img.shields.io/badge/Line_Coverage-78.3%25_(CI_%E2%89%A570%25)-10B981)](docs/TESTING_STRATEGY_AND_TEST_CASES.md)
 [![Flutter Submodule](https://img.shields.io/badge/Mobile-NET--Tutos--Mobile_(Flutter)-02569B?logo=flutter&logoColor=white)](https://github.com/KaitoDeus/NET-Tutos-Mobile)
 [![VS Code Extension](https://img.shields.io/badge/VS_Code-Atus_v0.2.0-007ACC?logo=visualstudiocode&logoColor=white)](extensions/vscode-atus)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -103,24 +104,31 @@ See [`KaitoDeus/NET-Tutos-Mobile`](https://github.com/KaitoDeus/NET-Tutos-Mobile
 
 ## Test Suite Summary
 
-**Ecosystem Total: `402 / 402` Automated Tests** (`363` in `NET-Tutos` + `39` in `NET-Tutos-Mobile`):
+**Ecosystem Total: `406 / 406` Automated Tests** (`367` in `NET-Tutos` + `39` in `NET-Tutos-Mobile`) • **Deduplicated `.NET` Line Coverage: `78.3%` (`36,186 / 46,192`, CI gate `>= 70%`)**:
 
 | Suite | Count | Scope |
 | :--- | :---: | :--- |
-| `NET-Tutos.UnitTests` | 182 | Roslyn, AI offline RAG, 101/101 EN translations, 161 quizzes, SQL, Arena, Redis, OTel, Kafka, SEO |
+| `NET-Tutos.UnitTests` | 185 | Roslyn, AI offline RAG, 101/101 EN translations, 161 quizzes, SQL, Arena, Redis, OTel/Prometheus histograms & alerts, `ArchitectureBoundaryTests`, SEO |
 | `NET-Tutos.IntegrationTests` | 76 | Isolated SQLite HTTP pipeline, OWASP Top 10:2025, MFA/CSP, mobile APIs, leaderboard privacy, judge security |
 | `NET-Tutos.CodeRunner.Tests` | 30 | `RoslynSemanticSandbox`, out-of-process worker pool, 16-way concurrency & infinite-loop kill |
 | `NET-Tutos.Catalog.Tests` | 17 | DDD value objects, bilingual sections, track estimator, certificate verification |
-| `NET-Tutos.Gamification.Tests` | 16 | XP/Streak domain rules, MassTransit consumers |
+| `NET-Tutos.Gamification.Tests` | 16 | XP/Streak domain rules, repository port, MassTransit consumers |
 | `NET-Tutos.AiTutor.Tests` | 16 | Big-O, compiler diagnostics, xUnit synthesis, interview rubric |
 | `NET-Tutos.Gateway.Tests` | 11 | YARP routing, distributed rate limits, Aspire, Tempo, Helm template checks |
 | `extensions/vscode-atus` (`node:test`) | 6 | `AtusClient`, SQL/quiz helpers, lesson sync, diagnostic mapper |
-| `tests/e2e` (Playwright) | 9 | Strict nonce CSP, navbar, login/reset, quiz grading, SQL, mobile viewport |
+| `tests/e2e` (Playwright) | 10 | Strict nonce CSP, navbar, login/reset, quiz grading, authenticated C#/SQL/leaderboard/metrics E2E, mobile viewport |
 | **`mobile-flutter` (`NET-Tutos-Mobile`)** | **39** | DTOs, VI/EN strings, Leitner/offline stores, SSE parser, widget & screen tests |
+
+**Measured Local Benchmarks (`http://127.0.0.1:5000`, 13-container Docker Compose, i5-12400F / 31.8 GB RAM):**
+- Gateway `/healthz`: **`886 RPS`** (p95 `17.5 ms`) • Web SSR `/?culture=en`: **`209 RPS`** (p95 `51.0 ms`) • Tutorials API: **`683 RPS`** (p95 `15.3 ms`)
+- SQL Sandbox: **`1,008 RPS`** (p95 `15.1 ms`) • Leaderboard API: **`482 RPS`** (p95 `21.2 ms`, **`9.9×` faster** after removing 5-way Cartesian `Include()`) • Prometheus `/metrics`: **`1,653 RPS`** (p95 `3.1 ms`)
+- Full breakdown & coverage table: [docs/TESTING_STRATEGY_AND_TEST_CASES.md](docs/TESTING_STRATEGY_AND_TEST_CASES.md).
 
 ```bash
 # Run all .NET tests (Release) + VS Code tests + Helm lint (if installed)
 ./scripts/nettutos.ps1 test
+# Measure live local stack throughput & p50/p95/p99 latency
+node scripts/bench-local.mjs --base-url http://127.0.0.1:5000
 ```
 
 ---

@@ -178,66 +178,84 @@ flowchart LR
 ```
 
 ### CI Quality Thresholds:
-- **Build Quality:** Zero compilation warnings treated as errors in Release mode.
-- **Test Pass Rate:** **100% Pass Rate required** (0 failed, 0 aborted).
-- **Code Coverage Target:** $\ge 80\%$ on application business services (`StreakService`, `GamificationService`, `ExamService`, `CodeExecutionService`, `AiTutorService`).
-- **Artifact Retention:** 14-day retention for test run logs and coverage summaries.
+- **Build Quality:** Zero compilation warnings/errors in Release mode.
+- **Test Pass Rate:** **100% Pass Rate required** (`406/406` ecosystem: `351` `.NET` + `6` VS Code + `10` Playwright E2E + `39` Flutter).
+- **Code Coverage Gate (CI Enforced):** Deduplicated line coverage **`>= 70%`** via `scripts/summarize-coverage.py --min-line-pct 70` across all `7/7` `.NET` test projects (`coverlet.collector 10.1.1`).
+- **Architecture Boundary Gate:** `ArchitectureBoundaryTests` enforces zero EF Core / Web / persistence leaks in `*.Domain` and `*.Application` projects and byte-level parity between Docker & Helm Grafana dashboards.
+- **Artifact Retention:** 14-day retention for test run logs, Cobertura XMLs, and coverage summaries.
 
 ---
 
-## 5. Local Developer Execution Guide
+## 5. Measured Code Coverage & Local MVP Benchmarks (`2026-12-27`, Phase 51)
 
-Developers can execute and debug the full **255-test** automated verification suite locally using standard .NET CLI and npm commands.
+### Deduplicated `.NET 10` Coverage (`7/7` test projects, `19` assemblies)
 
-### Run Web Unit & Integration Tests:
+| Assembly | Lines Covered / Total | Line % | Branches Covered / Total | Branch % |
+| :--- | :---: | :---: | :---: | :---: |
+| `NET-Tutos.AiTutor.API` | 0 / 209 | **0.0%** | 0 / 8 | 0.0% |
+| `NET-Tutos.AiTutor.Application` | 67 / 172 | **39.0%** | 0 / 0 | 0.0% |
+| `NET-Tutos.AiTutor.Domain` | 56 / 89 | **62.9%** | 38 / 73 | 52.1% |
+| `NET-Tutos.AiTutor.Infrastructure` | 161 / 449 | **35.9%** | 51 / 283 | 18.0% |
+| `NET-Tutos.BuildingBlocks.Common` | 699 / 850 | **82.2%** | 213 / 328 | 64.9% |
+| `NET-Tutos.BuildingBlocks.EventBus` | 185 / 240 | **77.1%** | 32 / 60 | 53.3% |
+| `NET-Tutos.Catalog.Application` | 56 / 74 | **75.7%** | 0 / 0 | 0.0% |
+| `NET-Tutos.Catalog.Domain` | 51 / 57 | **89.5%** | 23 / 28 | 82.1% |
+| `NET-Tutos.Catalog.Infrastructure` | 110 / 110 | **100.0%** | 27 / 38 | 71.1% |
+| `NET-Tutos.CodeRunner.API` | 0 / 111 | **0.0%** | 0 / 8 | 0.0% |
+| `NET-Tutos.CodeRunner.Application` | 25 / 42 | **59.5%** | 0 / 0 | 0.0% |
+| `NET-Tutos.CodeRunner.Domain` | 51 / 95 | **53.7%** | 7 / 30 | 23.3% |
+| `NET-Tutos.CodeRunner.Infrastructure` | 300 / 415 | **72.3%** | 152 / 220 | 69.1% |
+| `NET-Tutos.Gamification.API` | 0 / 203 | **0.0%** | 0 / 34 | 0.0% |
+| `NET-Tutos.Gamification.Application` | 160 / 248 | **64.5%** | 18 / 46 | 39.1% |
+| `NET-Tutos.Gamification.Domain` | 43 / 97 | **44.3%** | 14 / 36 | 38.9% |
+| `NET-Tutos.Gamification.Infrastructure` | 111 / 125 | **88.8%** | 4 / 4 | 100.0% |
+| `NET-Tutos.YarpGateway` | 211 / 270 | **78.1%** | 22 / 68 | 32.4% |
+| `web` | 33,900 / 42,336 | **80.1%** | 5,172 / 13,300 | 38.9% |
+| **TOTAL (deduped)** | **36,186 / 46,192** | **78.3%** | **5,773 / 14,564** | **39.6%** |
+
+*(Generated via `python scripts/summarize-coverage.py --results-dir ./TestResults`. Minimal API host projects `*.API` currently report `0.0%` because they are tested at the service/handler layer rather than via separate `WebApplicationFactory` hosts.)*
+
+### Live 13-Container Docker MVP Benchmark (`http://127.0.0.1:5000` via YARP)
+
+Measured on **12 vCPU (12th Gen Intel Core i5-12400F), 31.8 GB RAM, Node v22.14.0** using `node scripts/bench-local.mjs`:
+
+| Scenario | Req (Conc) | Warmup (ms) | RPS | Error % | p50 (ms) | p95 (ms) | p99 (ms) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Gateway `/healthz` | 40 (8) | 51.47 | **885.76** | 0% | 5.59 | **17.53** | 19.40 |
+| Web SSR `/?culture=en` | 40 (8) | 31.88 | **209.36** | 0% | 27.01 | **51.02** | 52.65 |
+| API `/api/mobile/tutorials?culture=en` | 40 (8) | 47.95 | **682.60** | 0% | 10.38 | **15.28** | 16.95 |
+| SQL Sandbox `/api/sql/execute` | 40 (8) | 44.80 | **1,008.11** | 0% | 6.63 | **15.05** | 16.01 |
+| Roslyn Runner `/Playground/Execute` *(Redis cached)* | 12 (4) | 34.68 | **680.09** | 0% | 5.04 | **8.35** | 8.35 |
+| API `/api/leaderboard?limit=10` *(post-fix)* | 40 (8) | 103.10 | **481.50** | 0% | 14.26 | **21.22** | 23.27 |
+| Prometheus `/metrics` | 20 (4) | 3.77 | **1,652.59** | 0% | 2.02 | **3.13** | 3.47 |
+
+- **Benchmark-driven fix (`LeaderboardService.cs`):** Replacing the 5-way Cartesian `.Include()` query with SQL projection + single badge lookup boosted `/api/leaderboard?limit=10` from **`48.42 RPS` (`p50 152.96 ms`, `p95 198.22 ms`, `p99 203.88 ms`) → `481.50 RPS` (`p50 14.26 ms`, `p95 21.22 ms`, `p99 23.27 ms`) — `9.9×` throughput, `-89.3%` p95 latency**.
+- **Strangler Fig fallback verified live:** Stopping `nettutos-catalog` left `GET http://127.0.0.1:5000/api/mobile/tutorials?culture=en` serving **`HTTP 200`** (`23,807 bytes`) seamlessly.
+- **Observability verified live:** Prometheus `7/7` targets `UP`, `5/5` alert rules `health=ok`, Redis L1/L2 cache hit ratio **`84.62%`**, Grafana `nettutos-overview` (`12` panels), Tempo OTLP trace tags populated (`correlation.id`, `68,681` bytes inspected).
+
+---
+
+## 6. Local Developer Execution Guide
+
+Developers can run and measure the full **406-test** ecosystem (`351` `.NET` + `6` VS Code + `10` Playwright E2E + `39` Flutter in `NET-Tutos-Mobile`) locally:
+
+### Run All `.NET 10` Tests with Deduplicated Coverage:
 ```powershell
-# Web BFF unit tests (123 tests)
-dotnet test tests/NET-Tutos.UnitTests/NET-Tutos.UnitTests.csproj --verbosity normal
-
-# HTTP Integration Pipeline tests (/metrics, /api/scaleout/diagnostics, /api/telemetry/otlp, /sql-playground, /api/sql/*, /api/v1/ide/*, /api/search/knowledge, /api/search/embeddings/*, /api/mobile/atus/*, /api/mobile/flashcards/review/batch, /Admin/FreezeOverview, /api/admin/system/health-matrix, Persistent Arena, Stage Lock, Responsive UI, Whiteboard, TTS, OAuth, SEO) (42 tests)
-dotnet test tests/NET-Tutos.IntegrationTests/NET-Tutos.IntegrationTests.csproj --verbosity normal
-
-# Mobile Core & Offline Sync Unit tests (Leitner scheduler, offline store batch sync, Atus SSE parser, voice rubric & Neural TTS cache) (12 tests)
-dotnet test tests/NET-Tutos.Mobile.Tests/NET-Tutos.Mobile.Tests.csproj --verbosity normal
+./scripts/nettutos.ps1 test
+# Or collect full Cobertura XML + summary:
+dotnet test NET-Tutos.slnx --configuration Release --collect:"XPlat Code Coverage" --results-directory ./TestResults
+python scripts/summarize-coverage.py --results-dir ./TestResults --min-line-pct 70
 ```
 
-### Run Gateway & Microservice Tests:
+### Run Local Benchmark & Playwright E2E Against Docker Compose (`:5000`):
 ```powershell
-# YARP API Gateway, rate limits, OTLP, Tempo & Aspire/Helm validation tests (11 tests)
-dotnet test tests/NET-Tutos.Gateway.Tests/NET-Tutos.Gateway.Tests.csproj
-
-# CodeRunner microservice tests (13 tests)
-dotnet test tests/NET-Tutos.CodeRunner.Tests/NET-Tutos.CodeRunner.Tests.csproj
-
-# Gamification microservice tests (16 tests)
-dotnet test tests/NET-Tutos.Gamification.Tests/NET-Tutos.Gamification.Tests.csproj
-
-# AiTutor microservice tests (16 tests)
-dotnet test tests/NET-Tutos.AiTutor.Tests/NET-Tutos.AiTutor.Tests.csproj
-
-# Catalog microservice tests (17 tests)
-dotnet test tests/NET-Tutos.Catalog.Tests/NET-Tutos.Catalog.Tests.csproj
+docker compose up -d --build
+node scripts/bench-local.mjs --base-url http://127.0.0.1:5000 --concurrency 8 --requests 40 --runner-requests 12
+Push-Location tests/e2e; $env:BASE_URL = "http://127.0.0.1:5000"; npx playwright test; Pop-Location
 ```
 
 ### Run VS Code Extension TypeScript Tests:
 ```powershell
 npm --prefix extensions/vscode-atus run lint
-npm --prefix extensions/vscode-atus test   # 5 tests (AtusClient & reviewMapper)
-```
-
-### Run All Automated Tests with Code Coverage:
-```powershell
-dotnet test tests/NET-Tutos.Gamification.Tests/NET-Tutos.Gamification.Tests.csproj --collect:"XPlat Code Coverage"
-dotnet test tests/NET-Tutos.CodeRunner.Tests/NET-Tutos.CodeRunner.Tests.csproj --collect:"XPlat Code Coverage"
-dotnet test tests/NET-Tutos.UnitTests/NET-Tutos.UnitTests.csproj --collect:"XPlat Code Coverage"
-dotnet test tests/NET-Tutos.IntegrationTests/NET-Tutos.IntegrationTests.csproj --collect:"XPlat Code Coverage"
-```
-
-### Filter Tests by Trait or Name:
-```powershell
-# Run only security-related execution sandbox tests
-dotnet test tests/NET-Tutos.UnitTests/NET-Tutos.UnitTests.csproj --filter "FullyQualifiedName~Security"
-
-# Run only streak calculation tests
-dotnet test tests/NET-Tutos.UnitTests/NET-Tutos.UnitTests.csproj --filter "FullyQualifiedName~StreakServiceTests"
+npm --prefix extensions/vscode-atus test   # 6 tests (AtusClient & reviewMapper)
 ```

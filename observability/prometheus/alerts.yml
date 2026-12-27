@@ -14,7 +14,7 @@ groups:
       - alert: NetTutosHighHttpErrorRate
         expr: |
           (
-            sum by (service) (rate(nettutos_web_http_requests_total{status=~"5.."}[5m]))
+            sum by (service) (rate(nettutos_web_http_requests_total{status="5xx"}[5m]))
             /
             clamp_min(sum by (service) (rate(nettutos_web_http_requests_total[5m])), 0.001)
           ) > 0.05
@@ -25,14 +25,28 @@ groups:
           summary: "Elevated HTTP 5xx error rate on {{ $labels.service }}"
           description: "5xx responses exceeded 5% of total traffic over the last 5 minutes."
 
-      - alert: NetTutosHighAvgLatency
-        expr: nettutos_web_http_avg_latency_ms > 1500
+      - alert: NetTutosServiceHighErrorRate
+        expr: |
+          (
+            sum by (service) (rate(nettutos_service_requests_total{status="5xx"}[5m]))
+            /
+            clamp_min(sum by (service) (rate(nettutos_service_requests_total[5m])), 0.001)
+          ) > 0.05
         for: 5m
         labels:
           severity: warning
         annotations:
-          summary: "High average HTTP latency on Web BFF"
-          description: "Average HTTP latency exceeded 1500ms for 5 minutes."
+          summary: "Elevated 5xx error rate on microservice {{ $labels.service }}"
+          description: "5xx responses exceeded 5% of total requests on {{ $labels.service }} over the last 5 minutes."
+
+      - alert: NetTutosHighP95Latency
+        expr: histogram_quantile(0.95, sum by (le, service) (rate(nettutos_web_http_duration_ms_bucket[5m]))) > 1500
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High p95 HTTP latency on {{ $labels.service }}"
+          description: "p95 HTTP latency exceeded 1500ms over the last 5 minutes."
 
       - alert: NetTutosKafkaConsumerLagHigh
         expr: nettutos_kafka_consumer_total_lag_messages > 1000

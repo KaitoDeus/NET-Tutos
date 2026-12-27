@@ -1,10 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using NET_Tutos.Gamification.Application.Common.Interfaces;
 using NET_Tutos.Gamification.Domain.Entities;
 
 namespace NET_Tutos.Gamification.Infrastructure.Data;
 
-public class GamificationDbContext : DbContext, IGamificationDbContext
+public class GamificationDbContext : DbContext
 {
     public GamificationDbContext(DbContextOptions<GamificationDbContext> options) : base(options)
     {
