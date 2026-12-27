@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (theme === 'dark') {
                 themeIcon.className = 'bi bi-sun-fill text-warning';
             } else {
-                themeIcon.className = 'bi bi-moon-stars-fill text-secondary';
+                themeIcon.className = 'bi bi-moon-stars-fill';
             }
         }
 
@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (theme === 'dark') {
                 icon.className = 'bi bi-sun-fill text-warning mobile-theme-icon';
             } else {
-                icon.className = 'bi bi-moon-stars-fill text-secondary mobile-theme-icon';
+                icon.className = 'bi bi-moon-stars-fill mobile-theme-icon';
             }
         });
     }

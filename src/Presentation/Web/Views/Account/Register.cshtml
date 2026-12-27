@@ -34,7 +34,7 @@
 
                     <!-- Register Header -->
                     <div class="text-center mb-4">
-                        <h3 class="fw-bold mb-0">@(isEn ? "Create Account" : "Đăng Ký Tài Khoản")</h3>
+                        <h1 class="h3 fw-bold mb-0">@(isEn ? "Create Account" : "Đăng Ký Tài Khoản")</h1>
                     </div>
 
                     <!-- Register Form -->
@@ -51,7 +51,7 @@
                             <label asp-for="FullName" class="form-label fw-semibold small">@(isEn ? "Full Name" : "Họ và tên")</label>
                             <div class="input-group input-group-auth">
                                 <span class="input-group-text"><i class="bi bi-person"></i></span>
-                                <input asp-for="FullName" class="form-control" placeholder="@(isEn ? "Nguyen Van An" : "Nguyễn Văn An")" autofocus autocomplete="name" />
+                                <input asp-for="FullName" class="form-control" placeholder="@(isEn ? "Alex Johnson" : "Nguyễn Văn An")" autofocus autocomplete="name" />
                             </div>
                             <span asp-validation-for="FullName" class="text-danger small"></span>
                         </div>

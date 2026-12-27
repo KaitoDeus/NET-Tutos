@@ -136,9 +136,16 @@
                 }
                 else
                 {
-                <!-- Markdown Content Rendered to HTML -->
+                <!-- Markdown Content Rendered to HTML (demote embedded H1 to H2 to preserve a single page H1) -->
                 <div class="markdown-body">
-                    @Html.Raw(Model.RenderedHtmlContent)
+                    @{
+                        var bodyHtml = System.Text.RegularExpressions.Regex.Replace(
+                            Model.RenderedHtmlContent ?? string.Empty,
+                            @"<(/?)h1(\b[^>]*)>",
+                            "<$1h2$2>",
+                            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                    }
+                    @Html.Raw(bodyHtml)
                 </div>
 
                 <!-- Interactive Quiz Section for this Lesson -->
@@ -162,7 +169,7 @@
                                 <div class="accordion-item border rounded-3 mb-3 overflow-hidden">
                                     <h2 class="accordion-header" id="heading_@q.Id">
                                         <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapse_@q.Id" aria-expanded="false" aria-controls="collapse_@q.Id">
-                                            <span class="badge bg-primary me-2">@(isEn ? $"Question {i + 1}" : $"Câu {i + 1}")</span> @q.GetQuestionText(isEn)
+                                            <span class="badge bg-primary me-2">@(isEn ? $"Question {i + 1}" : $"Câu {i + 1}")</span> @Html.Raw(NET_Tutos.Services.LocalizationHelper.FormatInlineCode(q.GetQuestionText(isEn)))
                                         </button>
                                     </h2>
                                     <div id="collapse_@q.Id" class="accordion-collapse collapse" aria-labelledby="heading_@q.Id" data-bs-parent="#quizAccordion">

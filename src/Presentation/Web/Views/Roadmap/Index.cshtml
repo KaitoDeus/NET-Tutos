@@ -45,7 +45,7 @@
                             <div class="card border-0 shadow-sm rounded-4 p-4 bg-body card-hover">
                                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
                                     <div class="d-flex flex-wrap align-items-center gap-2">
-                                        <span class="badge bg-@step.BadgeColor px-3 py-1.5 rounded-pill">
+                                        <span class="badge bg-@step.BadgeColor-subtle text-@step.BadgeColor-emphasis border border-@step.BadgeColor-subtle px-3 py-1.5 rounded-pill">
                                             @(isEn ? $"Phase {step.StepNumber} - {LocalizationHelper.GetDifficultyName(step.Level, isEn)}" : $"Giai đoạn {step.StepNumber} - {step.Level}")
                                         </span>
                                         @if (step.TotalLessonsCount > 0)
@@ -117,7 +117,7 @@
                                                     }
                                                     <span class="fw-medium text-truncate">@tut.GetTitle(isEn)</span>
                                                 </div>
-                                                <span class="badge bg-light text-secondary border small text-nowrap flex-shrink-0">
+                                                <span class="badge bg-body-tertiary text-body-secondary border small text-nowrap flex-shrink-0">
                                                     ~@tut.EstimatedReadingMinutes @(isEn ? "mins" : "phút")
                                                 </span>
                                             </a>
@@ -135,7 +135,7 @@
                 <i class="bi bi-award text-warning display-4 mb-3 d-block"></i>
                 <h3 class="fw-bold mb-2">@(isEn ? "Complete the Entire Roadmap" : "Hoàn Thành Toàn Bộ Lộ Trình")</h3>
                 <p class="text-muted mb-4 mx-auto" style="max-width: 600px;">
-                    @(isEn ? "After completing all 4 phases, you master the core foundation and practical architecture of a .NET Backend Developer. Test your knowledge in our comprehensive quizzes!" : "Sau khi đi hết 4 giai đoạn, bạn đã nắm vững toàn bộ kiến thức cốt lõi và kiến trúc thực tế của một Backend Developer chuyên về .NET. Hãy thử sức ngay với các bài trắc nghiệm tổng hợp!")
+                    @(isEn ? "After completing all 8 phases, you master the core foundation and practical architecture of a .NET Backend Developer. Test your knowledge in our comprehensive quizzes!" : "Sau khi đi hết 8 giai đoạn, bạn đã nắm vững toàn bộ kiến thức cốt lõi và kiến trúc thực tế của một Backend Developer chuyên về .NET. Hãy thử sức ngay với các bài trắc nghiệm tổng hợp!")
                 </p>
                 <div class="d-flex flex-wrap justify-content-center gap-2">
                     <a asp-controller="Quiz" asp-action="Take" class="btn btn-success px-4 py-2 fw-semibold">

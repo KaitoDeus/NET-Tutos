@@ -18,7 +18,7 @@
                 <span class="badge bg-primary text-white rounded-pill px-3 py-1.5 fw-semibold">
                     <i class="bi bi-lightning-charge-fill me-1"></i> @(isEn ? "INTERVIEW MASTERY" : "CHINH PHỤC PHỎNG VẤN")
                 </span>
-                <span class="badge bg-warning bg-opacity-20 text-dark border border-warning border-opacity-30 rounded-pill px-3 py-1.5 fw-semibold">
+                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3 py-1.5 fw-semibold">
                     <i class="bi bi-clock-history me-1"></i> Spaced Repetition (Leitner)
                 </span>
             </div>
@@ -54,7 +54,7 @@
         <div class="col-6 col-lg-3">
             <div class="card border rounded-4 p-3 h-100 shadow-xs bg-body transition-hover">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-circle bg-warning bg-opacity-15 text-warning fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
+                    <div class="rounded-circle bg-warning-subtle text-warning-emphasis fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
                         <i class="bi bi-bell-fill fs-4"></i>
                     </div>
                     <div>
@@ -67,7 +67,7 @@
         <div class="col-6 col-lg-3">
             <div class="card border rounded-4 p-3 h-100 shadow-xs bg-body transition-hover">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-circle bg-success bg-opacity-15 text-success fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
+                    <div class="rounded-circle bg-success-subtle text-success-emphasis fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
                         <i class="bi bi-check-circle-fill fs-4"></i>
                     </div>
                     <div>
@@ -80,7 +80,7 @@
         <div class="col-6 col-lg-3">
             <div class="card border rounded-4 p-3 h-100 shadow-xs bg-body transition-hover">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-circle bg-primary bg-opacity-15 text-primary fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
+                    <div class="rounded-circle bg-primary-subtle text-primary-emphasis fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
                         <i class="bi bi-collection-fill fs-4"></i>
                     </div>
                     <div>
@@ -93,7 +93,7 @@
         <div class="col-6 col-lg-3">
             <div class="card border rounded-4 p-3 h-100 shadow-xs bg-body transition-hover">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-circle bg-danger bg-opacity-15 text-danger fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
+                    <div class="rounded-circle bg-danger-subtle text-danger-emphasis fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
                         <i class="bi bi-fire fs-4"></i>
                     </div>
                     <div>
@@ -199,8 +199,8 @@
                 @if (activeDiff.HasValue) { <input type="hidden" name="difficulty" value="@activeDiff.Value" /> }
                 <div class="input-group input-group-sm">
                     <input type="text" name="search" class="form-control rounded-start-pill" placeholder="@(isEn ? "Search questions..." : "Tìm kiếm câu hỏi...")" value="@Model.SearchQuery" />
-                    <button class="btn btn-primary rounded-end-pill px-3" type="submit">
-                        <i class="bi bi-search"></i>
+                    <button class="btn btn-primary rounded-end-pill px-3" type="submit" aria-label="@(isEn ? "Search interview questions" : "Tìm câu hỏi phỏng vấn")" title="@(isEn ? "Search" : "Tìm kiếm")">
+                        <i class="bi bi-search" aria-hidden="true"></i>
                     </button>
                 </div>
             </form>
@@ -215,9 +215,19 @@
             </a>
             @foreach (FlashcardTopic t in Enum.GetValues<FlashcardTopic>())
             {
+                var topicLabel = t switch
+                {
+                    FlashcardTopic.CSharpCore => isEn ? "C# Core" : "C# Cốt Lõi",
+                    FlashcardTopic.OopDesignPatterns => isEn ? "OOP & Patterns" : "OOP & Mẫu Thiết Kế",
+                    FlashcardTopic.AsyncConcurrency => isEn ? "Async & Concurrency" : "Async & Đa Luồng",
+                    FlashcardTopic.EfCoreDatabase => isEn ? "EF Core & SQL" : "EF Core & CSDL",
+                    FlashcardTopic.AspNetCoreWebAPI => "ASP.NET Core Web API",
+                    FlashcardTopic.ArchitectureCloud => isEn ? "Architecture & Cloud" : "Kiến Trúc & Cloud",
+                    _ => System.Text.RegularExpressions.Regex.Replace(t.ToString(), "([a-z])([A-Z])", "$1 $2")
+                };
                 <a asp-action="Index" asp-route-topic="@t" asp-route-difficulty="@activeDiff" asp-route-search="@Model.SearchQuery"
                    class="badge rounded-pill text-decoration-none px-3 py-1.5 @(activeTopic == t ? "bg-primary text-white" : "bg-body-secondary text-body-secondary")">
-                    @t
+                    @topicLabel
                 </a>
             }
 
@@ -253,13 +263,13 @@
                                     <span class="badge bg-@card.TopicBadgeClass bg-opacity-10 text-@card.TopicBadgeClass rounded-pill px-2.5 py-1 small fw-semibold">
                                         <i class="bi @card.TopicIconClass me-1"></i>@card.TopicName
                                     </span>
-                                    <span class="badge bg-@card.DifficultyBadgeClass bg-opacity-15 text-@card.DifficultyBadgeClass rounded-pill px-2 py-0.5 small">
+                                    <span class="badge bg-@card.DifficultyBadgeClass-subtle text-@card.DifficultyBadgeClass-emphasis border border-@card.DifficultyBadgeClass-subtle rounded-pill px-2 py-0.5 small">
                                         @card.DifficultyName
                                     </span>
                                 </div>
                                 <h6 class="fw-bold mb-2 text-body-emphasis" style="line-height: 1.5; min-height: 52px;">
                                     <a asp-action="QuestionDetail" asp-route-slug="@card.Slug" class="text-decoration-none text-body-emphasis hover-primary">
-                                        @card.Question
+                                        @Html.Raw(NET_Tutos.Services.LocalizationHelper.FormatInlineCode(card.Question))
                                     </a>
                                 </h6>
                                 @if (!string.IsNullOrEmpty(card.QuickHint))

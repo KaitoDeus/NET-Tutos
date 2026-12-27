@@ -74,6 +74,13 @@ public class HomeController : Controller
         return View();
     }
 
+    [HttpGet("/Home/Privacy")]
+    [HttpGet("/Privacy")]
+    public IActionResult Privacy()
+    {
+        return View();
+    }
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

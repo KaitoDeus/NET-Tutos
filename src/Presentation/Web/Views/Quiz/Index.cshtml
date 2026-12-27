@@ -31,7 +31,7 @@
                 <div class="fs-1 text-info mb-3"><i class="bi bi-layers-half"></i></div>
                 <h4 class="fw-bold mb-2">@(isEn ? "2. OOP & Advanced LINQ" : "OOP & LINQ Nâng cao")</h4>
                 <p class="text-muted small mb-4">@(isEn ? "Challenge yourself with the 4 OOP pillars, Interfaces, Generics, LINQ queries, and Async/Await." : "Thử thách về 4 trụ cột OOP, Interface, Generics, LINQ queries và Task Async/Await.")</p>
-                <a asp-action="Take" asp-route-level="Intermediate" class="btn btn-outline-info mt-auto rounded-pill fw-semibold">
+                <a asp-action="Take" asp-route-level="Intermediate" class="btn btn-primary mt-auto rounded-2 fw-semibold">
                     <i class="bi bi-play-circle me-1"></i> @(isEn ? "Start Quiz" : "Bắt đầu làm bài")
                 </a>
             </div>
@@ -42,7 +42,7 @@
                 <div class="fs-1 text-primary mb-3"><i class="bi bi-globe2"></i></div>
                 <h4 class="fw-bold mb-2">@(isEn ? "3. ASP.NET Core & EF Core" : "ASP.NET Core & EF Core")</h4>
                 <p class="text-muted small mb-4">@(isEn ? "Questions covering Middleware, Controllers, REST APIs, DI Lifetimes, and SOLID principles." : "Câu hỏi về Middleware, Controller, REST API, DI Lifetimes và SOLID principles.")</p>
-                <a asp-action="Take" asp-route-level="Advanced" class="btn btn-outline-primary mt-auto rounded-pill fw-semibold">
+                <a asp-action="Take" asp-route-level="Advanced" class="btn btn-outline-secondary mt-auto rounded-2 fw-semibold">
                     <i class="bi bi-play-circle me-1"></i> @(isEn ? "Start Quiz" : "Bắt đầu làm bài")
                 </a>
             </div>
@@ -62,7 +62,7 @@
                             <h5 class="fw-bold mb-0 text-@cat.BadgeColor min-w-0">
                                 <i class="bi @cat.IconClass me-2"></i>@cat.GetTitle(isEn)
                             </h5>
-                            <span class="badge bg-@cat.BadgeColor text-nowrap flex-shrink-0">@LocalizationHelper.GetDifficultyName(cat.Level, isEn)</span>
+                            <span class="badge bg-@cat.BadgeColor-subtle text-@cat.BadgeColor-emphasis border border-@cat.BadgeColor-subtle text-nowrap flex-shrink-0">@LocalizationHelper.GetDifficultyName(cat.Level, isEn)</span>
                         </div>
                         <div class="list-group list-group-flush small">
                             @foreach (var tut in cat.Tutorials)

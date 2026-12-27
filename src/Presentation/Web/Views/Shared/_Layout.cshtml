@@ -463,7 +463,7 @@
                     <div class="d-flex align-items-center my-2 my-xl-0 me-xl-2 w-100 w-xl-auto">
                         <form class="d-flex w-100" asp-controller="Tutorials" asp-action="Index" method="get">
                             <div class="input-group input-group-sm search-group w-100">
-                                <input class="form-control" type="search" name="search" placeholder="@(isEn ? "Search lessons..." : "Tìm bài học...")" aria-label="Search" value="@Context.Request.Query["search"]" data-lang-placeholder="search_placeholder">
+                                <input class="form-control" type="search" name="search" placeholder="@(isEn ? "Search..." : "Tìm bài...")" aria-label="@(isEn ? "Search lessons" : "Tìm bài học")" value="@Context.Request.Query["search"]" data-lang-placeholder="search_placeholder">
                                 <button class="btn btn-outline-primary" type="submit" aria-label="@(isEn ? "Search" : "Tìm kiếm")" title="@(isEn ? "Search" : "Tìm kiếm")">
                                     <i class="bi bi-search"></i>
                                 </button>

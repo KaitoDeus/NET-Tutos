@@ -188,13 +188,18 @@ flowchart LR
 - **Live 13-Container MVP & Real Benchmarks**: Booted full Docker Compose stack (`13/13` containers, `8/8` health endpoints `200`, `7/7` Prometheus targets `UP`, `5/5` rules `health=ok`, Tempo OTLP traces with `correlation.id`, Redis hit ratio **`84.62%`**, Strangler Fig `Catalog`-down fallback `HTTP 200`). Caught & fixed: missing `nettutos_gamification_db` (`scripts/postgres/init-databases.sql`), `YarpGateway` `Server: Kestrel` leak, `Register.cshtml` `6 → 8` char label, empty `GEMINI_API_KEY` Compose warning, and `LeaderboardService` 5-way Cartesian `Include()` (**`48.42 → 481.50 RPS`**, p95 **`198.22 → 21.22 ms`**).
 - **E2E Expansion**: Added `tests/e2e/tests/mvp-authenticated.spec.ts` (full Register → Tutorial → Roslyn C# → SQL → Leaderboard privacy → Prometheus histogram check; **`10/10`** Playwright tests).
 
+### Wave 25 — Phase 52 Full-Site `/browser` + `/impeccable` Audit & P0/P1 Remediation (`2026-12-27`)
+- Audited **26 live routes** on `http://localhost:5000` (Light & Dark, `1440`/`1200`/`390px`) using the `browser` subagent and `docs/DESIGN.md` / `impeccable` rules.
+- Fixed P0/P1 defects: restored missing `HomeController.Privacy()` (`/Home/Privacy` & `/Privacy` `404 → 200`), fixed invalid Bootstrap `bg-opacity-15`/`bg-opacity-20` opaque blobs site-wide, fixed `#themeToggleBtn` hover/focus/active icon contrast, normalized single `<h1>` across `Privacy`, `Register`, `ForgotPassword`, `ResetPassword`, `Interview/Study`, and `Tutorials/Details`, fixed `form-select` `62px` double-chevron wrapping, prevented `1200px` VI navbar clipping (`#themeToggleBtn` right edge `1186.5px`), fixed `.reply-card` `390px` mobile overflow, added EN translations for Challenges `#6–#14` + Activity feed, eliminated raw backticks in `Interview/Index`, lesson quizzes, and `Challenges` `#10–#13`, humanized `FlashcardTopic` chips + search `aria-label`, fixed `Quiz` Dark mode contrast, updated stale `25 Lessons`/`4-Phase` copy, removed `Admin/FreezeOverview` inline gradient, flushed `Home` iframe embed, and committed `GamificationServiceTests.cs` to fix `ce921b2` `.NET CI`.
+- Verified `0` build warnings/errors, **`16/16`** `Gamification.Tests`, **`185/185`** `UnitTests`, **`10/10`** live Playwright E2E, and `11/11` browser/computed-style checks (including `/Roadmap` Dark mode `rgb(9,9,11)` body / `rgb(18,18,21)` navbar / `rgb(255,255,255)` headings before & after reload).
+
 ---
 
-## 4. Verified Project Snapshot (as of `2026-12-27`, Phase 51)
+## 4. Verified Project Snapshot (as of `2026-12-27`, Phase 52)
 
 | Metric | Verified Value | Source |
 | :--- | :--- | :--- |
-| Total Git Commits | **239** (`2026-09-29` → `2026-12-27`) | `git rev-list --count HEAD` |
+| Total Git Commits | **240** (`2026-09-29` → `2026-12-27`) | `git rev-list --count HEAD` |
 | Solution Projects | **29** across 6 folders (`00..05`) + **`mobile-flutter/`** submodule (`KaitoDeus/NET-Tutos-Mobile`) | `NET-Tutos.slnx`, `.gitmodules` |
 | Docker Compose Services | **13** (`postgres`, `redis`, `rabbitmq`, `kafka`, `coderunner`, `gamification`, `aitutor`, `catalog`, `web`, `gateway`, `prometheus`, `grafana`, `tempo`) | `docker-compose.yml` |
 | Helm Templates | **5** (`_helpers.tpl`, `infrastructure.yaml`, `microservices.yaml`, `observability.yaml`, `cert-manager.yaml`) + `dashboards/nettutos-observability.json` | `deploy/helm/nettutos/` |

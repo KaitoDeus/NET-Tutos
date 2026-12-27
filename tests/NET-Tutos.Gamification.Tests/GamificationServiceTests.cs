@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using NET_Tutos.Gamification.Application.Services;
 using NET_Tutos.Gamification.Infrastructure.Consumers;
 using NET_Tutos.Gamification.Infrastructure.Data;
+using NET_Tutos.Gamification.Infrastructure.Persistence;
 using Xunit;
 
 namespace NET_Tutos.Gamification.Tests;
@@ -26,7 +27,7 @@ public class GamificationServiceTests
     {
         // Arrange
         using var context = CreateInMemoryContext();
-        var service = new GamificationService(context, NullLogger<GamificationService>.Instance);
+        var service = new GamificationService(new EfGamificationRepository(context), NullLogger<GamificationService>.Instance);
         var userId = "user-101";
 
         // Act
@@ -49,7 +50,7 @@ public class GamificationServiceTests
     {
         // Arrange
         using var context = CreateInMemoryContext();
-        var service = new GamificationService(context, NullLogger<GamificationService>.Instance);
+        var service = new GamificationService(new EfGamificationRepository(context), NullLogger<GamificationService>.Instance);
         var userId = "user-102";
 
         // Act 1: First check-in
@@ -69,7 +70,7 @@ public class GamificationServiceTests
     {
         // Arrange
         using var context = CreateInMemoryContext();
-        var service = new GamificationService(context, NullLogger<GamificationService>.Instance);
+        var service = new GamificationService(new EfGamificationRepository(context), NullLogger<GamificationService>.Instance);
         var userId = "user-103";
 
         // Act
@@ -91,7 +92,7 @@ public class GamificationServiceTests
     {
         // Arrange
         using var context = CreateInMemoryContext();
-        var service = new GamificationService(context, NullLogger<GamificationService>.Instance);
+        var service = new GamificationService(new EfGamificationRepository(context), NullLogger<GamificationService>.Instance);
 
         // Act
         var badges = await service.GetBadgesAsync();
@@ -107,7 +108,7 @@ public class GamificationServiceTests
     {
         // Arrange
         using var context = CreateInMemoryContext();
-        var service = new GamificationService(context, NullLogger<GamificationService>.Instance);
+        var service = new GamificationService(new EfGamificationRepository(context), NullLogger<GamificationService>.Instance);
 
         await service.AwardXpAsync("user-a", 100, "test");
         await service.AwardXpAsync("user-b", 500, "test");
@@ -136,7 +137,7 @@ public class GamificationServiceTests
     {
         // Arrange
         using var context = CreateInMemoryContext();
-        var service = new GamificationService(context, NullLogger<GamificationService>.Instance);
+        var service = new GamificationService(new EfGamificationRepository(context), NullLogger<GamificationService>.Instance);
         var consumer = new ChallengeSolvedConsumer(
             service, context, NullLogger<ChallengeSolvedConsumer>.Instance);
 
@@ -157,7 +158,7 @@ public class GamificationServiceTests
     {
         // Arrange
         using var context = CreateInMemoryContext();
-        var service = new GamificationService(context, NullLogger<GamificationService>.Instance);
+        var service = new GamificationService(new EfGamificationRepository(context), NullLogger<GamificationService>.Instance);
         var consumer = new LessonCompletedConsumer(
             service, NullLogger<LessonCompletedConsumer>.Instance);
 

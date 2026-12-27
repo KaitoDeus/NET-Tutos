@@ -112,7 +112,7 @@
                             </h5>
 
                             <p class="text-body-secondary small mb-3" style="line-height: 1.6;">
-                                @challenge.GetChallengeShortDesc(isEn)
+                                @Html.Raw(NET_Tutos.Services.LocalizationHelper.FormatInlineCode(challenge.GetChallengeShortDesc(isEn)))
                             </p>
                         </div>
 

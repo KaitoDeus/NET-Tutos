@@ -1078,6 +1078,60 @@ Write a method `Fibonacci(int n)` returning the $n$-th Fibonacci number.
 #### Example 2:
 - **Input**: `n = 10`
 - **Output**: `55`"
+        ),
+        ["two-sum-chi-so"] = (
+            "6. Two Sum (Find Index Pair Matching Target)",
+            "Use a Dictionary<int, int> to locate two distinct indices whose values sum to target in O(n) time.",
+            @"### Problem Statement
+Write a method `TwoSum(int[] nums, int target)` returning the indices `[i, j]` (`i < j`) of two numbers that add up to `target`."
+        ),
+        ["kiem-tra-chuoi-palindrome"] = (
+            "7. Palindrome Check (Two Pointers)",
+            "Check whether a string reads the same forward and backward while ignoring case and non-alphanumeric characters.",
+            @"### Problem Statement
+Write a method `IsPalindrome(string s)` using two pointers to verify if `s` is a palindrome."
+        ),
+        ["dem-tan-suat-tu-dictionary"] = (
+            "8. Word Frequency Counter (Dictionary)",
+            "Normalize text and count distinct word occurrences in O(n) using Dictionary<string, int>.",
+            @"### Problem Statement
+Write a method returning the most frequent word or frequency map from the input text."
+        ),
+        ["tim-phan-tu-lon-thu-hai"] = (
+            "9. Find Second Largest Distinct Element",
+            "Track the largest and second-largest distinct integers in a single O(n) pass with O(1) extra space.",
+            @"### Problem Statement
+Write a method returning the second largest distinct integer in the array without sorting."
+        ),
+        ["valid-parentheses-stack"] = (
+            "10. Valid Parentheses (Stack)",
+            "Validate balanced brackets `()`, `[]`, and `{}` using `Stack<char>`.",
+            @"### Problem Statement
+Write a method `IsValid(string s)` returning `true` when every opening bracket is closed in the correct order."
+        ),
+        ["span-csv-sum-zero-alloc"] = (
+            "11. Zero-Allocation CSV Sum (ReadOnlySpan<char>)",
+            "Sum comma-separated integers using `ReadOnlySpan<char>` slicing without allocating substrings.",
+            @"### Problem Statement
+Parse and sum a CSV integer string with `ReadOnlySpan<char>` and `int.TryParse`."
+        ),
+        ["channel-bounded-backpressure-sum"] = (
+            "12. Bounded Producer-Consumer (System.Threading.Channels)",
+            "Simulate a bounded producer-consumer pipeline with `Channel.CreateBounded` using `TryWrite`/`TryRead`.",
+            @"### Problem Statement
+Process integer items through a bounded `Channel<int>` with backpressure and return the accumulated sum."
+        ),
+        ["lru-cache-o1-eviction"] = (
+            "13. O(1) LRU Cache Simulation (Dictionary + LinkedList)",
+            "Simulate an LRU cache using `Dictionary<string, LinkedListNode<string>>` and `LinkedList<string>`.",
+            @"### Problem Statement
+Write `SimulateLru(string[] accesses, int capacity)` applying LRU eviction on each key access."
+        ),
+        ["sliding-window-rate-limiter"] = (
+            "14. Sliding Window Rate Limiter",
+            "Enforce per-window request quotas by evicting expired timestamps in O(1) amortized time.",
+            @"### Problem Statement
+Return how many incoming request timestamps are allowed under the configured sliding window limit."
         )
     };
 
@@ -1188,7 +1242,15 @@ Write a method `Fibonacci(int n)` returning the $n$-th Fibonacci number.
             if (desc.Contains("Lọc và sắp xếp số chẵn")) return "3. Filter & Sort Even Numbers with LINQ" + xpSuffix;
             if (desc.Contains("số nguyên tố")) return "4. Prime Number Check" + xpSuffix;
             if (desc.Contains("Fibonacci")) return "5. Find Nth Fibonacci Number" + xpSuffix;
-            if (desc.Contains("Hai Con Số") || desc.Contains("Two Sum")) return "Two Sum - C# Algorithmic Mastery" + xpSuffix;
+            if (desc.Contains("Hai Con Số") || desc.Contains("Two Sum")) return "6. Two Sum" + xpSuffix;
+            if (desc.Contains("Palindrome")) return "7. Palindrome Check" + xpSuffix;
+            if (desc.Contains("tần suất từ")) return "8. Word Frequency Counter" + xpSuffix;
+            if (desc.Contains("lớn thứ hai")) return "9. Second Largest Distinct Element" + xpSuffix;
+            if (desc.Contains("Valid Parentheses") || desc.Contains("ngoặc hợp lệ")) return "10. Valid Parentheses" + xpSuffix;
+            if (desc.Contains("CSV") || desc.Contains("Span")) return "11. Zero-Allocation CSV Sum (Span<char>)" + xpSuffix;
+            if (desc.Contains("Channel")) return "12. Bounded Producer-Consumer (Channels)" + xpSuffix;
+            if (desc.Contains("LRU Cache")) return "13. O(1) LRU Cache Simulation" + xpSuffix;
+            if (desc.Contains("Sliding Window") || desc.Contains("Rate Limiter")) return "14. Sliding Window Rate Limiter" + xpSuffix;
         }
 
         // 2. Lesson completion activity descriptions (e.g., "Lesson 7: Asynchronous Programming (Async / Await) in .NET")

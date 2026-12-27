@@ -63,12 +63,14 @@
         <!-- Cinematic Video Showcase Card (Full Center Video Front and Center) -->
         <div class="row justify-content-center">
             <div class="col-xl-10">
-                <div class="card border rounded-4 p-2 p-md-3 bg-body shadow-sm">
+                <div class="card border rounded-4 p-0 bg-body shadow-sm overflow-hidden">
                     <!-- Embedded YouTube Video Player Covering Main Area -->
-                    <div class="ratio ratio-16x9 rounded-3 overflow-hidden border bg-dark shadow-xs mb-0">
-                        <iframe src="https://www.youtube-nocookie.com/embed/6BcPIvVfVAw" 
-                                title="@(isEn ? "What is .NET? (Microsoft Official Guide)" : ".NET là gì? (Tài liệu Microsoft)")" 
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    <div class="ratio ratio-16x9 bg-dark mb-0">
+                        <iframe src="https://www.youtube-nocookie.com/embed/6BcPIvVfVAw"
+                                class="border-0 w-100 h-100 d-block"
+                                loading="lazy"
+                                title="@(isEn ? "What is .NET? (Microsoft Official Guide)" : ".NET là gì? (Tài liệu Microsoft)")"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                 allowfullscreen></iframe>
                     </div>
                 </div>

@@ -199,11 +199,92 @@ h6, .h6 {
     border-color: rgba(245, 158, 11, 0.45) !important;
 }
 
-/* Prevent native double chevrons on Bootstrap .form-select across Chromium/WebView2 */
+/* Bootstrap 5 omits 15%/20% opacity utilities; define them so tinted badges never render 100% solid. */
+.bg-opacity-15 {
+    --bs-bg-opacity: 0.15;
+}
+
+.bg-opacity-20 {
+    --bs-bg-opacity: 0.2;
+}
+
+/* Prevent native double chevrons and oversized wrapping on Bootstrap .form-select across Chromium/WebView2 */
 .form-select {
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
+    min-height: 38px;
+    line-height: 1.5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.form-select::picker-icon {
+    display: none;
+}
+
+.form-select-sm {
+    min-height: 31px;
+}
+
+/* Ensure theme toggle icon always maintains contrast on hover/focus/active */
+.theme-btn:hover,
+.theme-btn:focus,
+.theme-btn:focus-visible,
+.theme-btn:active {
+    color: #ffffff !important;
+}
+
+.theme-btn:hover i,
+.theme-btn:focus i,
+.theme-btn:focus-visible i,
+.theme-btn:active i,
+.theme-btn.active i {
+    color: #ffffff !important;
+}
+
+/* Improve outline-secondary button contrast across Dark mode globally */
+[data-bs-theme="dark"] .btn-outline-secondary {
+    color: #e4e4e7;
+    border-color: #52525b;
+}
+
+[data-bs-theme="dark"] .btn-outline-secondary:hover,
+[data-bs-theme="dark"] .btn-outline-secondary:focus-visible {
+    color: #ffffff;
+    background-color: #3f3f46;
+    border-color: #71717a;
+}
+
+/* Force consistent Dark theme canvas on body and navbar even across hard reloads */
+[data-bs-theme="dark"] body {
+    background-color: #09090b !important;
+    color: #f4f4f5 !important;
+}
+
+[data-bs-theme="dark"] .navbar {
+    background-color: #121215 !important;
+    border-color: #27272a !important;
+}
+
+/* Prevent dark-mode white flashes on legacy .bg-light elements */
+[data-bs-theme="dark"] .bg-light:not(.btn):not(.form-control) {
+    background-color: var(--bs-tertiary-bg) !important;
+    color: var(--bs-body-color) !important;
+}
+
+[data-bs-theme="dark"] .badge.bg-light.text-dark {
+    background-color: var(--bs-tertiary-bg) !important;
+    color: var(--bs-emphasis-color) !important;
+    border-color: var(--bs-border-color) !important;
+}
+
+/* Prevent horizontal overflow on nested discussion reply cards at 390px */
+.reply-card {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 /* Accessible skip-to-content link */
@@ -249,11 +330,11 @@ h6, .h6 {
 
 /* Subtle, Hairline Elevation Overrides */
 .shadow-lg {
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08) !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08) !important;
 }
 
 [data-bs-theme="dark"] .shadow-lg {
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4) !important;
 }
 
 .shadow-sm {
@@ -606,19 +687,33 @@ h6, .h6 {
 
 /* Search Box in Navbar */
 .search-group {
-    min-width: 110px;
-    max-width: 230px;
+    min-width: 150px;
+    max-width: 240px;
 }
 
 @media (min-width: 1200px) and (max-width: 1399.98px) {
     .search-group {
-        min-width: 110px;
-        max-width: 130px;
+        min-width: 118px;
+        max-width: 132px;
+    }
+    .navbar .nav-link {
+        padding-left: 0.45rem !important;
+        padding-right: 0.45rem !important;
+        font-size: 0.82rem !important;
+    }
+    .navbar .btn {
+        padding-left: 0.55rem !important;
+        padding-right: 0.55rem !important;
+        font-size: 0.8rem !important;
+    }
+    .auth-btn-group {
+        gap: 4px !important;
     }
 }
 
 @media (min-width: 1400px) {
     .search-group {
+        min-width: 185px;
         max-width: 260px;
     }
 }
@@ -1732,7 +1827,7 @@ body.offcanvas-open .floating-ai-container,
     background: var(--bs-body-bg);
     border: 1px solid var(--bs-border-color);
     border-radius: var(--radius-lg);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.18);
     overflow: hidden;
 }
 
@@ -1785,7 +1880,7 @@ body.offcanvas-open .floating-ai-container,
 }
 
 .command-palette-group-header {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -2017,7 +2112,7 @@ body.offcanvas-open .floating-ai-container,
         display: flex !important;
         flex-wrap: wrap !important;
         width: 100%;
-        border-radius: 1rem !important;
+        border-radius: var(--radius-lg) !important;
         gap: 0.25rem;
     }
 
