@@ -62,12 +62,12 @@ public class TutorialEditViewModel
 
 public class SystemFreezeOverviewViewModel
 {
-    public string ArchitectureVersion { get; set; } = ".NET 10.0 / C# 14 (Phase 28 Master Freeze)";
+    public string ArchitectureVersion { get; set; } = ".NET 10.0 / C# 14 (29 Projects + Flutter Submodule)";
     public string DotnetVersion { get; set; } = Environment.Version.ToString();
     public string OsDescription { get; set; } = System.Runtime.InteropServices.RuntimeInformation.OSDescription;
     public string DatabaseProvider { get; set; } = "PostgreSQL / SQLite Resilient Fallback";
-    public int TotalProjects { get; set; } = 28;
-    public int TotalAutomatedTests { get; set; } = 254;
+    public int TotalProjects { get; set; } = 29;
+    public int TotalAutomatedTests { get; set; } = 363;
     public int TotalTutorials { get; set; }
     public int TotalCategories { get; set; }
     public int TotalQuizQuestions { get; set; }

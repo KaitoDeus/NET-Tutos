@@ -32,7 +32,6 @@ jobs:
           projects=(
             "src/Gateways/Gateway/NET-Tutos.YarpGateway.csproj"
             "src/Presentation/Web/web.csproj"
-            "src/Presentation/NET-Tutos.Mobile.Core/NET-Tutos.Mobile.Core.csproj"
             "src/Orchestration/NET-Tutos.AppHost/NET-Tutos.AppHost.csproj"
             "src/Services/CodeRunner/NET-Tutos.CodeRunner.API/NET-Tutos.CodeRunner.API.csproj"
             "src/Services/Gamification/NET-Tutos.Gamification.API/NET-Tutos.Gamification.API.csproj"

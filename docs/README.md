@@ -3,9 +3,9 @@
 Document Type: Master Index & Architecture Specification Suite  
 Author: Senior Business Analyst / Enterprise Solution Specialist  
 System: .NET Tutos - Comprehensive .NET Learning & Assessment Platform  
-Scope: Web Application (ASP.NET Core 10), Microservices & YARP Gateway, Kafka & Prometheus/Grafana Observability, VS Code Extension, AI Tutor Engine, Roslyn Sandbox, Mobile Client (.NET MAUI 10 + Shared Mobile.Core — Phase 27 Implemented)  
-Version: Release 3.0  
-Status: Verified & Approved for Production (13 Docker Containers | PostgreSQL 17 `pgvector`, Redis 7, RabbitMQ 3, Kafka, Prometheus, Grafana & Tempo)  
+Scope: Web Application (ASP.NET Core 10), Microservices & YARP Gateway, Kafka & Prometheus/Grafana/Tempo Observability, VS Code Extension (`v0.2.0`), AI Tutor Engine, Roslyn Out-of-Process Sandbox, Companion Flutter Mobile Submodule ([`KaitoDeus/NET-Tutos-Mobile`](https://github.com/KaitoDeus/NET-Tutos-Mobile))  
+Version: Release 3.0 (Phase 50 Cleaned Repo)  
+Status: Portfolio Showcase Ready (29 `.NET 10` Projects | 13 Docker Containers | 402/402 Ecosystem Tests: 363 `NET-Tutos` + 39 `NET-Tutos-Mobile`)  
 
 ---
 
@@ -31,9 +31,10 @@ d:\NET-Tutos\docs\
 ├── DOCKER_AND_DATABASE_SETUP.md                 # PostgreSQL 17, Npgsql EF Core 10 & Docker Compose Architecture
 ├── TESTING_STRATEGY_AND_TEST_CASES.md           # Automated Testing Strategy, Test Matrix & Exception Specs
 ├── MICROSERVICES_ARCHITECTURE_AND_MIGRATION.md  # Microservices Architecture, Service Decomposition & Strangler Fig Migration
-├── PROJECT_ROADMAP_AND_AI_MEMORY.md             # Master Roadmap, Phase 1–49 & AI Context Memory (SSOT)
-├── PROCESS_HISTORY.md                           # Chronological Process History (237 commits, Sep–Dec 2026)
-├── PROJECT_FREEZE_AND_RESUMPTION_PLAYBOOK.md    # Master Project Freeze, Turnkey Control Kit & Resumption Playbook
+├── PROJECT_ROADMAP_AND_AI_MEMORY.md             # Master Roadmap, Phase 1–50 & AI Context Memory (SSOT)
+├── PROCESS_HISTORY.md                           # Chronological Process History (238 commits, Sep–Dec 2026)
+├── PROJECT_FREEZE_AND_RESUMPTION_PLAYBOOK.md    # Historical Phase 28 Freeze & Turnkey Control Kit Playbook
+├── AI_SKILLS.md                                 # Cross-Machine AI Skills & Engineering Rules Guide
 └── DESIGN.md                                    # Frontend Design System & Anti-AI-Slop Quality Constitution
 ```
 
@@ -62,7 +63,7 @@ d:\NET-Tutos\docs\
      - **MOD-AI:** Algorithmic Big-O analysis ($O(1) \dots O(2^N)$), test failure diagnostics, automated xUnit generation.
      - **MOD-INT:** AI Tech Lead interview simulation, 3-dimensional scoring, speech recognition, competency radar report.
      - **MOD-GAM:** Daily streak tracking, XP points and leveling formula, Hall of Fame leaderboard, SignalR discussions.
-     - **MOD-MOB:** .NET MAUI 10 client + `NET-Tutos.Mobile.Core`: Atus AI SSE streaming chat, offline 5-box Leitner spaced repetition with batch sync outbox, bilingual `vi-VN`/`en-US` Speech-to-Text + Neural TTS voice training.
+     - **MOD-MOB:** Companion Flutter/Dart client ([`KaitoDeus/NET-Tutos-Mobile`](https://github.com/KaitoDeus/NET-Tutos-Mobile), linked at `mobile-flutter/`): Atus AI SSE streaming chat & history sync, offline 5-box Leitner spaced repetition with batch sync outbox, bilingual `vi-VN`/`en-US` STT + Neural TTS voice training, SQL Sandbox, C# Code Playground, Coding Challenges Online Judge, CheatSheet, Certificates, Study Planner, Timed Exams, Leaderboard & Badges. *(Legacy `.NET MAUI 10` project retired in Phase 50.)*
      - **MOD-ADM:** Administrative management and cohort oversight.
 
 4. [**04. Non-Functional Requirements Document (NFR)**](file:///d:/NET-Tutos/docs/NON_FUNCTIONAL_REQUIREMENTS.md)
@@ -124,6 +125,9 @@ d:\NET-Tutos\docs\
    - Grounded Zinc/Slate neutral palettes, disciplined 6px–8px radii, and 1px hairline borders.
    - Code-First terminal anatomy, status chips, and the 6-point review gate checklist.
 
+14. [**AI Skills & Engineering Rules Guide**](file:///d:/NET-Tutos/docs/AI_SKILLS.md)
+   - Cross-machine guide for global AI coding skills, plugins, and repository hygiene rules (relocated from root `AI_skills.md` in Phase 50).
+
 ---
 
 ## 3. Requirements Traceability Matrix (RTM)
@@ -133,7 +137,7 @@ d:\NET-Tutos\docs\
 | **Zero-Friction In-Browser Coding & SQL** | `MOD-PLAY` | `PlaygroundController.cs`, `CodeExecutionService.cs`, `SqlPlaygroundService.cs`, `CodeRunner.API`, `Index.cshtml`, `Sql.cshtml` | Microservice sandbox tests, Roslyn Scripting isolation, bounded output, SQLite read-only SQL challenges |
 | **Contextual AI Engineering Feedback** | `MOD-AI` | `AiTutorController.cs`, `AiTutorService.cs`, `AiTutorViewModels.cs` | Big-O analysis, failure diagnostics, dynamic xUnit test generation |
 | **Senior Technical Hiring Readiness** | `MOD-INT` | `InterviewController.cs`, `AiTutorService.cs`, `Mock.cshtml` | 3-dimension rubric evaluation, Speech-to-Text, radar reports |
-| **Continuous Cross-Platform Study** | `MOD-MOB` | `MobileAuthController.cs`, `MobileAiTutorController.cs`, `MobileFlashcardsController.cs`, `NET-Tutos.Mobile.Core`, `src/Presentation/Mobile` (.NET MAUI 10), `mobile-flutter/` (Flutter/Dart v1.1.0 side-by-side) | JWT Bearer verification, SSE Atus streaming + history sync + offline RAG fallback, server-graded Quiz + idempotent +10 XP, VI/EN STT + Neural TTS Voice Training, SQL Sandbox (12 challenges + offline cache), Flutter C# Code Playground (`/code-playground`), Coding Challenges Online Judge (14 challenges + offline cache), CheatSheet (`/cheatsheet`), Certificates (`/certificates`), Study Planner (`/planner`), Timed Exams (`/exams`), Leaderboard & 10 localized Badges, Daily Streak reminders, Roadmap & Leitner offline caches (`29/29 Mobile.Tests` + `39/39 flutter test` + Integration tests) |
+| **Continuous Cross-Platform Study** | `MOD-MOB` | `MobileAuthController.cs`, `MobileAiTutorController.cs`, `MobileFlashcardsController.cs`, `CheatSheetApiController.cs`, `CertificatesApiController.cs`, `PlannerApiController.cs`, `ExamApiController.cs`, `mobile-flutter/` ([`KaitoDeus/NET-Tutos-Mobile`](https://github.com/KaitoDeus/NET-Tutos-Mobile)) | JWT Bearer verification, SSE Atus streaming + history sync + offline RAG fallback, server-graded Quiz + idempotent +10 XP, VI/EN STT + Neural TTS Voice Training, SQL Sandbox (12 challenges + offline cache), Flutter C# Code Playground (`/code-playground`), Coding Challenges Online Judge (14 challenges + offline cache), CheatSheet, Certificates, Study Planner, Timed Exams, Leaderboard & 10 localized Badges, Daily Streak reminders (`39/39 flutter test` + Integration tests) |
 | **Learner Engagement & Retention** | `MOD-GAM` | `StreakService.cs`, `LeaderboardService.cs`, `NET-Tutos.Gamification.API` | Daily check-in tests, Level formula calculation, Gamification microservice tests |
 | **Microservice High-Compute Isolation** | `MOD-ARCH` | `NET-Tutos.CodeRunner.API`, `NET-Tutos.Gamification.API`, `NET-Tutos.AiTutor.API`, `NET-Tutos.Catalog.API`, `NET-Tutos.YarpGateway`, `NET-Tutos.AppHost` | 292 `.NET` + 5 VS Code + 9 Playwright E2E tests (306/306), 13-container Docker topology, `.NET Aspire`, Kubernetes Cert-Manager TLS Helm chart + PVCs & Grafana dashboards |
 | **Geo-IP Localization & Technical SEO** | `MOD-SEO` | `GeoIpService.cs`, `SeoMetadataService.cs`, `SeoController.cs` | VN -> `vi` / INTL -> `en`, Dynamic OG SVG, `BreadcrumbList`, `FAQPage`, IndexNow |

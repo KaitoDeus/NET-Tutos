@@ -149,19 +149,20 @@ public class AdminController : Controller
         var totalFlashcards = await _context.InterviewFlashcards.CountAsync();
 
         var repoRoot = Path.GetFullPath(Path.Combine(env.ContentRootPath, "..", "..", ".."));
-        var distDir = Path.Combine(repoRoot, "dist");
 
         var artifacts = new List<ArtifactInfo>();
         var candidates = new (string Name, string RelPath, string Platform)[]
         {
-            ("Android Signed APK", "mobile/NET-Tutos-v1.0.0-Signed.apk", "Android 5.0+ (ARM64/x86_64)"),
-            ("VS Code Atus Extension", "vscode/vscode-atus-0.1.0.vsix", "VS Code 1.90+ (Node 20+)"),
-            ("Production Helm Chart", "helm/nettutos-1.0.0.tgz", "Kubernetes 1.28+ (Helm 3.12+)")
+            ("Production Helm Chart", "deploy/helm/nettutos/Chart.yaml", "Kubernetes 1.28+ (Helm 3.12+)"),
+            ("VS Code Atus Extension", "extensions/vscode-atus/package.json", "VS Code 1.90+ (Node 22+)"),
+            ("Companion Flutter Mobile", "mobile-flutter/pubspec.yaml", "Android / iOS (KaitoDeus/NET-Tutos-Mobile)"),
+            ("Local Helm Package (dist)", "dist/helm/nettutos-1.0.0.tgz", "Optional local helm package"),
+            ("Local VSIX Package (dist)", "dist/vscode/vscode-atus-0.2.0.vsix", "Optional local vsce package")
         };
 
         foreach (var c in candidates)
         {
-            var fullPath = Path.Combine(distDir, c.RelPath.Replace('/', Path.DirectorySeparatorChar));
+            var fullPath = Path.Combine(repoRoot, c.RelPath.Replace('/', Path.DirectorySeparatorChar));
             var exists = System.IO.File.Exists(fullPath);
             string sizeStr = "Chưa đóng gói";
             if (exists)
@@ -175,7 +176,7 @@ public class AdminController : Controller
             artifacts.Add(new ArtifactInfo
             {
                 Name = c.Name,
-                RelativePath = $"dist/{c.RelPath}",
+                RelativePath = c.RelPath,
                 SizeDisplay = sizeStr,
                 TargetPlatform = c.Platform,
                 Exists = exists

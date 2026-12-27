@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-    NET-Tutos Master Control Kit & Lifecycle CLI (Phase 28 Freeze).
+    NET-Tutos Master Control Kit & Lifecycle CLI.
 .DESCRIPTION
-    Bo dieu khien trung tam toan dien cho he thong NET-Tutos (.NET 10 / C# 14).
-    Ho tro quan ly vong doi: status, up, down, mobile, test, backup, restore, pack, freeze.
+    Central lifecycle CLI for NET-Tutos (.NET 10 / C# 14, 29 projects).
+    Supports: status, up, down, mobile, test, backup, restore, pack, help.
 .EXAMPLE
     ./scripts/nettutos.ps1 status
     ./scripts/nettutos.ps1 up local
@@ -11,57 +11,48 @@
     ./scripts/nettutos.ps1 test
     ./scripts/nettutos.ps1 backup
     ./scripts/nettutos.ps1 pack
-    ./scripts/nettutos.ps1 freeze
 #>
 
 param (
     [Parameter(Position = 0)]
-    [ValidateSet("status", "up", "down", "mobile", "test", "backup", "restore", "pack", "freeze", "help")]
+    [ValidateSet("status", "up", "down", "mobile", "test", "backup", "restore", "pack", "help")]
     [string]$Command = "status",
 
     [Parameter(Position = 1)]
     [string]$Target = "local",
 
-    [int]$Port = 5262,
-    [string]$AvdName = "NetTutos_API34"
+    [int]$Port = 5262
 )
 
 $ErrorActionPreference = "Continue"
 
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$jdkPath = "C:\Program Files\Microsoft\jdk-17.0.21.21-hotspot"
-$androidSdk = "$env:LOCALAPPDATA\Android\Sdk"
-$env:JAVA_HOME = $jdkPath
-$env:ANDROID_HOME = $androidSdk
-$env:ANDROID_SDK_ROOT = $androidSdk
-$env:PATH = "$jdkPath\bin;$androidSdk\platform-tools;$androidSdk\emulator;$env:PATH"
 
 function Print-Banner {
     Write-Host "=================================================================" -ForegroundColor Cyan
-    Write-Host "   NET-TUTOS MASTER CONTROL KIT & LIFECYCLE CLI (PHASE 28)       " -ForegroundColor Cyan
-    Write-Host "   Architecture: .NET 10.0 / C# 14 | 28 Projects | 255 Tests     " -ForegroundColor DarkCyan
+    Write-Host "   NET-TUTOS MASTER CONTROL KIT & LIFECYCLE CLI                  " -ForegroundColor Cyan
+    Write-Host "   .NET 10.0 / C# 14 | 29 Projects | 363 + 39 Flutter Tests      " -ForegroundColor DarkCyan
     Write-Host "=================================================================" -ForegroundColor Cyan
 }
 
 function Show-Help {
     Print-Banner
     Write-Host @"
-Cac lenh ho tro:
-  ./scripts/nettutos.ps1 status          - Kiem tra suc khoe toan bo cac thanh phan va cong mang
-  ./scripts/nettutos.ps1 up [mode]       - Khoi dong he thong (mode: local [default], docker, k8s, aspire)
-  ./scripts/nettutos.ps1 down [target]   - Dung he thong (target: all [default], local, docker, k8s)
-  ./scripts/nettutos.ps1 mobile          - Khoi dong may ao Android va chay ung dung .NET MAUI 10
-  ./scripts/nettutos.ps1 test            - Chay toan bo 254 test kiem thu chat luong (8 .NET + VS Code)
-  ./scripts/nettutos.ps1 backup          - Tao ban sao luu CSDL (Snapshot) vao data/snapshots/
-  ./scripts/nettutos.ps1 restore         - Phuc hoi CSDL tu ban snapshot gan nhat
-  ./scripts/nettutos.ps1 pack            - Dong goi thanh pham release: Android APK, VS Code VSIX, Helm
-  ./scripts/nettutos.ps1 freeze          - Chay quy trinh dong bang: Test -> Backup -> Pack -> Report
+Supported commands:
+  ./scripts/nettutos.ps1 status          - Check ports, containers, pods, and live release artifacts
+  ./scripts/nettutos.ps1 up [mode]       - Start stack (mode: local [default], docker, k8s, aspire)
+  ./scripts/nettutos.ps1 down [target]   - Stop stack (target: all [default], local, docker)
+  ./scripts/nettutos.ps1 mobile          - Show launch instructions for the NET-Tutos-Mobile Flutter submodule
+  ./scripts/nettutos.ps1 test            - Run .NET solution tests (348), VS Code extension tests (6), and Helm lint
+  ./scripts/nettutos.ps1 backup          - Copy the local SQLite database to data/backups/
+  ./scripts/nettutos.ps1 restore         - Restore the local SQLite database from the latest backup
+  ./scripts/nettutos.ps1 pack            - Package VS Code extension (.vsix) and Helm chart (.tgz) into dist/
 "@
 }
 
 function Run-Status {
     Print-Banner
-    Write-Host "`n[1] Kiem tra Ports & Web BFF:" -ForegroundColor Green
+    Write-Host "`n[1] Ports & Web BFF:" -ForegroundColor Green
     foreach ($p in @(5000, 5002, 5004, 5006, 5008, 5262, 5432, 6379, 9090, 3000)) {
         $binding = netstat -ano | Select-String ":$p\s" | Select-Object -First 1
         if ($binding) {
@@ -72,54 +63,51 @@ function Run-Status {
         }
     }
 
-    Write-Host "`n[2] Kiem tra Docker Containers:" -ForegroundColor Green
+    Write-Host "`n[2] Docker Containers:" -ForegroundColor Green
     $dockerCheck = where.exe docker 2>$null
     if ($dockerCheck) {
         $containers = docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" 2>$null
         if ($containers) {
             $containers | ForEach-Object { Write-Host "  $_" -ForegroundColor DarkGreen }
         } else {
-            Write-Host "  Khong co container nao dang chay hoac Docker Desktop chua bat." -ForegroundColor Yellow
+            Write-Host "  No containers running or Docker Desktop is stopped." -ForegroundColor Yellow
         }
     }
 
-    Write-Host "`n[3] Kiem tra Kubernetes Pods:" -ForegroundColor Green
+    Write-Host "`n[3] Kubernetes Pods:" -ForegroundColor Green
     $kubectlCheck = where.exe kubectl 2>$null
     if ($kubectlCheck) {
         $pods = kubectl get pods --no-headers 2>$null
         if ($pods) {
             $pods | ForEach-Object { Write-Host "  $_" -ForegroundColor DarkCyan }
         } else {
-            Write-Host "  Khong ket noi duoc toi cum Kubernetes." -ForegroundColor DarkGray
+            Write-Host "  Unable to reach a Kubernetes cluster." -ForegroundColor DarkGray
         }
     }
 
-    Write-Host "`n[4] Kiem tra Android Emulator & ADB:" -ForegroundColor Green
-    $adb = "$androidSdk\platform-tools\adb.exe"
-    if (Test-Path $adb) {
-        $devs = & $adb devices 2>$null | Select-String "emulator-\d+"
-        if ($devs) {
-            Write-Host "  May ao dang ket noi: $($devs[0])" -ForegroundColor Green
-        } else {
-            Write-Host "  Chua co may ao nao ket noi (San sang: AVD $AvdName)." -ForegroundColor Yellow
-        }
+    Write-Host "`n[4] Companion Flutter Submodule (mobile-flutter/):" -ForegroundColor Green
+    $flutterPubspec = Join-Path $repoRoot "mobile-flutter/pubspec.yaml"
+    if (Test-Path $flutterPubspec) {
+        Write-Host "  - mobile-flutter/ : INITIALIZED (KaitoDeus/NET-Tutos-Mobile)" -ForegroundColor Green
+    } else {
+        Write-Host "  - mobile-flutter/ : NOT INITIALIZED (run: git submodule update --init --recursive)" -ForegroundColor Yellow
     }
 
-    Write-Host "`n[5] Kiem tra Thanh pham Dong goi (dist/):" -ForegroundColor Green
+    Write-Host "`n[5] Chart & Package Artifacts:" -ForegroundColor Green
     $artifacts = @(
-        "dist/mobile/NET-Tutos-v1.0.0-Signed.apk",
-        "dist/vscode/vscode-atus-0.1.0.vsix",
-        "dist/helm/nettutos-1.0.0.tgz",
-        "data/snapshots/dotnet_tutorials_freeze.db"
+        "deploy/helm/nettutos/Chart.yaml",
+        "extensions/vscode-atus/package.json",
+        "dist/vscode/vscode-atus-0.2.0.vsix",
+        "dist/helm/nettutos-1.0.0.tgz"
     )
     foreach ($a in $artifacts) {
         $full = Join-Path $repoRoot $a
         if (Test-Path $full) {
             $len = (Get-Item $full).Length
             $lenStr = if ($len -gt 1MB) { "$([math]::Round($len/1MB, 1)) MB" } else { "$([math]::Round($len/1KB, 1)) KB" }
-            Write-Host "  - $a : [CO SAN] ($lenStr)" -ForegroundColor Green
+            Write-Host "  - $a : [PRESENT] ($lenStr)" -ForegroundColor Green
         } else {
-            Write-Host "  - $a : [CHUA TAO]" -ForegroundColor Yellow
+            Write-Host "  - $a : [NOT BUILT]" -ForegroundColor Yellow
         }
     }
 }
@@ -128,24 +116,24 @@ function Run-Up {
     Print-Banner
     switch ($Target.ToLower()) {
         "docker" {
-            Write-Host "`n-> Khoi dong ha tang Docker Compose..." -ForegroundColor Green
+            Write-Host "`n-> Starting Docker Compose stack..." -ForegroundColor Green
             docker compose -f (Join-Path $repoRoot "docker-compose.yml") up -d
         }
         "k8s" {
-            Write-Host "`n-> Trien khai Helm Chart len Kubernetes..." -ForegroundColor Green
+            Write-Host "`n-> Deploying Helm chart to Kubernetes..." -ForegroundColor Green
             helm upgrade --install nettutos (Join-Path $repoRoot "deploy/helm/nettutos") --namespace default
         }
         "aspire" {
-            Write-Host "`n-> Khoi dong .NET Aspire AppHost Orchestration..." -ForegroundColor Green
+            Write-Host "`n-> Starting .NET Aspire AppHost orchestration..." -ForegroundColor Green
             dotnet run --project (Join-Path $repoRoot "src/Orchestration/NET-Tutos.AppHost/NET-Tutos.AppHost.csproj")
         }
         default {
-            Write-Host "`n-> Khoi dong Web BFF Backend tren cong $Port..." -ForegroundColor Green
+            Write-Host "`n-> Starting Web BFF on port $Port..." -ForegroundColor Green
             $webProj = Join-Path $repoRoot "src/Presentation/Web/web.csproj"
             $pidFile = Join-Path $repoRoot ".nettutos-web.pid"
             $proc = Start-Process powershell -PassThru -ArgumentList "-NoExit", "-Command", "dotnet run --project `"$webProj`" --no-launch-profile --urls `"http://127.0.0.1:$Port`""
             $proc.Id | Set-Content -Path $pidFile -Encoding ascii
-            Write-Host "-> Da mo cua so Web BFF rieng (PID $($proc.Id)). Dang cho san sang..."
+            Write-Host "-> Launched Web BFF window (PID $($proc.Id)). Opening browser..."
             Start-Sleep -Seconds 3
             Start-Process "http://127.0.0.1:$Port"
         }
@@ -154,7 +142,7 @@ function Run-Up {
 
 function Run-Down {
     Print-Banner
-    Write-Host "`n-> Dang don dep cac tien trinh va container..." -ForegroundColor Yellow
+    Write-Host "`n-> Stopping processes and containers..." -ForegroundColor Yellow
     if ($Target -eq "docker" -or $Target -eq "all") {
         docker compose -f (Join-Path $repoRoot "docker-compose.yml") down 2>$null
     }
@@ -168,7 +156,6 @@ function Run-Down {
             Remove-Item $pidFile -Force -ErrorAction SilentlyContinue
         }
 
-        # Stop only NET-Tutos processes bound to exact names or listening on configured Web port
         $portOwners = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique
         foreach ($ownerPid in $portOwners) {
             $owner = Get-CimInstance Win32_Process -Filter "ProcessId=$ownerPid" -ErrorAction SilentlyContinue
@@ -176,158 +163,118 @@ function Run-Down {
                 Stop-Process -Id $ownerPid -Force -ErrorAction SilentlyContinue
             }
         }
-        Get-Process -Name "NET_Tutos.Mobile" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     }
-    Write-Host "-> Hoan tat don dep!" -ForegroundColor Green
+    Write-Host "-> Done." -ForegroundColor Green
 }
 
 function Run-Mobile {
-    & (Join-Path $repoRoot "scripts/start-mobile.ps1") -WebPort $Port -AvdName $AvdName
+    Print-Banner
+    Write-Host "`nThe mobile client moved to the standalone Flutter repo: https://github.com/KaitoDeus/NET-Tutos-Mobile" -ForegroundColor Cyan
+    $flutterDir = Join-Path $repoRoot "mobile-flutter"
+    $flutterPubspec = Join-Path $flutterDir "pubspec.yaml"
+    if (-not (Test-Path $flutterPubspec)) {
+        Write-Host "Initialize the submodule first:" -ForegroundColor Yellow
+        Write-Host "  git submodule update --init --recursive" -ForegroundColor White
+    } else {
+        Write-Host "Run from mobile-flutter/:" -ForegroundColor Green
+        Write-Host "  cd mobile-flutter" -ForegroundColor White
+        Write-Host "  flutter pub get" -ForegroundColor White
+        Write-Host "  flutter run --dart-define=API_BASE_URL=http://10.0.2.2:$Port" -ForegroundColor White
+    }
 }
 
 function Run-Test {
     Print-Banner
-    Write-Host "`n[Chay toan bo bo kiem thu chat luong (255 tests)]..." -ForegroundColor Green
-    
-    $projects = @(
-        "src/Orchestration/NET-Tutos.AppHost/NET-Tutos.AppHost.csproj",
-        "tests/NET-Tutos.Gateway.Tests/NET-Tutos.Gateway.Tests.csproj",
-        "tests/NET-Tutos.CodeRunner.Tests/NET-Tutos.CodeRunner.Tests.csproj",
-        "tests/NET-Tutos.Gamification.Tests/NET-Tutos.Gamification.Tests.csproj",
-        "tests/NET-Tutos.AiTutor.Tests/NET-Tutos.AiTutor.Tests.csproj",
-        "tests/NET-Tutos.Catalog.Tests/NET-Tutos.Catalog.Tests.csproj",
-        "tests/NET-Tutos.Mobile.Tests/NET-Tutos.Mobile.Tests.csproj",
-        "tests/NET-Tutos.UnitTests/NET-Tutos.UnitTests.csproj",
-        "tests/NET-Tutos.IntegrationTests/NET-Tutos.IntegrationTests.csproj"
-    )
+    Write-Host "`n[Running NET-Tutos quality gates (348 .NET + 6 VS Code + Helm lint)]..." -ForegroundColor Green
 
     $allPassed = $true
-    foreach ($p in $projects) {
-        $pPath = Join-Path $repoRoot $p
-        Write-Host "-> Kiem thu $p... " -NoNewline
-        if ($p -match "AppHost") {
-            $out = dotnet build $pPath --nologo 2>&1
-        } else {
-            $out = dotnet test $pPath --nologo 2>&1
-        }
+    Write-Host "-> dotnet test NET-Tutos.slnx (Release)... " -NoNewline
+    dotnet test (Join-Path $repoRoot "NET-Tutos.slnx") --configuration Release --nologo -v minimal
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "PASSED" -ForegroundColor Green
+    } else {
+        Write-Host "FAILED" -ForegroundColor Red
+        $allPassed = $false
+    }
+
+    Write-Host "-> VS Code Extension Atus (lint + test)... " -NoNewline
+    npm --prefix (Join-Path $repoRoot "extensions/vscode-atus") run lint 2>&1 | Out-Null
+    $lintOk = $LASTEXITCODE -eq 0
+    npm --prefix (Join-Path $repoRoot "extensions/vscode-atus") test 2>&1 | Out-Null
+    if ($lintOk -and $LASTEXITCODE -eq 0) {
+        Write-Host "PASSED" -ForegroundColor Green
+    } else {
+        Write-Host "FAILED" -ForegroundColor Red
+        $allPassed = $false
+    }
+
+    Write-Host "-> Helm Chart Lint... " -NoNewline
+    if (Get-Command helm -ErrorAction SilentlyContinue) {
+        helm lint (Join-Path $repoRoot "deploy/helm/nettutos") --strict 2>&1 | Out-Null
         if ($LASTEXITCODE -eq 0) {
             Write-Host "PASSED" -ForegroundColor Green
         } else {
             Write-Host "FAILED" -ForegroundColor Red
             $allPassed = $false
         }
-    }
-
-    Write-Host "-> Kiem thu VS Code Extension Atus..." -NoNewline
-    npm --prefix (Join-Path $repoRoot "extensions/vscode-atus") test 2>&1 | Out-Null
-    if ($LASTEXITCODE -eq 0) {
-        Write-Host "PASSED" -ForegroundColor Green
     } else {
-        Write-Host "FAILED" -ForegroundColor Red
-        $allPassed = $false
-    }
-
-    Write-Host "-> Kiem thu Helm Chart Lint..." -NoNewline
-    helm lint (Join-Path $repoRoot "deploy/helm/nettutos") --strict 2>&1 | Out-Null
-    if ($LASTEXITCODE -eq 0) {
-        Write-Host "PASSED" -ForegroundColor Green
-    } else {
-        Write-Host "FAILED" -ForegroundColor Red
-        $allPassed = $false
+        Write-Host "SKIPPED (helm not installed locally; validated in GitHub Actions)" -ForegroundColor Yellow
     }
 
     if ($allPassed) {
-        Write-Host "`n>>> KET QUA: 100% QUALITY GATES PASSED (255/255 TESTS) <<<" -ForegroundColor Green
+        Write-Host "`n>>> QUALITY GATES PASSED (run Playwright E2E in tests/e2e and flutter test in mobile-flutter/ for full 402/402) <<<" -ForegroundColor Green
     } else {
-        Write-Host "`n>>> CO LOI TRONG BO KIEM THU <<<" -ForegroundColor Red
+        Write-Host "`n>>> QUALITY GATE FAILURE <<<" -ForegroundColor Red
+        exit 1
     }
 }
 
 function Run-Backup {
     Print-Banner
-    Write-Host "`n[Sao luu snapshot CSDL vao data/snapshots/]..." -ForegroundColor Green
-    python (Join-Path $repoRoot "scripts/make_snapshot.py")
+    $sourceDb = Join-Path $repoRoot "src/Presentation/Web/dotnet_tutorials.db"
+    if (-not (Test-Path $sourceDb)) {
+        Write-Host "Database not found at $sourceDb." -ForegroundColor Red
+        return
+    }
+    $backupDir = Join-Path $repoRoot "data/backups"
+    New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
+    $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
+    $destDb = Join-Path $backupDir "dotnet_tutorials_$stamp.db"
+    Copy-Item $sourceDb $destDb -Force
+    Write-Host "-> Backed up database to $destDb" -ForegroundColor Green
 }
 
 function Run-Restore {
     Print-Banner
-    Write-Host "`n[Phuc hoi CSDL tu snapshot freeze]..." -ForegroundColor Green
-    $snapDb = Join-Path $repoRoot "data/snapshots/dotnet_tutorials_freeze.db"
-    $targetDb = Join-Path $repoRoot "src/Presentation/Web/dotnet_tutorials.db"
-    if (Test-Path $snapDb) {
-        Copy-Item $snapDb $targetDb -Force
-        Write-Host "-> Da phuc hoi $targetDb tu $snapDb thanh cong!" -ForegroundColor Green
-    } else {
-        Write-Host "Khong tim thay $snapDb. Hay chay backup truoc." -ForegroundColor Red
+    $backupDir = Join-Path $repoRoot "data/backups"
+    $latest = Get-ChildItem -Path $backupDir -Filter "dotnet_tutorials_*.db" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if (-not $latest) {
+        Write-Host "No backups found in $backupDir. Run ./scripts/nettutos.ps1 backup first." -ForegroundColor Red
+        return
     }
+    $targetDb = Join-Path $repoRoot "src/Presentation/Web/dotnet_tutorials.db"
+    Copy-Item $latest.FullName $targetDb -Force
+    Write-Host "-> Restored $targetDb from $($latest.FullName)" -ForegroundColor Green
 }
 
 function Run-Pack {
     Print-Banner
-    Write-Host "`n[Dong goi cac thanh pham release vao dist/]..." -ForegroundColor Green
-    New-Item -ItemType Directory -Force -Path (Join-Path $repoRoot "dist/mobile"), (Join-Path $repoRoot "dist/vscode"), (Join-Path $repoRoot "dist/helm") | Out-Null
-    
-    # 1. Android APK
-    Write-Host "-> Dong goi Android APK..." -ForegroundColor Cyan
-    $mobileApkSrc = Join-Path $repoRoot "src/Presentation/Mobile/bin/Debug/net10.0-android/com.nettutos.mobile-Signed.apk"
-    if (-not (Test-Path $mobileApkSrc)) {
-        dotnet build (Join-Path $repoRoot "src/Presentation/Mobile/NET_Tutos.Mobile.csproj") -f net10.0-android -p:JavaSdkDirectory="$jdkPath" --nologo
+    Write-Host "`n[Packaging release artifacts into dist/ (gitignored)]..." -ForegroundColor Green
+    New-Item -ItemType Directory -Force -Path (Join-Path $repoRoot "dist/vscode"), (Join-Path $repoRoot "dist/helm") | Out-Null
+
+    Write-Host "-> Packaging VS Code Extension (.vsix)..." -ForegroundColor Cyan
+    Push-Location (Join-Path $repoRoot "extensions/vscode-atus")
+    npx --yes @vscode/vsce package --no-dependencies --allow-missing-repository -o ../../dist/vscode/vscode-atus-0.2.0.vsix 2>&1 | Out-Null
+    Pop-Location
+    Write-Host "   OK: dist/vscode/vscode-atus-0.2.0.vsix" -ForegroundColor Green
+
+    if (Get-Command helm -ErrorAction SilentlyContinue) {
+        Write-Host "-> Packaging Kubernetes Helm Chart (.tgz)..." -ForegroundColor Cyan
+        helm package (Join-Path $repoRoot "deploy/helm/nettutos") -d (Join-Path $repoRoot "dist/helm") 2>&1 | Out-Null
+        Write-Host "   OK: dist/helm/" -ForegroundColor Green
+    } else {
+        Write-Host "   SKIPPED Helm package (helm CLI not installed)" -ForegroundColor Yellow
     }
-    if (Test-Path $mobileApkSrc) {
-        Copy-Item $mobileApkSrc (Join-Path $repoRoot "dist/mobile/NET-Tutos-v1.0.0-Signed.apk") -Force
-        Write-Host "   OK: dist/mobile/NET-Tutos-v1.0.0-Signed.apk" -ForegroundColor Green
-    }
-
-    # 2. VS Code Extension
-    Write-Host "-> Dong goi VS Code Extension (.vsix)..." -ForegroundColor Cyan
-    pushd (Join-Path $repoRoot "extensions/vscode-atus")
-    npx --yes @vscode/vsce package --no-dependencies --allow-missing-repository -o ../../dist/vscode/vscode-atus-0.1.0.vsix 2>&1 | Out-Null
-    popd
-    Write-Host "   OK: dist/vscode/vscode-atus-0.1.0.vsix" -ForegroundColor Green
-
-    # 3. Helm Chart
-    Write-Host "-> Dong goi Kubernetes Helm Chart (.tgz)..." -ForegroundColor Cyan
-    helm package (Join-Path $repoRoot "deploy/helm/nettutos") -d (Join-Path $repoRoot "dist/helm") 2>&1 | Out-Null
-    Write-Host "   OK: dist/helm/nettutos-1.0.0.tgz" -ForegroundColor Green
-
-    Write-Host "`n>>> DONG GOI HOAN TAT TAT CA THANH PHAM! <<<" -ForegroundColor Green
-}
-
-function Run-Freeze {
-    Print-Banner
-    Write-Host "`n=== BAT DAU QUY TRINH DONG BANG DU AN TOAN DIEN (PHASE 28) ===" -ForegroundColor Yellow
-    
-    Write-Host "`n[Buoc 1/4] Sao luu Snapshot CSDL..." -ForegroundColor Cyan
-    Run-Backup
-
-    Write-Host "`n[Buoc 2/4] Dong goi tat ca Release Artifacts..." -ForegroundColor Cyan
-    Run-Pack
-
-    Write-Host "`n[Buoc 3/4] Chay kiem thu xac nhan toan he thong..." -ForegroundColor Cyan
-    Run-Test
-
-    Write-Host "`n[Buoc 4/4] Lap chung chi Dong Bang (Freeze Certificate)..." -ForegroundColor Cyan
-    $cert = @"
-=================================================================
-        NET-TUTOS PROJECT FREEZE CERTIFICATE (PHASE 28)
-=================================================================
-  * Timestamp: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
-  * Architecture: .NET 10.0 / C# 14 / ASP.NET Core 10 / MAUI 10
-  * Projects in slnx: 28 Projects across 5 Layers
-  * Test Suite Status: 255/255 PASSING (100% Quality Gate)
-  * Artifacts Sealed:
-      - Android Signed APK: dist/mobile/NET-Tutos-v1.0.0-Signed.apk
-      - VS Code Extension: dist/vscode/vscode-atus-0.1.0.vsix
-      - Helm Production Chart: dist/helm/nettutos-1.0.0.tgz
-      - Database Snapshot: data/snapshots/dotnet_tutorials_freeze.db
-  * Handover Playbook: docs/PROJECT_FREEZE_AND_RESUMPTION_PLAYBOOK.md
-=================================================================
-Du an da san sang o trang thai dong bang hoan hao. 
-Bat ky luc nao muon mo lai, chi can chay: ./scripts/nettutos.ps1 up
-=================================================================
-"@
-    Write-Host $cert -ForegroundColor Green
-    $cert | Out-File (Join-Path $repoRoot "data/snapshots/FREEZE_CERTIFICATE.txt") -Encoding utf8
 }
 
 switch ($Command.ToLower()) {
@@ -339,6 +286,5 @@ switch ($Command.ToLower()) {
     "backup"  { Run-Backup }
     "restore" { Run-Restore }
     "pack"    { Run-Pack }
-    "freeze"  { Run-Freeze }
     default   { Show-Help }
 }

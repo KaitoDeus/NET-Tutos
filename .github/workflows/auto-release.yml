@@ -76,14 +76,14 @@ jobs:
             const releaseNotes = [
               `## 🚀 NET-Tutos Release \`${currentTag}\``,
               '',
-              'Enterprise Distributed **.NET 10 & C# 14** Learning Ecosystem (`YarpGateway`, `ASP.NET Core 10 MVC BFF`, `.NET MAUI 10`, `CodeRunner`, `Gamification`, `AiTutor`, `Catalog`, `Redis 7 Hybrid Cache`, `RabbitMQ`, `PostgreSQL 17`).',
+              'Enterprise Distributed **.NET 10 & C# 14** Learning Ecosystem (`YarpGateway`, `ASP.NET Core 10 MVC BFF`, `CodeRunner`, `Gamification`, `AiTutor`, `Catalog`, `Redis 7 Hybrid Cache`, `RabbitMQ`, `PostgreSQL 17`). Companion Flutter client: [`KaitoDeus/NET-Tutos-Mobile`](https://github.com/KaitoDeus/NET-Tutos-Mobile).',
               '',
               ...(features.length ? ['### ✨ New Features & Microservices', ...features, ''] : []),
               ...(fixes.length ? ['### 🐛 Bug Fixes & Performance', ...fixes, ''] : []),
               ...(docsAndCi.length ? ['### 📚 Documentation & CI/CD Automation', ...docsAndCi, ''] : []),
               ...(others.length ? ['### 🔧 Other Changes', ...others, ''] : []),
               '---',
-              `**Quality Gate:** \`255/255 Automated Tests Passing\` • **License:** [MIT License](https://github.com/${owner}/${repo}/blob/main/LICENSE)`
+              `**Quality Gate:** \`402/402 Ecosystem Tests Passing (363 NET-Tutos + 39 NET-Tutos-Mobile)\` • **License:** [MIT License](https://github.com/${owner}/${repo}/blob/main/LICENSE)`
             ].join('\n');
 
             const { data: release } = await github.rest.repos.createRelease({
@@ -98,22 +98,3 @@ jobs:
             });
 
             core.info(`Published GitHub Release: ${release.html_url}`);
-
-            const fs = require('fs');
-            const path = require('path');
-            const helmPath = path.join(process.cwd(), 'dist', 'helm', 'nettutos-1.0.0.tgz');
-            if (fs.existsSync(helmPath)) {
-              try {
-                await github.rest.repos.uploadReleaseAsset({
-                  owner,
-                  repo,
-                  release_id: release.id,
-                  name: 'nettutos-1.0.0.tgz',
-                  data: fs.readFileSync(helmPath),
-                  headers: { 'content-type': 'application/gzip' }
-                });
-                core.info('Attached Helm chart asset to GitHub release.');
-              } catch (err) {
-                core.warning(`Failed to attach Helm asset: ${err.message}`);
-              }
-            }

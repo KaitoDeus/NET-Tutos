@@ -2,7 +2,7 @@
 
 Document Type: Chronological Development History, Wave Log & Verified Snapshot  
 System: **NET-Tutos** — Enterprise Distributed .NET 10 & C# 14 Learning Ecosystem  
-Repository Span: **`2026-09-29` → `2026-12-27` (`237` commits on `main`)**  
+Repository Span: **`2026-09-29` → `2026-12-27` (`238` commits on `main`)**  
 Companion SSOT: [**10. Project Roadmap, Completed Phases & AI Context Memory**](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md)
 
 ---
@@ -176,18 +176,24 @@ flowchart LR
 - Split `mobile-flutter/` with its full 7-commit history via `git subtree split` into **`D:\NET-Tutos-Mobile`**, added standalone `README.md` + `.github/workflows/flutter-ci.yml`, verified **`39/39`** Flutter tests (`flutter test -j 1`), and pushed **`54a4505`** to **[`https://github.com/KaitoDeus/NET-Tutos-Mobile.git`](https://github.com/KaitoDeus/NET-Tutos-Mobile)**.
 - Converted `mobile-flutter/` in `NET-Tutos` to a Git submodule tracking `main` (`.gitmodules`, `54a4505`), removed the duplicate `flutter-android` job from `.github/workflows/mobile-android.yml` and the redundant `mobile-flutter/**` line in `.gitattributes`.
 
+### Wave 23 — Phase 50 Repository Cleanup & Recruiter-Ready Polish (`2026-12-27`)
+- Removed **51** unused vendor files in `src/Presentation/Web/wwwroot/lib/` (`60 -> 9`: exact 5 runtime files + 4 license files used by `_Layout.cshtml`, `_ValidationScriptsPartial.cshtml`, and `sw.js`).
+- Retired stale Phase 28 freeze artifacts (`dist/helm/nettutos-1.0.0.tgz`, `data/snapshots/*`, `scripts/make_snapshot.py`) and updated `AdminController.cs`, `AdminViewModels.cs`, `FreezeOverview.cshtml`, `scripts/nettutos.ps1`, and `.github/workflows/auto-release.yml`.
+- Retired the duplicate `.NET MAUI 10` client (`src/Presentation/Mobile`, `src/Presentation/NET-Tutos.Mobile.Core`, `tests/NET-Tutos.Mobile.Tests`, `scripts/start-mobile.ps1`, `.github/workflows/mobile-android.yml`) so [`KaitoDeus/NET-Tutos-Mobile`](https://github.com/KaitoDeus/NET-Tutos-Mobile) is the sole mobile client (`NET-Tutos.slnx`: **32 -> 29 projects**), updating `ci.yml` and `security-audit.yml`.
+- Relocated `AI_skills.md` -> `docs/AI_SKILLS.md`, preserved `auto-pr.yml` / `auto-merge.yml` / `scripts/New-AutoPullRequest.ps1` for GitOps showcase, and tightened root `README.md` into a concise recruiter-ready overview.
+
 ---
 
-## 4. Verified Project Snapshot (as of `2026-12-27`, Phase 49)
+## 4. Verified Project Snapshot (as of `2026-12-27`, Phase 50)
 
 | Metric | Verified Value | Source |
 | :--- | :--- | :--- |
-| Total Git Commits | **237** (`2026-09-29` → `2026-12-27`) | `git rev-list --count HEAD` |
-| Solution Projects | **32** across 6 folders (`00..05`) + **`mobile-flutter/`** submodule (`KaitoDeus/NET-Tutos-Mobile`) | `NET-Tutos.slnx`, `.gitmodules` |
+| Total Git Commits | **238** (`2026-09-29` → `2026-12-27`) | `git rev-list --count HEAD` |
+| Solution Projects | **29** across 6 folders (`00..05`) + **`mobile-flutter/`** submodule (`KaitoDeus/NET-Tutos-Mobile`) | `NET-Tutos.slnx`, `.gitmodules` |
 | Docker Compose Services | **13** (`postgres`, `redis`, `rabbitmq`, `kafka`, `coderunner`, `gamification`, `aitutor`, `catalog`, `web`, `gateway`, `prometheus`, `grafana`, `tempo`) | `docker-compose.yml` |
 | Helm Templates | **5** (`_helpers.tpl`, `infrastructure.yaml`, `microservices.yaml`, `observability.yaml`, `cert-manager.yaml`) + `dashboards/nettutos-observability.json` | `deploy/helm/nettutos/` |
 | Seeded Learning Catalog | **8** Categories, **101** Active Tutorials (**101/101** EN Markdown bodies & syllabus links), **161** Quiz Questions (VI/EN), **14** Coding Challenges (**56** Test Cases), **30** Flashcards, **12** SQL Challenges, **3** Capstone Projects, **1,000** Users | `DbInitializer`, `CurriculumExpansionSeeder`, `CurriculumQuizExpansionSeeder`, `CoreQuizDepthSeeder`, `DeepDomainQuizSeeder`, `PracticeBankExpansionSeeder`, `SqlPlaygroundService` |
-| Automated Test Suite | **431/431** passing — `.NET` **377/377** (`AiTutor 16`, `Catalog 17`, `CodeRunner 30`, `Gamification 16`, `Gateway 11`, `Integration 76`, `Mobile 29`, `Unit 182`) + **Flutter `39/39`** + VS Code `node:test` **6/6** + Playwright E2E **9/9** | `dotnet test` (Release + Coverage) + `flutter test` + `npm test` + `npx playwright test` (2026-12-27) |
+| Automated Test Suite | **402/402** ecosystem — `NET-Tutos` **363/363** (`.NET` **348/348**: `AiTutor 16`, `Catalog 17`, `CodeRunner 30`, `Gamification 16`, `Gateway 11`, `Integration 76`, `Unit 182`; VS Code `node:test` **6/6**; Playwright E2E **9/9**) + **Flutter `39/39`** in `NET-Tutos-Mobile` | `dotnet test` (Release) + `npm test` + Playwright E2E CI + `flutter test` (2026-12-27) |
 | NuGet CVEs (`30/30` non-MAUI `.csproj`s) | **0** vulnerable packages (`MassTransit 8.3.7` Apache 2.0, `Npgsql 10.0.4`, `EF Core 10.0.16`, `YamlDotNet 18.1.2`) | `dotnet list ... --vulnerable --include-transitive` |
 | CSP Policy | Strict enforced nonce CSP with **`script-src-attr 'none'`** | `Program.cs` & Playwright E2E |
 
@@ -198,5 +204,5 @@ flowchart LR
 1. **Always verify claims against live code & DB**: Documentation drifted behind reality (`28` vs `31` projects, `101` syllabus vs `49` seeded tutorials, `MassTransit 8.3.7` vs `9.2.6`). Periodic audits prevent stale assumptions.
 2. **Guard Dependabot auto-merges**: Blind major-version bumps caused `Caching.StackExchangeRedis 11.0.0` drift on `net10.0` and silently re-upgraded `MassTransit` from Apache 2.0 `8.3.7` to `9.2.6` (commercial license check needed in Phase 33).
 3. **Never fall back to non-unique prefixes**: Matching `"Bài N"` across categories where numbering restarts at `Bài 1:` overwrote 38/49 tutorials on `/Tutorials?culture=en`. Exact slug/title lookup + live browser checks caught the real root cause immediately.
-4. **Keep the repo clean of AI harness artifacts**: Local agent folders and skill caches live in `.gitignore` and are documented via `AI_skills.md` so GitHub's C# language breakdown stays accurate.
+4. **Keep the repo clean of AI harness artifacts**: Local agent folders and skill caches live in `.gitignore` and are documented via `docs/AI_SKILLS.md` so GitHub's C# language breakdown stays accurate.
 5. **Pair security fixes with auth-boundary tests**: Updating `Phase21`/`Phase28` ensured unauthenticated access stays blocked while preserving service-level verification.

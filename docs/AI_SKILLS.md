@@ -13,7 +13,7 @@ Tệp duy nhất lưu trữ toàn bộ **Agent Skills** (từ [`skills.sh`](http
 
 Danh mục skill và rule bên dưới được tuyển chọn dựa trên codebase thực tế đã rà soát:
 
-- **Solution**: `NET-Tutos.slnx` (**31 project** / 6 thư mục `00..05`: `YarpGateway`, `web`, `Mobile.Core`, `Mobile` Android-only, 4 microservice × 4 tầng DDD `CodeRunner` / `Gamification` / `AiTutor` / `Catalog`, `BuildingBlocks.Common`, `BuildingBlocks.EventBus`, `NET-Tutos.AppHost` Aspire 13.6.5, và 8 test project).
+- **Solution**: `NET-Tutos.slnx` (**29 project** / 6 thư mục `00..05`: `YarpGateway`, `web`, 4 microservice × 4 tầng DDD `CodeRunner` (+ `CodeRunner.Worker`) / `Gamification` / `AiTutor` / `Catalog`, `BuildingBlocks.Common`, `BuildingBlocks.EventBus`, `NET-Tutos.AppHost` Aspire 13.6.5, và 7 test project; app Flutter nằm ở submodule `mobile-flutter/` -> `KaitoDeus/NET-Tutos-Mobile`).
 - **Runtime / Frameworks**: `.NET 10.0`, `C# 14`, ASP.NET Core 10 MVC/Minimal API, SignalR, `.NET MAUI 10` (`net10.0-android`), Roslyn `Microsoft.CodeAnalysis.CSharp.Scripting 5.9.0`, TypeScript VS Code extension (`extensions/vscode-atus`).
 - **Data / Messaging / Cache**: PostgreSQL 17 (`pgvector/pgvector:pg17`, 37 bảng trong `AppDbContext`, SQLite fallback), Redis 7 (L2 cache + DataProtection + SignalR backplane + Gateway quota), RabbitMQ + MassTransit (`9.2.6` — cần lưu ý kiểm tra tương thích với `8.3.7`), Apache Kafka KRaft (`Confluent.Kafka 2.16.0`), SQLite `:memory:` cho SQL Playground.
 - **AI & Search**: Google **Gemini API** (`gemini-3.8-flash`, `gemini-embedding-001` — **không** dùng Anthropic/Claude API), Hybrid RAG (`pgvector` + TF-IDF 4096-dim), Google Translate TTS proxy.
@@ -45,7 +45,7 @@ Danh mục skill và rule bên dưới được tuyển chọn dựa trên codeb
   - `grill-me` & `grill-with-docs` — phản biện thiết kế trước khi implement.
   - `to-spec`, `to-tickets`, `implement-spec` — bóc tách Phase 29+.
   - `perfect-docs` — audit tài liệu đảm bảo mọi con số/ví dụ khớp mã nguồn thực tế.
-  - `writing-for-agents` — bảo trì `AI_skills.md` và `AGENTS.local.md`.
+  - `writing-for-agents` — bảo trì `docs/AI_SKILLS.md` và `AGENTS.local.md`.
   - `handoff`, `pr`, `research` — bàn giao phiên, viết PR body, nghiên cứu nguồn chính thống.
 - **8 skills mở rộng *(cũng đã cài `-g`)***: `ask-matt`, `implement`, `prototype`, `retro`, `triage` *(lưu ý cảnh báo mục 3.6)*, `wayfinder`, `wizard` *(lưu ý cảnh báo mục 3.6)*, `teach`.
 - **Không cần cho lõi .NET**: `migrate-to-shoehorn`, `setup-ts-deep-modules` (chỉ hợp nếu tách module TS lớn), `git-guardrails-claude-code` (chỉ dành cho hooks Claude Code), `writing-beats/fragments/shape`, `ea`, `claude-handoff`.
@@ -197,7 +197,7 @@ trigger: always_on
 # NET-Tutos Engineering & AI Agent Rules
 
 ## R1. Architecture & Tech Stack Integrity
-- Pure **.NET 10 / C# 14** ecosystem: ASP.NET Core 10 MVC/Razor/SignalR BFF (`src/Presentation/Web`), `.NET MAUI 10` Android (`src/Presentation/Mobile` + pure `net10.0` `NET-Tutos.Mobile.Core`), YARP Gateway (`src/Gateways/Gateway`), 4-layer DDD microservices (`CodeRunner`, `Gamification`, `AiTutor`, `Catalog`), Shared BuildingBlocks (`Common`, `EventBus`), `.NET Aspire` (`NET-Tutos.AppHost`), and TypeScript VS Code extension (`extensions/vscode-atus`). Do NOT introduce Next.js or external JS SPA frameworks.
+- Pure **.NET 10 / C# 14** backend ecosystem: ASP.NET Core 10 MVC/Razor/SignalR BFF (`src/Presentation/Web`), YARP Gateway (`src/Gateways/Gateway`), 4-layer DDD microservices (`CodeRunner`, `Gamification`, `AiTutor`, `Catalog`), Shared BuildingBlocks (`Common`, `EventBus`), `.NET Aspire` (`NET-Tutos.AppHost`), and TypeScript VS Code extension (`extensions/vscode-atus`). Companion Flutter/Dart mobile client lives in `KaitoDeus/NET-Tutos-Mobile` (Git submodule at `mobile-flutter/`). Do NOT introduce Next.js or external JS SPA frameworks.
 - Keep **4-layer Clean Architecture** strict: `Domain` has zero infrastructure deps; `Application` must NOT reference `Microsoft.EntityFrameworkCore` or concrete DB/HTTP drivers (fix existing leak in `Gamification.Application` when touching it).
 - Preserve **Strangler Fig resilient fallback** (Web BFF delegates over HTTP with short timeouts and falls back cleanly when microservices/Docker are offline), without silently masking broken Aspire/Docker connection strings.
 - Keep **Gemini API** (`gemini-3.8-flash` / `gemini-embedding-001`) via `x-goog-api-key` header (never `?key=` query string). Always pass `ragContext` into prompts when computed.
@@ -221,8 +221,8 @@ trigger: always_on
 - Maintain mobile responsiveness down to 320px (`overflow-x: clip`, single-row mobile header), WCAG 2.2 accessibility (`accessibility` skill), and avoid caching authenticated HTML pages in `sw.js`.
 
 ## R5. Repo Hygiene, Verification & Honesty
-- **Do NOT commit agent folders**: Keep `.agents/`, `.claude/`, `.codex/`, `.cursor/`, `.gemini/`, `skills/`, `skills-lock.json`, `AGENTS.local.md` untracked/gitignored so GitHub Linguist stays focused on C#. Reference `AI_skills.md` instead.
-- **No fabricated metrics**: Always derive project counts (31 in `.slnx`), container counts (13 in Compose), table counts (37 in `AppDbContext`), DB tutorial counts (49 vs 101 in `CurriculumService`), and test counts from live source/CLI output — never hardcode stale numbers in docs, PR templates, or freeze certificates.
+- **Do NOT commit agent folders**: Keep `.agents/`, `.claude/`, `.codex/`, `.cursor/`, `.gemini/`, `skills/`, `skills-lock.json`, `AGENTS.local.md` untracked/gitignored so GitHub Linguist stays focused on C#. Reference `docs/AI_SKILLS.md` instead.
+- **No fabricated metrics**: Always derive project counts (29 in `.slnx`), container counts (13 in Compose), table counts (37 in `AppDbContext`), DB tutorial counts (101/101 bilingual), quiz counts (161), and test counts (363 repo / 402 ecosystem) from live source/CLI output — never hardcode stale numbers in docs, PR templates, or freeze certificates.
 - **Git, Auto-Commit/Push & Verification**: Use Conventional Commits, avoid destructive `git checkout -B` or blind `git add -A`, verify changes with `dotnet build` / `dotnet test` (and `npm --prefix extensions/vscode-atus test` when touching the extension), and **automatically stage, commit, and push (`git push`) after every completed & verified task that modifies repository files** (never commit gitignored agent folders, `.env`, `*.db`, `*.apk`, or `*.vsix`).
 
 ## R6. Tool Routing & Context Hygiene (with `agy-fast`)
@@ -343,7 +343,7 @@ node ~/.gemini/config/plugins/agy-fast/scripts/install.mjs doctor
 `.gitignore` của dự án đã được cấu hình bỏ qua:
 `.agents/`, `.agent/`, `.claude/`, `.codex/`, `.cursor/`, `.gemini/`, `.windsurf/`, `.github/skills/`, `.github/agents/`, `skills/`, `skills-lock.json`, `AGENTS.local.md`, `CLAUDE.local.md`.
 
-*(Tùy chọn)* Nếu vẫn muốn GitHub Linguist bỏ qua toàn bộ tệp Markdown tài liệu (kể cả `docs/` và `AI_skills.md`) khi tính % ngôn ngữ, có thể tạo `.gitattributes` với dòng:
+*(Tùy chọn)* Nếu vẫn muốn GitHub Linguist bỏ qua toàn bộ tệp Markdown tài liệu (kể cả `docs/` và `docs/AI_SKILLS.md`) khi tính % ngôn ngữ, có thể tạo `.gitattributes` với dòng:
 ```gitattributes
 *.md linguist-documentation
 ```

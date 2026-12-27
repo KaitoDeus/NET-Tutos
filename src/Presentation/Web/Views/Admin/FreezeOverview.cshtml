@@ -14,17 +14,17 @@
             <div>
                 <div class="d-flex align-items-center gap-2 mb-2">
                     <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-3 py-1.5 rounded-pill fw-semibold">
-                        <i class="bi bi-snow me-1"></i> @(isEn ? "Phase 28: Master Project Freeze" : "Giai Đoạn 28: Đóng Băng & Bàn Giao Hoàn Chỉnh")
+                        <i class="bi bi-snow me-1"></i> @(isEn ? "System Health & Handover" : "Tình Trạng Hệ Thống & Bàn Giao")
                     </span>
                     <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle px-3 py-1.5 rounded-pill fw-semibold">
-                        <i class="bi bi-shield-check me-1"></i> @(isEn ? "254/254 Tests Passing" : "254/254 Kiểm Thử Thành Công")
+                        <i class="bi bi-shield-check me-1"></i> @(isEn ? "363 Repo / 402 Ecosystem Tests" : "363 Repo / 402 Hệ Sinh Thái Tests")
                     </span>
                 </div>
-                <h3 class="fw-bold mb-1">@(isEn ? "Turnkey System Freeze & Handover Portal" : "Cổng Bàn Giao & Đóng Băng Hệ Thống Turnkey")</h3>
+                <h3 class="fw-bold mb-1">@(isEn ? "System Overview & Release Readiness" : "Tổng Quan Hệ Thống & Sẵn Sàng Phát Hành")</h3>
                 <p class="text-secondary mb-0 small">
                     @(isEn
-                        ? "The entire platform is sealed with all 28 projects, 4 microservices, K8s Helm, MAUI 10 mobile, and DB snapshots ready for instant resumption."
-                        : "Toàn bộ nền tảng đã được niêm phong với 28 project, 4 microservice, Helm K8s, mobile MAUI 10 và bản snapshot CSDL sẵn sàng mở lại bất kỳ lúc nào.")
+                        ? "29 .NET 10 projects, 4 DDD microservices, K8s Helm chart, VS Code Atus v0.2.0, and linked Flutter submodule (NET-Tutos-Mobile)."
+                        : "29 project .NET 10, 4 microservice DDD, Helm K8s, VS Code Atus v0.2.0 và submodule Flutter (NET-Tutos-Mobile).")
                 </p>
             </div>
             <div class="d-flex flex-wrap gap-2">
@@ -87,7 +87,7 @@
                     <h5 class="fw-bold mb-0">
                         <i class="bi bi-box-seam me-2 text-primary"></i>@(isEn ? "Standalone Release Artifacts" : "Thành Phẩm Đóng Gói Độc Lập")
                     </h5>
-                    <span class="badge bg-secondary-subtle text-secondary px-2.5 py-1 rounded-pill small">Thư mục dist/</span>
+                    <span class="badge bg-secondary-subtle text-secondary px-2.5 py-1 rounded-pill small">Live Repo &amp; dist/</span>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
@@ -164,16 +164,16 @@
             </div>
             <div class="col-md-4">
                 <div class="p-3 rounded-3 border bg-body-tertiary h-100">
-                    <div class="fw-bold text-success mb-1">Chạy Mobile App</div>
+                    <div class="fw-bold text-success mb-1">Chạy Mobile App (Flutter)</div>
                     <code class="d-block p-2 bg-dark text-light rounded mb-2 small">./scripts/nettutos.ps1 mobile</code>
-                    <p class="small text-body-secondary mb-0">Tự động mở máy ảo Android và deploy app MAUI 10.</p>
+                    <p class="small text-body-secondary mb-0">Hướng dẫn khởi chạy submodule <code>mobile-flutter/</code> (NET-Tutos-Mobile).</p>
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="p-3 rounded-3 border bg-body-tertiary h-100">
                     <div class="fw-bold text-info mb-1">Kiểm thử toàn diện</div>
                     <code class="d-block p-2 bg-dark text-light rounded mb-2 small">./scripts/nettutos.ps1 test</code>
-                    <p class="small text-body-secondary mb-0">Chạy toàn bộ 254 test kiểm thử tự động, lint Helm và Compose.</p>
+                    <p class="small text-body-secondary mb-0">Chạy 348 test .NET, 6 test VS Code Atus và lint Helm chart.</p>
                 </div>
             </div>
         </div>
