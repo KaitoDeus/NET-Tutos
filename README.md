@@ -9,7 +9,7 @@
 [![Observability](https://img.shields.io/badge/Observability-Prometheus_%2B_Grafana-E6522C?logo=prometheus&logoColor=white)](observability/)
 [![VS Code Extension](https://img.shields.io/badge/VS_Code-Atus_Pair_Programmer-007ACC?logo=visualstudiocode&logoColor=white)](extensions/vscode-atus)
 [![.NET MAUI](https://img.shields.io/badge/.NET_MAUI-10.0_Phase_27-512BD4?logo=dotnet)](src/Presentation/Mobile)
-[![Flutter](https://img.shields.io/badge/Flutter-3.50_Side--by--Side-02569B?logo=flutter&logoColor=white)](mobile-flutter)
+[![Flutter](https://img.shields.io/badge/Flutter-NET--Tutos--Mobile_(Submodule)-02569B?logo=flutter&logoColor=white)](https://github.com/KaitoDeus/NET-Tutos-Mobile)
 [![.NET Aspire](https://img.shields.io/badge/.NET_Aspire-13.6.5-512BD4?logo=dotnet)](src/Orchestration/NET-Tutos.AppHost)
 [![Tests](https://img.shields.io/badge/Tests-431%2F431_Passing-10B981)](tests/)
 [![Cache](https://img.shields.io/badge/Cache-Hybrid_L1_%2B_Redis_7-DC382D?logo=redis&logoColor=white)](docker-compose.yml)
@@ -316,9 +316,9 @@ Then open **`http://localhost:5001`** (or **`http://localhost:5262`**) and explo
 
 ---
 
-### Option C: Run Mobile Clients (`.NET MAUI 10` & Side-by-Side `Flutter/Dart`)
+### Option C: Run Mobile Clients (`.NET MAUI 10` & Dedicated `Flutter/Dart` Repo)
 
-> **Note:** Both mobile clients talk to the same ASP.NET Core 10 BFF (`/api/mobile/*`, `/api/sql/*`, `/api/tts/speak`). Shared pure `net10.0` logic lives in [`src/Presentation/NET-Tutos.Mobile.Core`](src/Presentation/NET-Tutos.Mobile.Core) (`29/29` tests). The side-by-side Flutter/Dart client lives in [`mobile-flutter/`](mobile-flutter) (`applicationId: com.nettutos.mobile.flutter`, `39/39` tests, `linguist-generated=true` in `.gitattributes`).
+> **Note:** Both mobile clients talk to the same ASP.NET Core 10 BFF (`/api/mobile/*`, `/api/sql/*`, `/api/tts/speak`, `/api/playground/*`, `/api/cheatsheet`, `/api/certificates/*`, `/api/leaderboard`). Shared pure `net10.0` logic lives in [`src/Presentation/NET-Tutos.Mobile.Core`](src/Presentation/NET-Tutos.Mobile.Core) (`29/29` tests). The **`Flutter/Dart`** client lives in its own repository **[KaitoDeus/NET-Tutos-Mobile](https://github.com/KaitoDeus/NET-Tutos-Mobile)** (`applicationId: com.nettutos.mobile.flutter`, `39/39` tests, standalone CI) and is linked here as a Git submodule at `mobile-flutter/`. Clone with `git clone --recurse-submodules https://github.com/KaitoDeus/NET-Tutos.git` (or run `git submodule update --init --recursive`).
 
 1. Ensure the backend is running on port `5000` (Android emulators connect to host `localhost:5000` via `10.0.2.2:5000`).
 2. Run **`.NET MAUI 10`** Android client:
@@ -391,7 +391,7 @@ npm --prefix extensions/vscode-atus test
 # 10. Playwright E2E live browser smoke suite against running Web BFF (9 tests)
 npm --prefix tests/e2e test
 
-# 11. Side-by-side Flutter/Dart unit & widget tests (39 tests)
+# 11. Dedicated Flutter/Dart companion repo tests (https://github.com/KaitoDeus/NET-Tutos-Mobile, submodule mobile-flutter/) (39 tests)
 Push-Location mobile-flutter; flutter test; Pop-Location
 ```
 

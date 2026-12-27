@@ -1,0 +1,4 @@
+[submodule "mobile-flutter"]
+	path = mobile-flutter
+	url = https://github.com/KaitoDeus/NET-Tutos-Mobile.git
+	branch = main

@@ -2,7 +2,7 @@
 
 Document Type: Chronological Development History, Wave Log & Verified Snapshot  
 System: **NET-Tutos** — Enterprise Distributed .NET 10 & C# 14 Learning Ecosystem  
-Repository Span: **`2026-09-29` → `2026-12-27` (`236` commits on `main`)**  
+Repository Span: **`2026-09-29` → `2026-12-27` (`237` commits on `main`)**  
 Companion SSOT: [**10. Project Roadmap, Completed Phases & AI Context Memory**](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md)
 
 ---
@@ -171,14 +171,19 @@ flowchart LR
 - Upgraded `extensions/vscode-atus` to **`v0.2.0`** adding `atus.practiceSql`, `atus.practiceQuiz`, and `atus.syncLessonProgress` plus `atusClient.ts` helpers & unit test (`+1` → **`6/6`**).
 - Verified **`182/182` Release UnitTests**, **`76/76` Release IntegrationTests + `XPlat Code Coverage`**, **`39/39` Flutter tests**, **`flutter analyze --no-fatal-infos` exit 0** (31 expected `material.dart` infos), **`app-debug.apk` built (`25.9s`)**, and **`6/6` VS Code tests** (`tsc --noEmit` exit `0`).
 
+### Wave 22 — Phase 49 Portfolio Showcase Alignment & `NET-Tutos-Mobile` Submodule Split (`2026-12-27`)
+- Confirmed **Portfolio Showcase** direction (keeping the distributed `.NET 10` architecture intact with documented trade-offs & zero-downtime in-process fallbacks).
+- Split `mobile-flutter/` with its full 7-commit history via `git subtree split` into **`D:\NET-Tutos-Mobile`**, added standalone `README.md` + `.github/workflows/flutter-ci.yml`, verified **`39/39`** Flutter tests (`flutter test -j 1`), and pushed **`54a4505`** to **[`https://github.com/KaitoDeus/NET-Tutos-Mobile.git`](https://github.com/KaitoDeus/NET-Tutos-Mobile)**.
+- Converted `mobile-flutter/` in `NET-Tutos` to a Git submodule tracking `main` (`.gitmodules`, `54a4505`), removed the duplicate `flutter-android` job from `.github/workflows/mobile-android.yml` and the redundant `mobile-flutter/**` line in `.gitattributes`.
+
 ---
 
-## 4. Verified Project Snapshot (as of `2026-12-27`, Phases 46–48)
+## 4. Verified Project Snapshot (as of `2026-12-27`, Phase 49)
 
 | Metric | Verified Value | Source |
 | :--- | :--- | :--- |
-| Total Git Commits | **236** (`2026-09-29` → `2026-12-27`) | `git rev-list --count HEAD` |
-| Solution Projects | **32** across 6 folders (`00..05`) + **`mobile-flutter/`** (side-by-side) | `NET-Tutos.slnx`, `mobile-flutter/pubspec.yaml` |
+| Total Git Commits | **237** (`2026-09-29` → `2026-12-27`) | `git rev-list --count HEAD` |
+| Solution Projects | **32** across 6 folders (`00..05`) + **`mobile-flutter/`** submodule (`KaitoDeus/NET-Tutos-Mobile`) | `NET-Tutos.slnx`, `.gitmodules` |
 | Docker Compose Services | **13** (`postgres`, `redis`, `rabbitmq`, `kafka`, `coderunner`, `gamification`, `aitutor`, `catalog`, `web`, `gateway`, `prometheus`, `grafana`, `tempo`) | `docker-compose.yml` |
 | Helm Templates | **5** (`_helpers.tpl`, `infrastructure.yaml`, `microservices.yaml`, `observability.yaml`, `cert-manager.yaml`) + `dashboards/nettutos-observability.json` | `deploy/helm/nettutos/` |
 | Seeded Learning Catalog | **8** Categories, **101** Active Tutorials (**101/101** EN Markdown bodies & syllabus links), **161** Quiz Questions (VI/EN), **14** Coding Challenges (**56** Test Cases), **30** Flashcards, **12** SQL Challenges, **3** Capstone Projects, **1,000** Users | `DbInitializer`, `CurriculumExpansionSeeder`, `CurriculumQuizExpansionSeeder`, `CoreQuizDepthSeeder`, `DeepDomainQuizSeeder`, `PracticeBankExpansionSeeder`, `SqlPlaygroundService` |
