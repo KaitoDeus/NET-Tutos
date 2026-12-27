@@ -19,7 +19,7 @@
             @(isEn ? "Sharpen algorithmic thinking, consolidate C# skills, and earn XP points through practical LeetCode-style challenges with automated testing." : "Rèn luyện tư duy thuật toán, củng cố kỹ năng C# và tích lũy điểm XP thông qua hệ thống bài tập thực chiến có chấm điểm tự động LeetCode-style.")
         </p>
         <div class="d-flex justify-content-center gap-2 mt-3">
-            <a asp-action="Index" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold">
+            <a asp-action="Index" class="btn btn-outline-primary rounded-2 px-4 py-2 fw-semibold">
                 <i class="bi bi-terminal-fill me-1"></i> @(isEn ? "Open C# Sandbox" : "Mở C# Playground tự do")
             </a>
         </div>
@@ -33,26 +33,26 @@
                 <div class="d-flex flex-wrap align-items-center gap-1">
                     <span class="small fw-semibold text-body-secondary me-2">@(isEn ? "Difficulty:" : "Độ khó:")</span>
                     <a asp-action="Challenges" asp-route-categoryId="@selectedCategory" 
-                       class="btn btn-sm rounded-pill px-3 @(!selectedDifficulty.HasValue ? "btn-primary" : "btn-outline-secondary")">
+                       class="btn btn-sm rounded-2 px-3 @(!selectedDifficulty.HasValue ? "btn-primary" : "btn-outline-secondary")">
                         @(isEn ? "All" : "Tất cả")
                     </a>
                     <a asp-action="Challenges" asp-route-difficulty="@NET_Tutos.Models.Entities.DifficultyLevel.Beginner" asp-route-categoryId="@selectedCategory" 
-                       class="btn btn-sm rounded-pill px-3 @(selectedDifficulty == NET_Tutos.Models.Entities.DifficultyLevel.Beginner ? "btn-success" : "btn-outline-secondary")">
+                       class="btn btn-sm rounded-2 px-3 @(selectedDifficulty == NET_Tutos.Models.Entities.DifficultyLevel.Beginner ? "btn-success" : "btn-outline-secondary")">
                         @(isEn ? "Beginner" : "Cơ bản")
                     </a>
                     <a asp-action="Challenges" asp-route-difficulty="@NET_Tutos.Models.Entities.DifficultyLevel.Intermediate" asp-route-categoryId="@selectedCategory" 
-                       class="btn btn-sm rounded-pill px-3 @(selectedDifficulty == NET_Tutos.Models.Entities.DifficultyLevel.Intermediate ? "btn-primary" : "btn-outline-secondary")">
+                       class="btn btn-sm rounded-2 px-3 @(selectedDifficulty == NET_Tutos.Models.Entities.DifficultyLevel.Intermediate ? "btn-primary" : "btn-outline-secondary")">
                         @(isEn ? "Intermediate" : "Trung cấp")
                     </a>
                     <a asp-action="Challenges" asp-route-difficulty="@NET_Tutos.Models.Entities.DifficultyLevel.Advanced" asp-route-categoryId="@selectedCategory" 
-                       class="btn btn-sm rounded-pill px-3 @(selectedDifficulty == NET_Tutos.Models.Entities.DifficultyLevel.Advanced ? "btn-danger" : "btn-outline-secondary")">
+                       class="btn btn-sm rounded-2 px-3 @(selectedDifficulty == NET_Tutos.Models.Entities.DifficultyLevel.Advanced ? "btn-danger" : "btn-outline-secondary")">
                         @(isEn ? "Advanced" : "Nâng cao")
                     </a>
                 </div>
 
                 <!-- Category dropdown -->
                 <div class="dropdown">
-                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle rounded-pill px-3 py-1.5" type="button" data-bs-toggle="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle rounded-2 px-3 py-1.5" type="button" data-bs-toggle="dropdown">
                         <i class="bi bi-funnel me-1"></i>
                         @(selectedCategory.HasValue 
                             ? categories.FirstOrDefault(c => c.Id == selectedCategory.Value)?.GetTitle(isEn) ?? (isEn ? "Topic" : "Chuyên đề") 
@@ -83,7 +83,7 @@
             <div class="col-12 text-center py-5 text-body-secondary">
                 <i class="bi bi-clipboard-x display-4 d-block mb-3 opacity-50"></i>
                 <p>@(isEn ? "No challenges match the current filter criteria." : "Không tìm thấy thử thách nào phù hợp với bộ lọc hiện tại.")</p>
-                <a asp-action="Challenges" class="btn btn-sm btn-primary rounded-pill px-3">@(isEn ? "Clear filters" : "Xóa bộ lọc")</a>
+                <a asp-action="Challenges" class="btn btn-sm btn-primary rounded-2 px-3">@(isEn ? "Clear filters" : "Xóa bộ lọc")</a>
             </div>
         }
         else
@@ -132,7 +132,7 @@
                                         </span>
                                     }
                                 </div>
-                                <a asp-action="Index" asp-route-slug="@challenge.Slug" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold">
+                                <a asp-action="Index" asp-route-slug="@challenge.Slug" class="btn btn-sm btn-primary rounded-2 px-3 fw-semibold">
                                     @(isEn ? "Solve Challenge" : "Luyện tập") <i class="bi bi-arrow-right ms-1"></i>
                                 </a>
                             </div>

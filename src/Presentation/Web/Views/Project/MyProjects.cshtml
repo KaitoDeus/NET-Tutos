@@ -23,7 +23,7 @@
             </h2>
             <p class="text-body-secondary mb-0">@(isEn ? "Track submission status, score benchmarks, and instructor code review feedback for your submitted projects." : "Theo dõi trạng thái, điểm số và nhận xét Code Review của Giảng viên cho các đồ án bạn đã nộp.")</p>
         </div>
-        <a asp-action="Index" class="btn btn-outline-primary rounded-pill px-3 py-2 fw-semibold btn-sm">
+        <a asp-action="Index" class="btn btn-outline-primary rounded-2 px-3 py-2 fw-semibold btn-sm">
             <i class="bi bi-plus-circle me-1"></i> @(isEn ? "Explore New Projects" : "Khám phá thêm đề tài mới")
         </a>
     </div>
@@ -83,7 +83,7 @@
                 @(isEn ? "Select a capstone project that fits your skills and start building production-ready .NET solutions!" : "Hãy chọn một đề tài thực chiến phù hợp với khả năng của bạn để bắt đầu thực hành viết mã nguồn chất lượng cao!")
             </p>
             <div>
-                <a asp-action="Index" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                <a asp-action="Index" class="btn btn-primary rounded-2 px-4 fw-semibold">
                     @(isEn ? "Browse Capstone Projects" : "Xem danh sách đồ án thực chiến")
                 </a>
             </div>
@@ -136,7 +136,7 @@
                                     </span>
                                 }
 
-                                <a asp-action="Details" asp-route-slug="@sub.Project?.GetSlug(isEn)" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold">
+                                <a asp-action="Details" asp-route-slug="@sub.Project?.GetSlug(isEn)" class="btn btn-outline-primary btn-sm rounded-2 px-3 fw-semibold">
                                     @(isEn ? "View Details" : "Xem chi tiết")
                                 </a>
                             </div>

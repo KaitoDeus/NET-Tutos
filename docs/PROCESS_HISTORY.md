@@ -2,7 +2,7 @@
 
 Document Type: Chronological Development History, Wave Log & Verified Snapshot  
 System: **NET-Tutos** — Enterprise Distributed .NET 10 & C# 14 Learning Ecosystem  
-Repository Span: **`2026-09-29` → `2026-12-27` (`241` commits on `main`)**  
+Repository Span: **`2026-09-29` → `2026-12-27` (`242` commits on `main`)**  
 Companion SSOT: [**10. Project Roadmap, Completed Phases & AI Context Memory**](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md)
 
 ---
@@ -193,20 +193,26 @@ flowchart LR
 - Fixed P0/P1 defects: restored missing `HomeController.Privacy()` (`/Home/Privacy` & `/Privacy` `404 → 200`), fixed invalid Bootstrap `bg-opacity-15`/`bg-opacity-20` opaque blobs site-wide, fixed `#themeToggleBtn` hover/focus/active icon contrast, normalized single `<h1>` across `Privacy`, `Register`, `ForgotPassword`, `ResetPassword`, `Interview/Study`, and `Tutorials/Details`, fixed `form-select` `62px` double-chevron wrapping, prevented `1200px` VI navbar clipping (`#themeToggleBtn` right edge `1186.5px`), fixed `.reply-card` `390px` mobile overflow, added EN translations for Challenges `#6–#14` + Activity feed, eliminated raw backticks in `Interview/Index`, lesson quizzes, and `Challenges` `#10–#13`, humanized `FlashcardTopic` chips + search `aria-label`, fixed `Quiz` Dark mode contrast, updated stale `25 Lessons`/`4-Phase` copy, removed `Admin/FreezeOverview` inline gradient, flushed `Home` iframe embed, and committed `GamificationServiceTests.cs` to fix `ce921b2` `.NET CI`.
 - Verified `0` build warnings/errors, **`16/16`** `Gamification.Tests`, **`185/185`** `UnitTests`, **`10/10`** live Playwright E2E, and `11/11` browser/computed-style checks (including `/Roadmap` Dark mode `rgb(9,9,11)` body / `rgb(18,18,21)` navbar / `rgb(255,255,255)` headings before & after reload).
 
+### Wave 26 — Phases 53–55 Host Coverage, UI P2 Polish, Screenshots, Outbox & EF Core Migrations (`2026-12-27`)
+- **Phase 53 (Testing Depth)**: Added `WebApplicationFactory<Program>` host tests for `AiTutor.API` (`0.0% → 77.4%`), `CodeRunner.API` (`0.0% → 58.6%`, fixed `InputParameters = "2, 3"`), and `Gamification.API` (`0.0% → 56.5%`), added `StranglerFigFallbackTests` (`IntegrationTests` `76 → 77`), and split `scripts/bench-local.mjs` into cold unique Roslyn (`p50 951.0 ms / p95 1,139.0 ms`) vs warm Redis cache (`746.0 RPS / p50 4.0 ms / p95 7.9 ms`).
+- **Phase 54 (UI P2 Polish & README Showcase)**: Converted **86** `btn ... rounded-pill` buttons (`Interview`, `Playground`, `Project`) to `rounded-2` (`0` remaining); translated CheatSheet VI comment in `DbInitializer.cs`; removed duplicate unauthenticated Sign In/Register sidebar buttons in `AiTutor/Index.cshtml`; redesigned `/` into a crisp two-column hero with CSP-safe click-to-load `youtube-nocookie.com` facade (`0` console errors) and Featured Lessons above the fold; fixed `/Interview?culture=en` JS fetch culture leak (`?culture=en`); fixed Grafana `nettutos-observability.json` (Docker + Helm byte-identical) red inverted cache-hit thresholds + truncated titles; captured & QA-verified 4 PNG screenshots in `docs/assets/` embedded in `README.md`.
+- **Phase 55 (Repo-Side Resilience)**: Added `OutboxMessage`, `GamificationOutboxProcessor` (`BackgroundService`, `MaxRetries=5`), `GamificationDbContextDesignFactory`, `OutboxProcessorTests`, PostgreSQL EF Core migration `Persistence/Migrations/20261227165828_InitialCreate.cs`, and idempotent legacy `OutboxMessages` DDL fallback in `Gamification.API/Program.cs` (caught `42P01` in live `nettutos-gamification` logs and verified clean poll cycles across 7 tables); pinned `Microsoft.EntityFrameworkCore.Relational 10.0.16` (`0` `MSB3277`).
+- **Verification**: `0` warnings / `0` errors (`Release`), **`361/361`** `.NET` tests (**`416/416`** ecosystem), **`78.5%` line / `40.9%` branch** deduped coverage, **`10/10`** live Playwright E2E + **`9/9`** post-hero smoke tests, `3/3` `ArchitectureBoundaryTests`, and `4/4` screenshots `ALL_OK`.
+
 ---
 
-## 4. Verified Project Snapshot (as of `2026-12-27`, Phase 52)
+## 4. Verified Project Snapshot (as of `2026-12-27`, Phases 53–55 Repo-Side)
 
 | Metric | Verified Value | Source |
 | :--- | :--- | :--- |
-| Total Git Commits | **241** (`2026-09-29` → `2026-12-27`) | `git rev-list --count HEAD` |
+| Total Git Commits | **242** (`2026-09-29` → `2026-12-27`) | `git rev-list --count HEAD` |
 | Solution Projects | **29** across 6 folders (`00..05`) + **`mobile-flutter/`** submodule (`KaitoDeus/NET-Tutos-Mobile`) | `NET-Tutos.slnx`, `.gitmodules` |
 | Docker Compose Services | **13** (`postgres`, `redis`, `rabbitmq`, `kafka`, `coderunner`, `gamification`, `aitutor`, `catalog`, `web`, `gateway`, `prometheus`, `grafana`, `tempo`) | `docker-compose.yml` |
 | Helm Templates | **5** (`_helpers.tpl`, `infrastructure.yaml`, `microservices.yaml`, `observability.yaml`, `cert-manager.yaml`) + `dashboards/nettutos-observability.json` | `deploy/helm/nettutos/` |
 | Seeded Learning Catalog | **8** Categories, **101** Active Tutorials (**101/101** EN Markdown bodies & syllabus links), **161** Quiz Questions (VI/EN), **14** Coding Challenges (**56** Test Cases), **30** Flashcards, **12** SQL Challenges, **3** Capstone Projects, **1,000** Users | `DbInitializer`, `CurriculumExpansionSeeder`, `CurriculumQuizExpansionSeeder`, `CoreQuizDepthSeeder`, `DeepDomainQuizSeeder`, `PracticeBankExpansionSeeder`, `SqlPlaygroundService` |
-| Automated Test Suite | **406/406** ecosystem — `NET-Tutos` **367/367** (`.NET` **351/351**: `AiTutor 16`, `Catalog 17`, `CodeRunner 30`, `Gamification 16`, `Gateway 11`, `Integration 76`, `Unit 185`; VS Code `node:test` **6/6**; Playwright E2E **10/10**) + **Flutter `39/39`** in `NET-Tutos-Mobile` | `dotnet test` (Release + Coverage) + `npm test` + Playwright E2E (`:5000`) + `flutter test` (2026-12-27) |
-| Deduplicated Code Coverage | **`78.3%` line** (`36,186 / 46,192`) • **`39.6%` branch** (`5,773 / 14,564`) across 19 assemblies (CI gate: `>= 70%`) | `scripts/summarize-coverage.py` |
-| Local Benchmark (`:5000`) | Web SSR **`209 RPS`** (p95 `51ms`), Tutorials **`683 RPS`** (p95 `15ms`), SQL **`1,008 RPS`** (p95 `15ms`), Leaderboard **`482 RPS`** (p95 `21ms`, post-fix `9.9×`), `/metrics` **`1,653 RPS`** (p95 `3ms`) | `scripts/bench-local.mjs` |
+| Automated Test Suite | **416/416** ecosystem — `NET-Tutos` **377/377** (`.NET` **361/361**: `AiTutor 19`, `Catalog 17`, `CodeRunner 32`, `Gamification 20`, `Gateway 11`, `Integration 77`, `Unit 185`; VS Code `node:test` **6/6**; Playwright E2E **10/10**) + **Flutter `39/39`** in `NET-Tutos-Mobile` | `dotnet test` (Release + Coverage) + `npm test` + Playwright E2E (`:5000`) + `flutter test` (2026-12-27) |
+| Deduplicated Code Coverage | **`78.5%` line** (`37,201 / 47,371`) • **`40.9%` branch** (`5,986 / 14,625`) across 19 assemblies (CI gate: `>= 70%`) | `scripts/summarize-coverage.py` |
+| Local Benchmark (`:5000`) | Web SSR **`182 RPS`** (p95 `73ms`), Tutorials **`617 RPS`** (p95 `17ms`), SQL **`869 RPS`** (p95 `14ms`), Leaderboard **`510 RPS`** (p95 `21ms`, post-fix `~10×`), `/metrics` **`2,221 RPS`** (p95 `2ms`), Roslyn cold **`p50 951ms / p95 1,139ms`** vs warm Redis **`746 RPS / p50 4ms / p95 8ms`** | `scripts/bench-local.mjs` |
 | NuGet CVEs (`30/30` non-MAUI `.csproj`s) | **0** vulnerable packages (`MassTransit 8.3.7` Apache 2.0, `Npgsql 10.0.4`, `EF Core 10.0.16`, `YamlDotNet 18.1.2`) | `dotnet list ... --vulnerable --include-transitive` |
 | CSP Policy | Strict enforced nonce CSP with **`script-src-attr 'none'`** | `Program.cs` & Playwright E2E |
 

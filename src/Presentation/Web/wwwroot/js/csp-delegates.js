@@ -51,6 +51,17 @@
             window.doPageCheckIn();
         } else if (action === 'telemetry-load' && typeof window.loadTelemetry === 'function') {
             window.loadTelemetry(target.getAttribute('data-arg') === 'true');
+        } else if (action === 'load-youtube') {
+            const videoId = target.getAttribute('data-video-id');
+            if (videoId && /^[a-zA-Z0-9_-]{6,20}$/.test(videoId)) {
+                const iframe = document.createElement('iframe');
+                iframe.src = 'https://www.youtube-nocookie.com/embed/' + videoId + '?autoplay=1&rel=0';
+                iframe.title = target.getAttribute('data-video-title') || 'Video player';
+                iframe.className = 'border-0 w-100 h-100 d-block';
+                iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+                iframe.allowFullscreen = true;
+                target.replaceWith(iframe);
+            }
         }
     });
 })();

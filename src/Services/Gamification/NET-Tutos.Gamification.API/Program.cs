@@ -57,14 +57,42 @@ using (var scope = app.Services.CreateScope())
     {
         if (db.Database.IsRelational())
         {
-            var creator = db.Database.GetService<IRelationalDatabaseCreator>();
-            try
+            if (db.Database.GetMigrations().Any())
             {
-                creator.CreateTables();
+                try
+                {
+                    db.Database.Migrate();
+                }
+                catch (Exception migEx)
+                {
+                    // Legacy volumes created via CreateTables() may lack __EFMigrationsHistory.
+                    var migLogger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+                    migLogger.LogWarning(migEx, "EF Core Migrate skipped on existing schema; falling back to CreateTables check.");
+                    var creator = db.Database.GetService<IRelationalDatabaseCreator>();
+                    try { creator.CreateTables(); } catch { }
+
+                    if (db.Database.ProviderName?.Contains("Npgsql", StringComparison.OrdinalIgnoreCase) == true)
+                    {
+                        db.Database.ExecuteSqlRaw("""
+                            CREATE TABLE IF NOT EXISTS "OutboxMessages" (
+                                "Id" uuid NOT NULL PRIMARY KEY,
+                                "EventType" character varying(200) NOT NULL,
+                                "PayloadJson" text NOT NULL,
+                                "OccurredAtUtc" timestamp with time zone NOT NULL,
+                                "ProcessedAtUtc" timestamp with time zone NULL,
+                                "RetryCount" integer NOT NULL DEFAULT 0,
+                                "LastError" character varying(500) NULL
+                            );
+                            CREATE INDEX IF NOT EXISTS "IX_OutboxMessages_ProcessedAtUtc_OccurredAtUtc"
+                                ON "OutboxMessages" ("ProcessedAtUtc", "OccurredAtUtc");
+                            """);
+                    }
+                }
             }
-            catch
+            else
             {
-                // Tables may already exist
+                var creator = db.Database.GetService<IRelationalDatabaseCreator>();
+                try { creator.CreateTables(); } catch { }
             }
         }
         else

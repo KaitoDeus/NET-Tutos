@@ -28,50 +28,88 @@
     </style>
 }
 
-<!-- Minimalist Hero Section with Prominent Cinematic Video Showcase -->
-<section class="py-4 py-md-5 border-bottom">
+<!-- Minimalist Two-Column Hero Section with Compact Video Facade -->
+<section class="py-4 border-bottom">
     <div class="container">
-        <!-- Punchy, Direct Header (Strict Typographic Standard) -->
-        <div class="text-center mb-4">
-            <h1 class="hero-title mb-0">
-                @(isEn ? "Modern .NET & C# Engineering" : "Lập Trình .NET & C# Hiện Đại")
-            </h1>
-        </div>
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+                <div class="d-inline-flex align-items-center gap-2 px-2 py-1 rounded-2 border bg-body-tertiary font-monospace text-body-secondary mb-3" style="font-size: var(--text-2xs);">
+                    <span class="status-indicator-dot"></span>
+                    <span>.NET 10 • C# 14 • ASP.NET Core</span>
+                </div>
+                <h1 class="hero-title text-start mb-2">
+                    @(isEn ? "Modern .NET & C# Engineering" : "Lập Trình .NET & C# Hiện Đại")
+                </h1>
+                <p class="text-body-secondary mb-3" style="font-size: var(--text-base); max-width: 52ch; line-height: 1.55;">
+                    @(isEn
+                        ? "Interactive tutorials, sandboxed Roslyn C# runner, read-only SQL labs, and Atus AI tutoring across one bilingual learning platform."
+                        : "Giáo trình tương tác, trình chạy C# Roslyn cô lập, phòng thực hành SQL chỉ đọc và gia sư AI Atus trên một nền tảng song ngữ.")
+                </p>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <a asp-controller="Tutorials" asp-action="Index" class="btn btn-primary rounded-2 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1" style="font-size: var(--text-sm);">
+                        <span>@(isEn ? "Start Learning" : "Bắt đầu học")</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                    <a asp-controller="Playground" asp-action="Index" class="btn btn-outline-secondary rounded-2 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1" style="font-size: var(--text-sm);">
+                        <i class="bi bi-terminal"></i>
+                        <span>@(isEn ? "C# Playground" : "Chạy thử C#")</span>
+                    </a>
+                </div>
+                <div class="d-flex flex-wrap align-items-center column-gap-3 row-gap-1 font-monospace text-muted" style="font-size: var(--text-xs);">
+                    <span><strong class="text-body-emphasis">@Model.TotalTutorials</strong> @(isEn ? "tutorials" : "bài học")</span>
+                    <span aria-hidden="true">•</span>
+                    <span><strong class="text-body-emphasis">161</strong> @(isEn ? "quizzes" : "câu quiz")</span>
+                    <span aria-hidden="true">•</span>
+                    <span><strong class="text-body-emphasis">14</strong> @(isEn ? "C# challenges" : "bài C#")</span>
+                    <span aria-hidden="true">•</span>
+                    <span><strong class="text-body-emphasis">12</strong> @(isEn ? "SQL labs" : "bài SQL")</span>
+                </div>
 
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <div class="row justify-content-center mb-3">
-                <div class="col-xl-10">
-                    <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2 p-2.5 px-3 rounded-2 border bg-body-tertiary">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 p-2 px-3 rounded-2 border bg-body-tertiary">
                         <div class="d-flex flex-wrap align-items-center gap-2 min-w-0">
                             <span class="status-indicator-dot flex-shrink-0"></span>
-                            <span class="fw-semibold text-body-emphasis" style="font-size: var(--text-sm);">@(isEn ? "Welcome back" : "Xin chào"), @(User.Identity.Name?.Split('@')[0])!</span>
-                            <span class="text-muted" style="font-size: var(--text-xs);">· @(Model.CompletedLessonsCount ?? 0) @(isEn ? "lessons completed" : "bài hoàn thành")</span>
+                            <span class="fw-semibold text-body-emphasis" style="font-size: var(--text-xs);">@(isEn ? "Welcome back" : "Xin chào"), @(User.Identity.Name?.Split('@')[0])!</span>
+                            <span class="text-muted" style="font-size: var(--text-2xs);">· @(Model.CompletedLessonsCount ?? 0) @(isEn ? "completed" : "đã xong")</span>
                         </div>
                         @if (Model.LastAccessedTutorial != null)
                         {
-                            <a asp-controller="Tutorials" asp-action="Details" asp-route-slug="@Model.LastAccessedTutorial.GetSlug(isEn)" 
-                               class="btn btn-xs btn-outline-primary rounded-1 px-2.5 py-1 fw-semibold text-truncate" style="max-width: min(100%, 280px); font-size: var(--text-xs);">
+                            <a asp-controller="Tutorials" asp-action="Details" asp-route-slug="@Model.LastAccessedTutorial.GetSlug(isEn)"
+                               class="btn btn-xs btn-outline-primary rounded-1 px-2 py-1 fw-semibold text-truncate" style="max-width: min(100%, 240px); font-size: var(--text-2xs);">
                                 <i class="bi bi-play-fill"></i> @(isEn ? "Resume:" : "Học tiếp:") @Model.LastAccessedTutorial.GetTitle(isEn)
                             </a>
                         }
                     </div>
-                </div>
+                }
             </div>
-        }
 
-        <!-- Cinematic Video Showcase Card (Full Center Video Front and Center) -->
-        <div class="row justify-content-center">
-            <div class="col-xl-10">
-                <div class="card border rounded-4 p-0 bg-body shadow-sm overflow-hidden">
-                    <!-- Embedded YouTube Video Player Covering Main Area -->
+            <!-- Compact Click-to-Load Video Facade (no eager third-party iframe) -->
+            <div class="col-lg-6">
+                <div class="card border rounded-3 p-0 bg-body shadow-sm overflow-hidden">
+                    <div class="d-flex align-items-center justify-content-between px-3 py-1.5 border-bottom bg-body-tertiary font-monospace text-muted" style="font-size: var(--text-2xs);">
+                        <span class="d-inline-flex align-items-center gap-1.5">
+                            <span class="rounded-circle bg-secondary-subtle d-inline-block" style="width: 8px; height: 8px;"></span>
+                            <span class="rounded-circle bg-secondary-subtle d-inline-block" style="width: 8px; height: 8px;"></span>
+                            <span class="rounded-circle bg-secondary-subtle d-inline-block" style="width: 8px; height: 8px;"></span>
+                            <span class="ms-1">overview.mp4</span>
+                        </span>
+                        <span>youtube-nocookie.com</span>
+                    </div>
                     <div class="ratio ratio-16x9 bg-dark mb-0">
-                        <iframe src="https://www.youtube-nocookie.com/embed/6BcPIvVfVAw"
-                                class="border-0 w-100 h-100 d-block"
-                                loading="lazy"
-                                title="@(isEn ? "What is .NET? (Microsoft Official Guide)" : ".NET là gì? (Tài liệu Microsoft)")"
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                allowfullscreen></iframe>
+                        <button type="button"
+                                class="border-0 p-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center text-white position-relative"
+                                style="background-color: #111114;"
+                                data-csp-action="load-youtube"
+                                data-video-id="6BcPIvVfVAw"
+                                data-video-title="@(isEn ? "What is .NET? (Microsoft Official Guide)" : ".NET là gì? (Tài liệu Microsoft)")"
+                                aria-label="@(isEn ? "Play What is .NET video" : "Phát video .NET là gì?")">
+                            <span class="d-inline-flex align-items-center justify-content-center rounded-2 bg-primary text-white mb-2 shadow-sm" style="width: 60px; height: 42px;">
+                                <i class="bi bi-play-fill fs-3" aria-hidden="true"></i>
+                            </span>
+                            <span class="fw-bold fs-6 px-3 text-center">@(isEn ? "What is .NET? — Official Overview" : ".NET là gì? — Giới thiệu chính thức")</span>
+                            <span class="text-secondary mt-1 font-monospace" style="font-size: var(--text-2xs);">@(isEn ? "Click to load privacy-enhanced video" : "Nhấn để tải video (chế độ riêng tư)")</span>
+                        </button>
                     </div>
                 </div>
             </div>

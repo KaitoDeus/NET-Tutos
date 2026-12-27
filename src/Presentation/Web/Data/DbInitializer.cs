@@ -1227,7 +1227,7 @@ var ketQua = danhSach
                 Code = @"public async Task<string> FetchDataWithTimeoutAsync(string url, CancellationToken ct = default)
 {
     using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-    cts.CancelAfter(TimeSpan.FromSeconds(5)); // Timeout sau 5 giây
+    cts.CancelAfter(TimeSpan.FromSeconds(5)); // 5-second timeout
 
     using var client = new HttpClient();
     var response = await client.GetAsync(url, cts.Token);

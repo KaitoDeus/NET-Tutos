@@ -31,10 +31,10 @@
                     : "Làm chủ kiến thức cốt lõi C#, cơ chế hoạt động của CLR, async/await, tối ưu EF Core và Clean Architecture với phương pháp lặp lại ngắt quãng. Tự tin chinh phục mọi câu hỏi kỹ thuật từ Junior đến Senior.")
             </p>
             <div class="d-flex flex-wrap gap-2.5">
-                <a asp-action="Study" class="btn btn-primary rounded-pill px-4 py-2.5 fw-bold shadow-sm">
+                <a asp-action="Study" class="btn btn-primary rounded-2 px-4 py-2.5 fw-bold shadow-sm">
                     <i class="bi bi-play-circle-fill me-2"></i> @(isEn ? $"Study Now ({Model.DueTodayCount} due)" : $"Bắt đầu Ôn tập ({Model.DueTodayCount} thẻ đến hạn)")
                 </a>
-                <a asp-action="Mock" class="btn btn-outline-primary rounded-pill px-4 py-2.5 fw-bold bg-body d-inline-flex align-items-center gap-1.5 shadow-xs">
+                <a asp-action="Mock" class="btn btn-outline-primary rounded-2 px-4 py-2.5 fw-bold bg-body d-inline-flex align-items-center gap-1.5 shadow-xs">
                     <i class="bi bi-robot text-primary"></i> @(isEn ? "AI Mock Interview (10 mins)" : "Phỏng Vấn Giả Lập AI (10 phút)")
                 </a>
             </div>
@@ -120,10 +120,10 @@
                 </h5>
             </div>
             <div class="d-flex flex-wrap gap-2 flex-shrink-0">
-                <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold" id="btnGenerateAdaptiveChallenge" data-interview-action="open-default-challenge">
+                <button type="button" class="btn btn-sm btn-primary rounded-2 px-3 fw-semibold" id="btnGenerateAdaptiveChallenge" data-interview-action="open-default-challenge">
                     <i class="bi bi-code-slash me-1"></i> @(isEn ? "Generate Practice Code" : "Sinh Bài Tập Code")
                 </button>
-                <a asp-action="Mock" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
+                <a asp-action="Mock" class="btn btn-sm btn-outline-primary rounded-2 px-3 fw-semibold">
                     <i class="bi bi-lightning-fill me-1"></i> @(isEn ? "Test Readiness with Atus" : "Đo trình độ với Atus")
                 </a>
             </div>
@@ -169,10 +169,10 @@
                                 <div class="progress-bar bg-@top.ColorClass" role="progressbar" style="width: @top.MasteryPercentage%" aria-valuenow="@top.MasteryPercentage" aria-valuemin="0" aria-valuemax="100"></div>
                             </div>
                             <div class="d-flex gap-2">
-                                <a asp-action="Study" asp-route-topic="@top.Topic" class="btn btn-sm btn-@top.ColorClass rounded-pill flex-grow-1 fw-semibold py-1.5">
+                                <a asp-action="Study" asp-route-topic="@top.Topic" class="btn btn-sm btn-@top.ColorClass rounded-2 flex-grow-1 fw-semibold py-1.5">
                                     <i class="bi bi-play-fill me-1"></i> @(isEn ? "Practice Cards" : "Luyện Thẻ")
                                 </a>
-                                <a asp-action="Index" asp-route-topic="@top.Topic" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 py-1.5" title="@(isEn ? "Browse all" : "Xem danh sách")">
+                                <a asp-action="Index" asp-route-topic="@top.Topic" class="btn btn-sm btn-outline-secondary rounded-2 px-2.5 py-1.5" title="@(isEn ? "Browse all" : "Xem danh sách")">
                                     <i class="bi bi-list-ul"></i>
                                 </a>
                             </div>
@@ -300,7 +300,7 @@
                                         </span>
                                     }
                                 </div>
-                                <a asp-action="QuestionDetail" asp-route-slug="@card.Slug" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 small fw-semibold">
+                                <a asp-action="QuestionDetail" asp-route-slug="@card.Slug" class="btn btn-sm btn-outline-primary rounded-2 px-3 py-1 small fw-semibold">
                                     @(isEn ? "View Answer" : "Xem đáp án") <i class="bi bi-chevron-right small ms-1"></i>
                                 </a>
                             </div>
@@ -314,7 +314,7 @@
                     <i class="bi bi-clipboard-x display-4 text-muted mb-3 d-block opacity-50"></i>
                     <h5 class="fw-bold">@(isEn ? "No questions match your filter" : "Không tìm thấy câu hỏi phù hợp")</h5>
                     <p class="text-muted small">@(isEn ? "Try adjusting your search query or reset filters." : "Hãy thử thay đổi từ khóa tìm kiếm hoặc đặt lại bộ lọc.")</p>
-                    <a asp-action="Index" class="btn btn-sm btn-outline-primary rounded-pill px-3">@(isEn ? "Reset filters" : "Đặt lại bộ lọc")</a>
+                    <a asp-action="Index" class="btn btn-sm btn-outline-primary rounded-2 px-3">@(isEn ? "Reset filters" : "Đặt lại bộ lọc")</a>
                 </div>
             }
         </div>
@@ -378,13 +378,13 @@
                     </div>
                     <textarea id="adaptiveCodeEditor" class="form-control bg-dark text-light font-monospace rounded-3 p-3 mb-3 border-secondary" rows="9" style="font-size: 0.82rem; line-height: 1.5;" spellcheck="false"></textarea>
                     <div class="d-flex flex-wrap gap-2 mb-3">
-                        <button type="button" class="btn btn-sm btn-success rounded-pill px-3.5 fw-semibold" id="btnRunAdaptiveCode" data-interview-action="run-adaptive-code">
+                        <button type="button" class="btn btn-sm btn-success rounded-2 px-3.5 fw-semibold" id="btnRunAdaptiveCode" data-interview-action="run-adaptive-code">
                             <i class="bi bi-play-fill me-1"></i> @(isEn ? "Run in Roslyn Sandbox" : "Chạy thử (Roslyn Sandbox)")
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-3 fw-semibold" data-interview-action="toggle-adaptive-hint">
+                        <button type="button" class="btn btn-sm btn-outline-warning rounded-2 px-3 fw-semibold" data-interview-action="toggle-adaptive-hint">
                             <i class="bi bi-lightbulb me-1"></i> @(isEn ? "Hint" : "Gợi ý")
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold" data-interview-action="load-adaptive-solution">
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 px-3 fw-semibold" data-interview-action="load-adaptive-solution">
                             <i class="bi bi-code-square me-1"></i> @(isEn ? "Load Reference Solution" : "Nạp lời giải chuẩn")
                         </button>
                     </div>
@@ -434,7 +434,7 @@
         document.getElementById('adaptiveChallengeTopicBadge').innerText = topic || 'Modern C#';
 
         try {
-            const resp = await fetch('/api/adaptive/challenge', {
+            const resp = await fetch(`/api/adaptive/challenge?culture=${isEn ? 'en' : 'vi'}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ topic: topic || 'Async/Await & ThreadPool', difficulty: 'Intermediate' })
@@ -511,7 +511,7 @@
     (function () {
         const isEn = @(isEn ? "true" : "false");
 
-        fetch('/api/adaptive/recommendations')
+        fetch(`/api/adaptive/recommendations?culture=${isEn ? 'en' : 'vi'}`)
             .then(r => r.ok ? r.json() : null)
             .then(data => {
                 if (!data || !data.recommendedLessons || data.recommendedLessons.length === 0) return;
@@ -531,7 +531,7 @@
                         weakRow.classList.remove('d-none');
                         weakRow.innerHTML = `<span class="small text-muted fw-semibold align-self-center">${isEn ? 'Click weak spot to practice:' : 'Bấm điểm yếu để luyện code ngay:'}</span>` +
                             data.detectedWeakSpots.slice(0, 4).map(w =>
-                                `<button type="button" data-interview-action="open-challenge" data-topic="${escHtml(w.topic)}" class="btn btn-sm badge bg-warning bg-opacity-10 text-dark border border-warning border-opacity-25 rounded-pill px-2.5 py-1 fw-medium" style="font-size: 0.72rem;">
+                                `<button type="button" data-interview-action="open-challenge" data-topic="${escHtml(w.topic)}" class="btn btn-sm badge bg-warning bg-opacity-10 text-dark border border-warning border-opacity-25 rounded-2 px-2.5 py-1 fw-medium" style="font-size: 0.72rem;">
                                     <i class="bi bi-code-slash text-warning me-1"></i>${escHtml(w.topic)} (${w.lowestScore}/100)
                                 </button>`
                             ).join('');
@@ -550,7 +550,7 @@
                                 </div>
                                 <div class="fw-bold text-body-emphasis small mb-1">${escHtml(lesson.title)}</div>
                                 <div class="text-muted small mb-3 flex-grow-1" style="font-size: 0.76rem;">${escHtml(lesson.reason)}</div>
-                                <a href="${escHtml(lesson.url)}" class="btn btn-sm btn-outline-primary rounded-pill py-1 fw-semibold text-center">
+                                <a href="${escHtml(lesson.url)}" class="btn btn-sm btn-outline-primary rounded-2 py-1 fw-semibold text-center">
                                     ${isEn ? 'Review Lesson' : 'Học ngay'} <i class="bi bi-arrow-right ms-1"></i>
                                 </a>
                             </div>

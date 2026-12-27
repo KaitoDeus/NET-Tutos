@@ -36,7 +36,7 @@
                     <div class="small text-muted">@(isEn ? "Time Remaining" : "Thời gian còn lại")</div>
                     <div id="mockCountdownTimer" class="fs-3 fw-bold font-monospace text-danger">10:00</div>
                 </div>
-                <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-3 py-2 small" data-mock-action="confirm-quit" data-confirm-msg="@(isEn ? "Are you sure you want to quit this mock interview?" : "Bạn có chắc chắn muốn thoát phiên phỏng vấn thử?")">
+                <a asp-action="Index" class="btn btn-outline-secondary rounded-2 px-3 py-2 small" data-mock-action="confirm-quit" data-confirm-msg="@(isEn ? "Are you sure you want to quit this mock interview?" : "Bạn có chắc chắn muốn thoát phiên phỏng vấn thử?")">
                     <i class="bi bi-box-arrow-left me-1"></i> @(isEn ? "Quit" : "Thoát")
                 </a>
             </div>
@@ -125,11 +125,11 @@
                         </label>
                         <div class="d-flex align-items-center flex-wrap gap-1.5">
                             <!-- AI Read Question button (TTS) -->
-                            <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2.5 py-1 small fw-semibold d-inline-flex align-items-center gap-1" id="ttsBtn-@q.Id" data-mock-action="toggle-tts" data-question-id="@q.Id">
+                            <button type="button" class="btn btn-xs btn-outline-primary rounded-2 px-2.5 py-1 small fw-semibold d-inline-flex align-items-center gap-1" id="ttsBtn-@q.Id" data-mock-action="toggle-tts" data-question-id="@q.Id">
                                 <i class="bi bi-volume-up-fill" id="ttsIcon-@q.Id"></i> <span id="ttsBtnText-@q.Id">@(isEn ? "Read Question" : "Tech Lead Đọc")</span>
                             </button>
                             <!-- Speech-to-text dictation button -->
-                            <button type="button" class="btn btn-xs btn-outline-danger rounded-pill px-2.5 py-1 small fw-semibold d-inline-flex align-items-center gap-1 voice-record-btn" id="voiceBtn-@q.Id" data-mock-action="toggle-voice" data-question-id="@q.Id">
+                            <button type="button" class="btn btn-xs btn-outline-danger rounded-2 px-2.5 py-1 small fw-semibold d-inline-flex align-items-center gap-1 voice-record-btn" id="voiceBtn-@q.Id" data-mock-action="toggle-voice" data-question-id="@q.Id">
                                 <i class="bi bi-mic-fill"></i> <span id="voiceBtnText-@q.Id">@(isEn ? "Speak Answer" : "Nói câu trả lời")</span>
                             </button>
                         </div>
@@ -140,10 +140,10 @@
                 <!-- AI Evaluation Action Bar (AI Mode) -->
                 <div class="ai-mode-panel mb-3">
                     <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3.5 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5 shadow-xs" id="btnEvaluateAi-@q.Id" data-mock-action="evaluate-ai" data-question-id="@q.Id">
+                        <button type="button" class="btn btn-sm btn-primary rounded-2 px-3.5 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5 shadow-xs" id="btnEvaluateAi-@q.Id" data-mock-action="evaluate-ai" data-question-id="@q.Id">
                             <i class="bi bi-robot"></i> <span>@(isEn ? "Submit to Atus for Assessment" : "Gửi Cho Atus Chấm Điểm")</span>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1.5 small fw-semibold" data-mock-action="toggle-benchmark" data-question-id="@q.Id">
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 px-3 py-1.5 small fw-semibold" data-mock-action="toggle-benchmark" data-question-id="@q.Id">
                             <i class="bi bi-eye me-1"></i> @(isEn ? "View Benchmark Answer" : "Xem Đáp Án Chuẩn")
                         </button>
                     </div>
@@ -231,7 +231,7 @@
                         <option value="C# Scope CS0103">Debugging (CS0103 / CS0029)</option>
                         <option value="Modern C# Records & Clean Code">Modern C# &amp; Clean Code</option>
                     </select>
-                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold" id="btnLoadWbChallenge" data-mock-action="load-wb-challenge">
+                    <button type="button" class="btn btn-sm btn-primary rounded-2 px-3 fw-semibold" id="btnLoadWbChallenge" data-mock-action="load-wb-challenge">
                         <i class="bi bi-lightning-fill me-1"></i> @(isEn ? "New Coding Problem" : "Atus Giao Đề Mới")
                     </button>
                 </div>
@@ -254,10 +254,10 @@
                 <div class="mb-2 d-flex justify-content-between align-items-center">
                     <label class="small fw-bold text-body-emphasis mb-0"><i class="bi bi-filetype-cs text-primary me-1"></i>C# (.NET 10) Live Code Editor</label>
                     <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-xs btn-outline-warning rounded-pill px-2.5 py-0.5 small fw-semibold" data-mock-action="toggle-wb-hint">
+                        <button type="button" class="btn btn-xs btn-outline-warning rounded-2 px-2.5 py-0.5 small fw-semibold" data-mock-action="toggle-wb-hint">
                             <i class="bi bi-lightbulb me-1"></i> @(isEn ? "Hint" : "Gợi ý")
                         </button>
-                        <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill px-2.5 py-0.5 small fw-semibold" data-mock-action="load-wb-solution">
+                        <button type="button" class="btn btn-xs btn-outline-secondary rounded-2 px-2.5 py-0.5 small fw-semibold" data-mock-action="load-wb-solution">
                             <i class="bi bi-code-slash me-1"></i> @(isEn ? "Sample Answer" : "Đáp án mẫu")
                         </button>
                     </div>
@@ -268,10 +268,10 @@
                 <textarea id="wbCodeEditor" class="form-control bg-dark text-light font-monospace rounded-3 p-3 mb-3 border-secondary" rows="11" style="font-size: 0.84rem; line-height: 1.55;" spellcheck="false" placeholder="// Write or edit C# top-level code here..."></textarea>
 
                 <div class="d-flex flex-wrap gap-2 mb-3">
-                    <button type="button" class="btn btn-sm btn-success rounded-pill px-4 py-2 fw-bold" id="btnRunWbCode" data-mock-action="run-wb-code">
+                    <button type="button" class="btn btn-sm btn-success rounded-2 px-4 py-2 fw-bold" id="btnRunWbCode" data-mock-action="run-wb-code">
                         <i class="bi bi-play-fill me-1"></i> @(isEn ? "Run Code (Roslyn)" : "Chạy Thử (Roslyn Sandbox)")
                     </button>
-                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-4 py-2 fw-bold" id="btnSubmitWbReview" data-mock-action="submit-wb-review">
+                    <button type="button" class="btn btn-sm btn-primary rounded-2 px-4 py-2 fw-bold" id="btnSubmitWbReview" data-mock-action="submit-wb-review">
                         <i class="bi bi-robot me-1"></i> @(isEn ? "Submit for Atus Review & Big-O" : "Nộp Atus Chấm Clean Code & Big-O")
                     </button>
                 </div>
@@ -311,7 +311,7 @@
                     <div id="wbRefactorBox" class="d-none">
                         <div class="d-flex justify-content-between align-items-center mb-1.5">
                             <span class="small fw-bold text-success"><i class="bi bi-stars me-1"></i> @(isEn ? "Suggested Clean Refactor:" : "Đề xuất tối ưu chuẩn Senior:")</span>
-                            <button type="button" class="btn btn-xs btn-outline-success rounded-pill px-2.5 py-0.5 small fw-semibold" data-mock-action="apply-wb-refactor">
+                            <button type="button" class="btn btn-xs btn-outline-success rounded-2 px-2.5 py-0.5 small fw-semibold" data-mock-action="apply-wb-refactor">
                                 <i class="bi bi-clipboard-check me-1"></i> @(isEn ? "Apply to Editor" : "Áp dụng vào Editor")
                             </button>
                         </div>
@@ -369,10 +369,10 @@
         </div>
 
         <div class="d-flex justify-content-center gap-2 flex-wrap">
-            <a asp-action="Mock" class="btn btn-primary rounded-pill px-4 py-2.5 fw-bold shadow-xs">
+            <a asp-action="Mock" class="btn btn-primary rounded-2 px-4 py-2.5 fw-bold shadow-xs">
                 <i class="bi bi-arrow-repeat me-1"></i> @(isEn ? "Take Another Mock" : "Thử Bộ Đề Khác")
             </a>
-            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 py-2.5 fw-bold">
+            <a asp-action="Index" class="btn btn-outline-secondary rounded-2 px-4 py-2.5 fw-bold">
                 <i class="bi bi-house-door-fill me-1"></i> @(isEn ? "Back to Flashcards Hub" : "Về Trung Tâm Flashcards")
             </a>
         </div>
@@ -408,7 +408,7 @@
 
                     <!-- Persona Switcher -->
                     <div class="dropdown">
-                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle rounded-pill text-white" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="btnCurrentPersona">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle rounded-2 text-white" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="btnCurrentPersona">
                             <i class="bi bi-person-badge me-1 text-info"></i> Alex Nguyen (Architect)
                         </button>
                         <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow-sm">
@@ -461,7 +461,7 @@
                             <span class="badge bg-primary rounded-pill px-2.5 py-1 fw-bold" id="callQuestionBadge">Câu 1 / 5</span>
                             <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2.5 py-1" id="callTopicBadge">C# Core</span>
                         </div>
-                        <button type="button" class="btn btn-xs btn-outline-info rounded-pill px-2.5 py-1" data-mock-action="replay-call-question">
+                        <button type="button" class="btn btn-xs btn-outline-info rounded-2 px-2.5 py-1" data-mock-action="replay-call-question">
                             <i class="bi bi-arrow-repeat me-1"></i> Nghe lại câu hỏi
                         </button>
                     </div>
@@ -490,7 +490,7 @@
                                 <span class="badge bg-success rounded-pill px-2.5 py-1 fw-bold" id="callScoreBadge">85/100</span>
                                 <span class="fw-semibold text-success small" id="callRatingBadge">Trình độ Middle/Senior</span>
                             </div>
-                            <button type="button" class="btn btn-xs btn-outline-success rounded-pill px-2 py-0.5" data-mock-action="replay-ai-feedback">
+                            <button type="button" class="btn btn-xs btn-outline-success rounded-2 px-2 py-0.5" data-mock-action="replay-ai-feedback">
                                 <i class="bi bi-volume-up-fill me-1"></i> Nghe lại nhận xét
                             </button>
                         </div>
@@ -521,19 +521,19 @@
                         </button>
 
                         <!-- Voice Speed Switcher -->
-                        <button type="button" class="btn btn-sm btn-dark border border-secondary rounded-pill px-3 py-2 text-white small fw-bold" id="btnCallSpeed" data-mock-action="cycle-call-speed">
+                        <button type="button" class="btn btn-sm btn-dark border border-secondary rounded-2 px-3 py-2 text-white small fw-bold" id="btnCallSpeed" data-mock-action="cycle-call-speed">
                             1.0x
                         </button>
 
                         <div class="vr bg-secondary opacity-50 my-1 d-none d-sm-block"></div>
 
                         <!-- Submit Current Answer -->
-                        <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-bold d-inline-flex align-items-center gap-1.5 shadow-sm" id="btnCallSubmitAnswer" data-mock-action="submit-call-answer">
+                        <button type="button" class="btn btn-primary rounded-2 px-4 py-2 fw-bold d-inline-flex align-items-center gap-1.5 shadow-sm" id="btnCallSubmitAnswer" data-mock-action="submit-call-answer">
                             <i class="bi bi-send-fill"></i> <span>Gửi Trả Lời</span>
                         </button>
 
                         <!-- Next Question Button -->
-                        <button type="button" class="btn btn-outline-light rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1" id="btnCallNextQuestion" data-mock-action="next-call-question">
+                        <button type="button" class="btn btn-outline-light rounded-2 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1" id="btnCallNextQuestion" data-mock-action="next-call-question">
                             <span>Câu tiếp</span> <i class="bi bi-chevron-right"></i>
                         </button>
 
@@ -726,11 +726,11 @@
             const wbBox = document.getElementById('liveCodingWhiteboardContainer');
 
             [btnAi, btnClassic, btnLiveCode].forEach(b => {
-                if (b) b.className = 'btn btn-sm rounded-pill fw-semibold px-3 text-muted';
+                if (b) b.className = 'btn btn-sm rounded-2 fw-semibold px-3 text-muted';
             });
 
             if (mode === 'livecode') {
-                if (btnLiveCode) btnLiveCode.className = 'btn btn-sm rounded-pill active fw-semibold px-3';
+                if (btnLiveCode) btnLiveCode.className = 'btn btn-sm rounded-2 active fw-semibold px-3';
                 formBox?.classList.add('d-none');
                 wbBox?.classList.remove('d-none');
                 if (!currentWhiteboardChallenge) {
@@ -743,11 +743,11 @@
             formBox?.classList.remove('d-none');
 
             if (mode === 'ai') {
-                if (btnAi) btnAi.className = 'btn btn-sm rounded-pill active fw-semibold px-3';
+                if (btnAi) btnAi.className = 'btn btn-sm rounded-2 active fw-semibold px-3';
                 document.querySelectorAll('.ai-mode-panel').forEach(p => p.classList.remove('d-none'));
                 document.querySelectorAll('.classic-mode-panel').forEach(p => p.classList.add('d-none'));
             } else {
-                if (btnClassic) btnClassic.className = 'btn btn-sm rounded-pill active fw-semibold px-3';
+                if (btnClassic) btnClassic.className = 'btn btn-sm rounded-2 active fw-semibold px-3';
                 document.querySelectorAll('.ai-mode-panel').forEach(p => p.classList.add('d-none'));
                 document.querySelectorAll('.classic-mode-panel').forEach(p => p.classList.remove('d-none'));
                 document.querySelectorAll('[id^="benchmarkAnswer-"]').forEach(b => b.classList.remove('d-none'));
@@ -994,7 +994,7 @@
             recognition.onstart = function () {
                 activeRecognition = recognition;
                 recordingQuestionId = qId;
-                btn.className = 'btn btn-xs btn-danger rounded-pill px-2.5 py-1 small fw-semibold d-inline-flex align-items-center gap-1 voice-record-btn shadow-xs';
+                btn.className = 'btn btn-xs btn-danger rounded-2 px-2.5 py-1 small fw-semibold d-inline-flex align-items-center gap-1 voice-record-btn shadow-xs';
                 btnText.innerText = isEn ? 'Listening... (Click to stop)' : 'Đang lắng nghe... (Bấm để dừng)';
             };
 
@@ -1028,7 +1028,7 @@
             const btn = document.getElementById(`voiceBtn-${qId}`);
             const btnText = document.getElementById(`voiceBtnText-${qId}`);
             if (btn && btnText) {
-                btn.className = 'btn btn-xs btn-outline-danger rounded-pill px-2.5 py-1 small fw-semibold d-inline-flex align-items-center gap-1 voice-record-btn';
+                btn.className = 'btn btn-xs btn-outline-danger rounded-2 px-2.5 py-1 small fw-semibold d-inline-flex align-items-center gap-1 voice-record-btn';
                 btnText.innerText = isEn ? 'Speak Answer' : 'Nói câu trả lời';
             }
         }
@@ -1367,7 +1367,7 @@
                         <div class="card border h-100 rounded-3 p-3 bg-body shadow-xs">
                             <div class="small fw-bold text-primary mb-1"><i class="bi bi-book-half me-1"></i>${escapeHtml(lesson.title)}</div>
                             <div class="text-muted small mb-3 flex-grow-1" style="font-size: 0.78rem;">${escapeHtml(lesson.reason)}</div>
-                            <a href="${lesson.slug && lesson.slug.startsWith('/') ? escapeHtml(lesson.slug) : `/tutorials/${encodeURIComponent(lesson.slug || '')}`}" class="btn btn-xs btn-outline-primary rounded-pill py-1 small fw-semibold text-center">
+                            <a href="${lesson.slug && lesson.slug.startsWith('/') ? escapeHtml(lesson.slug) : `/tutorials/${encodeURIComponent(lesson.slug || '')}`}" class="btn btn-xs btn-outline-primary rounded-2 py-1 small fw-semibold text-center">
                                 ${isEn ? 'Study Lesson' : 'Ôn tập bài này'} <i class="bi bi-arrow-right"></i>
                             </a>
                         </div>

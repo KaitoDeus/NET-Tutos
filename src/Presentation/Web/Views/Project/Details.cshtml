@@ -88,7 +88,7 @@
 
                 @if (!string.IsNullOrEmpty(Model.Project.GitHubTemplateUrl))
                 {
-                    <a href="@Model.Project.GitHubTemplateUrl" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1.5 ms-md-auto fw-semibold">
+                    <a href="@Model.Project.GitHubTemplateUrl" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary rounded-2 px-3 py-1.5 ms-md-auto fw-semibold">
                         <i class="bi bi-github me-1"></i> @(isEn ? "View starter template" : "Xem mẫu tham khảo (Template)")
                     </a>
                 }
@@ -182,7 +182,7 @@
                         <p class="text-body-secondary small mb-4">
                             @(isEn ? $"Sign in to your NET-Tutos account to submit your GitHub repo, earn +{Model.Project.RewardXp} XP, and receive instructor code review." : $"Đăng nhập tài khoản NET-Tutos để nộp link GitHub dự án, nhận điểm kinh nghiệm (+{Model.Project.RewardXp} XP) và phản hồi Code Review từ Giảng viên.")
                         </p>
-                        <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path" class="btn btn-primary rounded-pill w-100 fw-semibold py-2">
+                        <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path" class="btn btn-primary rounded-2 w-100 fw-semibold py-2">
                             <i class="bi bi-box-arrow-in-right me-1"></i> @(isEn ? "Sign in now" : "Đăng nhập ngay")
                         </a>
                     </div>
@@ -211,7 +211,7 @@
 
                             <div class="mb-3">
                                 <span class="text-body-secondary small d-block mb-1">@(isEn ? "Submitted Repository:" : "Kho lưu trữ đã nộp:")</span>
-                                <a href="@Model.UserSubmission.GitHubRepoUrl" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary w-100 rounded-pill text-truncate text-start px-3 py-2">
+                                <a href="@Model.UserSubmission.GitHubRepoUrl" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary w-100 rounded-2 text-truncate text-start px-3 py-2">
                                     <i class="bi bi-github me-2"></i> @Model.UserSubmission.GitHubRepoUrl
                                 </a>
                             </div>
@@ -296,7 +296,7 @@
                                     <textarea name="Notes" class="form-control form-control-sm" rows="3" required placeholder="@(isEn ? "Describe what changes you made according to the feedback..." : "Mô tả các nội dung bạn đã bổ sung và khắc phục theo nhận xét...")">@Model.UserSubmission.Notes</textarea>
                                 </div>
 
-                                <button type="submit" class="btn btn-warning rounded-pill w-100 fw-semibold py-2">
+                                <button type="submit" class="btn btn-warning rounded-2 w-100 fw-semibold py-2">
                                     <i class="bi bi-arrow-repeat me-1"></i> @(isEn ? "Update & Resubmit" : "Cập nhật & Nộp lại bài")
                                 </button>
                             </form>
@@ -334,7 +334,7 @@
                             </div>
 
                             <!-- Button to toggle update form -->
-                            <button class="btn btn-outline-secondary rounded-pill btn-sm w-100" type="button" data-bs-toggle="collapse" data-bs-target="#collapseUpdateForm">
+                            <button class="btn btn-outline-secondary rounded-2 btn-sm w-100" type="button" data-bs-toggle="collapse" data-bs-target="#collapseUpdateForm">
                                 <i class="bi bi-pencil-square me-1"></i> @(isEn ? "Edit link / submission notes" : "Chỉnh sửa link / ghi chú nộp bài")
                             </button>
 
@@ -355,7 +355,7 @@
                                         <label class="form-label small fw-semibold">@(isEn ? "Architecture Notes" : "Ghi chú kiến trúc")</label>
                                         <textarea name="Notes" class="form-control form-control-sm" rows="3" required>@Model.UserSubmission.Notes</textarea>
                                     </div>
-                                    <button type="submit" class="btn btn-primary btn-sm rounded-pill w-100 fw-semibold">
+                                    <button type="submit" class="btn btn-primary btn-sm rounded-2 w-100 fw-semibold">
                                         @(isEn ? "Save changes" : "Lưu thay đổi")
                                     </button>
                                 </form>
@@ -411,7 +411,7 @@
                                     <textarea name="Notes" class="form-control form-control-sm" rows="4" required placeholder="@(isEn ? "Summarize the architecture chosen, solutions to tricky problems, patterns applied, or instructions to run the project..." : "Tóm tắt kiến trúc đã chọn, cách giải quyết các bài toán hóc búa, pattern áp dụng hoặc hướng dẫn chạy dự án...")"></textarea>
                                 </div>
 
-                                <button type="submit" class="btn btn-primary rounded-pill w-100 fw-semibold py-2.5 shadow-sm">
+                                <button type="submit" class="btn btn-primary rounded-2 w-100 fw-semibold py-2.5 shadow-sm">
                                     <i class="bi bi-send-fill me-2"></i> @(isEn ? "Submit Project & Request Review" : "Nộp Đồ Án & Nhận Review")
                                 </button>
                             </form>

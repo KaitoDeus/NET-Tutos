@@ -20,7 +20,7 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Web 5xx Error Rate (5m)",
+      "title": "Web 5xx Rate (5m)",
       "gridPos": { "h": 4, "w": 4, "x": 4, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "nettutos-prometheus" },
       "targets": [{ "expr": "100 * (sum(rate(nettutos_web_http_requests_total{status=\"5xx\"}[5m])) / clamp_min(sum(rate(nettutos_web_http_requests_total[5m])), 0.001))", "refId": "A" }],
@@ -38,25 +38,25 @@
     {
       "id": 4,
       "type": "stat",
-      "title": "Redis L1/L2 Cache Hit Ratio",
+      "title": "Redis Cache Hit",
       "gridPos": { "h": 4, "w": 4, "x": 12, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "nettutos-prometheus" },
       "targets": [{ "expr": "nettutos_cache_hit_ratio_percent", "refId": "A" }],
-      "fieldConfig": { "defaults": { "unit": "percent" } }
+      "fieldConfig": { "defaults": { "unit": "percent", "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "color": "red", "value": 0 }, { "color": "yellow", "value": 50 }, { "color": "green", "value": 80 }] } } }
     },
     {
       "id": 5,
       "type": "stat",
-      "title": "TTS Neural Cache Hit Ratio",
+      "title": "TTS Cache Hit",
       "gridPos": { "h": 4, "w": 4, "x": 16, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "nettutos-prometheus" },
       "targets": [{ "expr": "nettutos_tts_cache_hit_ratio_percent", "refId": "A" }],
-      "fieldConfig": { "defaults": { "unit": "percent" } }
+      "fieldConfig": { "defaults": { "unit": "percent", "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "color": "red", "value": 0 }, { "color": "yellow", "value": 50 }, { "color": "green", "value": 80 }] } } }
     },
     {
       "id": 6,
       "type": "stat",
-      "title": "Kafka Consumer Total Lag",
+      "title": "Kafka Lag",
       "gridPos": { "h": 4, "w": 4, "x": 20, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "nettutos-prometheus" },
       "targets": [{ "expr": "nettutos_kafka_consumer_total_lag_messages", "refId": "A" }],

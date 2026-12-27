@@ -280,12 +280,12 @@
         </div>
 
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <a asp-action="Challenges" class="btn btn-outline-primary rounded-pill px-3 py-2 fw-semibold">
+            <a asp-action="Challenges" class="btn btn-outline-primary rounded-2 px-3 py-2 fw-semibold">
                 <i class="bi bi-list-task me-1"></i> @(isEn ? $"Challenge Bank ({Model.Challenges.Count} tasks)" : $"Kho thử thách ({Model.Challenges.Count} bài)")
             </a>
             @if (Model.ActiveChallenge != null)
             {
-                <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-3 py-2">
+                <a asp-action="Index" class="btn btn-outline-secondary rounded-2 px-3 py-2">
                     <i class="bi bi-code-slash me-1"></i> @(isEn ? "Free Sandbox" : "Playground tự do")
                 </a>
             }
@@ -1475,7 +1475,7 @@
                                                 ? '<span class="badge bg-success-subtle border border-success-subtle text-success rounded-pill px-2.5 py-1">' + (isEn ? 'Pass' : 'Đạt') + '</span>' 
                                                 : `<div class="d-flex align-items-center gap-1.5">
                                                      <span class="badge bg-danger-subtle border border-danger-subtle text-danger rounded-pill px-2 py-1">${isEn ? 'Fail' : 'Sai'}</span>
-                                                     <button type="button" class="btn btn-xs btn-outline-danger rounded-pill px-2 py-0.5 fw-semibold d-inline-flex align-items-center gap-1 shadow-xs" style="font-size: 0.72rem;" data-pg-action="diagnose-failure" data-test-index="${item.testIndex}" data-input="${encodeURIComponent(item.input ?? '')}" data-expected="${encodeURIComponent(item.expected ?? '')}" data-actual="${encodeURIComponent(item.actual ?? '')}">
+                                                     <button type="button" class="btn btn-xs btn-outline-danger rounded-2 px-2 py-0.5 fw-semibold d-inline-flex align-items-center gap-1 shadow-xs" style="font-size: 0.72rem;" data-pg-action="diagnose-failure" data-test-index="${item.testIndex}" data-input="${encodeURIComponent(item.input ?? '')}" data-expected="${encodeURIComponent(item.expected ?? '')}" data-actual="${encodeURIComponent(item.actual ?? '')}">
                                                          <i class="bi bi-robot"></i> <span>${isEn ? 'AI Fix' : 'AI Chẩn đoán'}</span>
                                                      </button>
                                                    </div>`}
@@ -1785,8 +1785,8 @@
                                     <div class="d-flex align-items-center justify-content-between pb-1 mb-1 border-bottom border-secondary">
                                         <span class="text-secondary small fw-semibold">C# Solution Fix</span>
                                         <div class="d-flex gap-1">
-                                            <button type="button" class="btn btn-xs btn-outline-light rounded-pill py-0 px-2" style="font-size: 0.7rem;" data-pg-action="copy-code" data-code="${encodeURIComponent(data.suggestedFixCode)}"><i class="bi bi-clipboard"></i> ${isEn ? 'Copy' : 'Chép'}</button>
-                                            <button type="button" class="btn btn-xs btn-success rounded-pill py-0 px-2" style="font-size: 0.7rem;" data-pg-action="apply-code" data-code="${encodeURIComponent(data.suggestedFixCode)}"><i class="bi bi-magic"></i> ${isEn ? 'Apply' : 'Áp dụng'}</button>
+                                            <button type="button" class="btn btn-xs btn-outline-light rounded-2 py-0 px-2" style="font-size: 0.7rem;" data-pg-action="copy-code" data-code="${encodeURIComponent(data.suggestedFixCode)}"><i class="bi bi-clipboard"></i> ${isEn ? 'Copy' : 'Chép'}</button>
+                                            <button type="button" class="btn btn-xs btn-success rounded-2 py-0 px-2" style="font-size: 0.7rem;" data-pg-action="apply-code" data-code="${encodeURIComponent(data.suggestedFixCode)}"><i class="bi bi-magic"></i> ${isEn ? 'Apply' : 'Áp dụng'}</button>
                                         </div>
                                     </div>
                                     <code class="text-light">${escapeHtml(data.suggestedFixCode)}</code>
@@ -1844,7 +1844,7 @@
                         </div>
 
                         ${data.hasNextLevel ? `
-                            <button type="button" class="btn btn-sm btn-outline-warning rounded-pill w-100 py-1.5 fw-bold" data-pg-action="next-hint">
+                            <button type="button" class="btn btn-sm btn-outline-warning rounded-2 w-100 py-1.5 fw-bold" data-pg-action="next-hint">
                                 <i class="bi bi-arrow-right-circle me-1"></i>${isEn ? 'View more detailed hint (Level ' + (currentHintLevel + 1) + ')' : 'Xem gợi ý chi tiết hơn (Cấp độ ' + (currentHintLevel + 1) + ')'}
                             </button>
                         ` : `
@@ -2065,8 +2065,8 @@
                                     <div class="d-flex align-items-center justify-content-between pb-1 mb-1 border-bottom border-secondary">
                                         <span class="text-secondary small fw-semibold">Suggested Snippet Fix</span>
                                         <div class="d-flex gap-1">
-                                            <button type="button" class="btn btn-xs btn-outline-light rounded-pill py-0 px-2" style="font-size: 0.7rem;" data-pg-action="copy-code" data-code="${encodeURIComponent(data.codeSnippetFix)}"><i class="bi bi-clipboard"></i> ${isEn ? 'Copy' : 'Chép'}</button>
-                                            <button type="button" class="btn btn-xs btn-success rounded-pill py-0 px-2" style="font-size: 0.7rem;" data-pg-action="apply-code" data-code="${encodeURIComponent(data.codeSnippetFix)}"><i class="bi bi-magic"></i> ${isEn ? 'Apply' : 'Áp dụng'}</button>
+                                            <button type="button" class="btn btn-xs btn-outline-light rounded-2 py-0 px-2" style="font-size: 0.7rem;" data-pg-action="copy-code" data-code="${encodeURIComponent(data.codeSnippetFix)}"><i class="bi bi-clipboard"></i> ${isEn ? 'Copy' : 'Chép'}</button>
+                                            <button type="button" class="btn btn-xs btn-success rounded-2 py-0 px-2" style="font-size: 0.7rem;" data-pg-action="apply-code" data-code="${encodeURIComponent(data.codeSnippetFix)}"><i class="bi bi-magic"></i> ${isEn ? 'Apply' : 'Áp dụng'}</button>
                                         </div>
                                     </div>
                                     <code class="text-light" style="white-space: pre-wrap;">${escapeHtml(data.codeSnippetFix)}</code>
@@ -2128,8 +2128,8 @@
                             <div class="d-flex align-items-center justify-content-between pb-1.5 mb-1.5 border-bottom border-secondary">
                                 <span class="text-secondary small fw-semibold">Tests.cs</span>
                                 <div class="d-flex gap-1">
-                                    <button type="button" class="btn btn-xs btn-outline-light rounded-pill py-0 px-2" style="font-size: 0.7rem;" data-pg-action="copy-code" data-code="${encodeURIComponent(data.generatedTestCode)}"><i class="bi bi-clipboard"></i> ${isEn ? 'Copy' : 'Chép'}</button>
-                                    <button type="button" class="btn btn-xs btn-success rounded-pill py-0 px-2" style="font-size: 0.7rem;" data-pg-action="apply-code" data-code="${encodeURIComponent(data.generatedTestCode)}"><i class="bi bi-magic"></i> ${isEn ? 'Apply' : 'Áp dụng'}</button>
+                                    <button type="button" class="btn btn-xs btn-outline-light rounded-2 py-0 px-2" style="font-size: 0.7rem;" data-pg-action="copy-code" data-code="${encodeURIComponent(data.generatedTestCode)}"><i class="bi bi-clipboard"></i> ${isEn ? 'Copy' : 'Chép'}</button>
+                                    <button type="button" class="btn btn-xs btn-success rounded-2 py-0 px-2" style="font-size: 0.7rem;" data-pg-action="apply-code" data-code="${encodeURIComponent(data.generatedTestCode)}"><i class="bi bi-magic"></i> ${isEn ? 'Apply' : 'Áp dụng'}</button>
                                 </div>
                             </div>
                             <pre class="m-0 text-light" style="white-space: pre-wrap; font-family: inherit;"><code>${escapeHtml(data.generatedTestCode)}</code></pre>

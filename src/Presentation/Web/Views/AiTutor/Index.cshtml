@@ -115,13 +115,8 @@
             }
             else
             {
-                <div class="d-flex gap-2">
-                    <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/AiTutor" class="btn btn-sm btn-primary flex-fill rounded-3 fw-semibold">
-                        <i class="bi bi-box-arrow-in-right me-1"></i>@(isEn ? "Sign In" : "Đăng nhập")
-                    </a>
-                    <a asp-controller="Account" asp-action="Register" class="btn btn-sm btn-outline-secondary flex-fill rounded-3">
-                        @(isEn ? "Register" : "Đăng ký")
-                    </a>
+                <div class="text-muted small text-center py-1">
+                    <i class="bi bi-lock me-1"></i>@(isEn ? "Guest mode — sign in below to save chats" : "Chế độ khách — đăng nhập bên dưới để lưu chat")
                 </div>
             }
         </div>
@@ -309,10 +304,10 @@
                                 </div>
                             </div>
                             <div class="d-flex gap-2 w-100 w-sm-auto flex-shrink-0">
-                                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/AiTutor" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold flex-fill flex-sm-grow-0 text-nowrap">
+                                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/AiTutor" class="btn btn-sm btn-primary rounded-2 px-3 fw-semibold flex-fill flex-sm-grow-0 text-nowrap">
                                     @(isEn ? "Sign In" : "Đăng nhập ngay")
                                 </a>
-                                <a asp-controller="Account" asp-action="Register" class="btn btn-sm btn-outline-secondary rounded-pill px-3 flex-fill flex-sm-grow-0 text-nowrap">
+                                <a asp-controller="Account" asp-action="Register" class="btn btn-sm btn-outline-secondary rounded-2 px-3 flex-fill flex-sm-grow-0 text-nowrap">
                                     @(isEn ? "Register" : "Tạo tài khoản")
                                 </a>
                             </div>

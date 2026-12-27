@@ -5,7 +5,7 @@ System: .NET Tutos - Comprehensive .NET Learning & Assessment Platform
 Scope: Unit Testing, Integration Testing, Sandboxed Execution, CI/CD Automated Quality Gates  
 Target Framework: .NET 10 (`net10.0`), C# 14 & Node.js 22 / TypeScript 5.7 (VS Code Extension)  
 Tooling: xUnit 2.9, FluentAssertions 7.2, Moq 4.20, Coverlet 6.0, Microsoft.AspNetCore.Mvc.Testing 10.0, `node:test`  
-Status: Verified & Integrated in Automated CI Pipeline (**255/255 Tests Passing**)  
+Status: Verified & Integrated in Automated CI Pipeline (**416/416 Ecosystem Tests Passing • 78.5% Line Coverage**)  
 
 ---
 
@@ -179,65 +179,66 @@ flowchart LR
 
 ### CI Quality Thresholds:
 - **Build Quality:** Zero compilation warnings/errors in Release mode.
-- **Test Pass Rate:** **100% Pass Rate required** (`406/406` ecosystem: `351` `.NET` + `6` VS Code + `10` Playwright E2E + `39` Flutter).
+- **Test Pass Rate:** **100% Pass Rate required** (`416/416` ecosystem: `361` `.NET` + `6` VS Code + `10` Playwright E2E + `39` Flutter).
 - **Code Coverage Gate (CI Enforced):** Deduplicated line coverage **`>= 70%`** via `scripts/summarize-coverage.py --min-line-pct 70` across all `7/7` `.NET` test projects (`coverlet.collector 10.1.1`).
 - **Architecture Boundary Gate:** `ArchitectureBoundaryTests` enforces zero EF Core / Web / persistence leaks in `*.Domain` and `*.Application` projects and byte-level parity between Docker & Helm Grafana dashboards.
 - **Artifact Retention:** 14-day retention for test run logs, Cobertura XMLs, and coverage summaries.
 
 ---
 
-## 5. Measured Code Coverage & Local MVP Benchmarks (`2026-12-27`, Phase 51)
+## 5. Measured Code Coverage & Local MVP Benchmarks (`2026-12-27`, Phases 53–55)
 
 ### Deduplicated `.NET 10` Coverage (`7/7` test projects, `19` assemblies)
 
 | Assembly | Lines Covered / Total | Line % | Branches Covered / Total | Branch % |
 | :--- | :---: | :---: | :---: | :---: |
-| `NET-Tutos.AiTutor.API` | 0 / 209 | **0.0%** | 0 / 8 | 0.0% |
-| `NET-Tutos.AiTutor.Application` | 67 / 172 | **39.0%** | 0 / 0 | 0.0% |
-| `NET-Tutos.AiTutor.Domain` | 56 / 89 | **62.9%** | 38 / 73 | 52.1% |
-| `NET-Tutos.AiTutor.Infrastructure` | 161 / 449 | **35.9%** | 51 / 283 | 18.0% |
-| `NET-Tutos.BuildingBlocks.Common` | 699 / 850 | **82.2%** | 213 / 328 | 64.9% |
-| `NET-Tutos.BuildingBlocks.EventBus` | 185 / 240 | **77.1%** | 32 / 60 | 53.3% |
-| `NET-Tutos.Catalog.Application` | 56 / 74 | **75.7%** | 0 / 0 | 0.0% |
-| `NET-Tutos.Catalog.Domain` | 51 / 57 | **89.5%** | 23 / 28 | 82.1% |
-| `NET-Tutos.Catalog.Infrastructure` | 110 / 110 | **100.0%** | 27 / 38 | 71.1% |
-| `NET-Tutos.CodeRunner.API` | 0 / 111 | **0.0%** | 0 / 8 | 0.0% |
-| `NET-Tutos.CodeRunner.Application` | 25 / 42 | **59.5%** | 0 / 0 | 0.0% |
+| `NET-Tutos.AiTutor.API` | 171 / 221 | **77.4%** | 0 / 8 | 0.0% |
+| `NET-Tutos.AiTutor.Application` | 137 / 182 | **75.3%** | 0 / 0 | 0.0% |
+| `NET-Tutos.AiTutor.Domain` | 69 / 108 | **63.9%** | 45 / 73 | 61.6% |
+| `NET-Tutos.AiTutor.Infrastructure` | 320 / 493 | **64.9%** | 113 / 283 | 39.9% |
+| `NET-Tutos.BuildingBlocks.Common` | 696 / 850 | **81.9%** | 209 / 328 | 63.7% |
+| `NET-Tutos.BuildingBlocks.EventBus` | 175 / 240 | **72.9%** | 30 / 60 | 50.0% |
+| `NET-Tutos.Catalog.Application` | 68 / 86 | **79.1%** | 0 / 0 | 0.0% |
+| `NET-Tutos.Catalog.Domain` | 64 / 73 | **87.7%** | 23 / 28 | 82.1% |
+| `NET-Tutos.Catalog.Infrastructure` | 126 / 126 | **100.0%** | 27 / 38 | 71.1% |
+| `NET-Tutos.CodeRunner.API` | 65 / 111 | **58.6%** | 0 / 8 | 0.0% |
+| `NET-Tutos.CodeRunner.Application` | 28 / 42 | **66.7%** | 0 / 0 | 0.0% |
 | `NET-Tutos.CodeRunner.Domain` | 51 / 95 | **53.7%** | 7 / 30 | 23.3% |
 | `NET-Tutos.CodeRunner.Infrastructure` | 300 / 415 | **72.3%** | 152 / 220 | 69.1% |
-| `NET-Tutos.Gamification.API` | 0 / 203 | **0.0%** | 0 / 34 | 0.0% |
-| `NET-Tutos.Gamification.Application` | 160 / 248 | **64.5%** | 18 / 46 | 39.1% |
-| `NET-Tutos.Gamification.Domain` | 43 / 97 | **44.3%** | 14 / 36 | 38.9% |
-| `NET-Tutos.Gamification.Infrastructure` | 111 / 125 | **88.8%** | 4 / 4 | 100.0% |
-| `NET-Tutos.YarpGateway` | 211 / 270 | **78.1%** | 22 / 68 | 32.4% |
-| `web` | 33,900 / 42,336 | **80.1%** | 5,172 / 13,300 | 38.9% |
-| **TOTAL (deduped)** | **36,186 / 46,192** | **78.3%** | **5,773 / 14,564** | **39.6%** |
+| `NET-Tutos.Gamification.API` | 140 / 248 | **56.5%** | 11 / 38 | 28.9% |
+| `NET-Tutos.Gamification.Application` | 187 / 289 | **64.7%** | 20 / 46 | 43.5% |
+| `NET-Tutos.Gamification.Domain` | 54 / 120 | **45.0%** | 17 / 36 | 47.2% |
+| `NET-Tutos.Gamification.Infrastructure` *(incl. EF migrations)* | 165 / 950 | **17.4%** | 9 / 12 | 75.0% |
+| `NET-Tutos.YarpGateway` | 212 / 271 | **78.2%** | 22 / 68 | 32.4% |
+| `web` | 34,173 / 42,451 | **80.5%** | 5,301 / 13,349 | 39.7% |
+| **TOTAL (deduped)** | **37,201 / 47,371** | **78.5%** | **5,986 / 14,625** | **40.9%** |
 
-*(Generated via `python scripts/summarize-coverage.py --results-dir ./TestResults`. Minimal API host projects `*.API` currently report `0.0%` because they are tested at the service/handler layer rather than via separate `WebApplicationFactory` hosts.)*
+*(Generated via `python scripts/summarize-coverage.py --results-dir ./TestResults`. All 3 minimal API hosts jumped from `0.0%` in Phase 51 to **`56.5%–77.4%`** after adding `AiTutorApiHostTests`, `CodeRunnerApiHostTests`, and `GamificationApiHostTests`. `Gamification.Infrastructure` dropped from `88.8%` to `17.4%` only because Coverlet counts the generated PostgreSQL EF Core migration files under `Persistence/Migrations/`.)*
 
 ### Live 13-Container Docker MVP Benchmark (`http://127.0.0.1:5000` via YARP)
 
-Measured on **12 vCPU (12th Gen Intel Core i5-12400F), 31.8 GB RAM, Node v22.14.0** using `node scripts/bench-local.mjs`:
+Measured at **`2026-12-27T17:05:54.081Z`** on **12 vCPU (12th Gen Intel Core i5-12400F), 31.8 GB RAM, Node v22.14.0** using `node scripts/bench-local.mjs`:
 
 | Scenario | Req (Conc) | Warmup (ms) | RPS | Error % | p50 (ms) | p95 (ms) | p99 (ms) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Gateway `/healthz` | 40 (8) | 51.47 | **885.76** | 0% | 5.59 | **17.53** | 19.40 |
-| Web SSR `/?culture=en` | 40 (8) | 31.88 | **209.36** | 0% | 27.01 | **51.02** | 52.65 |
-| API `/api/mobile/tutorials?culture=en` | 40 (8) | 47.95 | **682.60** | 0% | 10.38 | **15.28** | 16.95 |
-| SQL Sandbox `/api/sql/execute` | 40 (8) | 44.80 | **1,008.11** | 0% | 6.63 | **15.05** | 16.01 |
-| Roslyn Runner `/Playground/Execute` *(Redis cached)* | 12 (4) | 34.68 | **680.09** | 0% | 5.04 | **8.35** | 8.35 |
-| API `/api/leaderboard?limit=10` *(post-fix)* | 40 (8) | 103.10 | **481.50** | 0% | 14.26 | **21.22** | 23.27 |
-| Prometheus `/metrics` | 20 (4) | 3.77 | **1,652.59** | 0% | 2.02 | **3.13** | 3.47 |
+| Gateway `/healthz` | 40 (8) | 37.22 | **866.50** | 0% | 6.12 | **17.42** | 18.20 |
+| Web SSR `/?culture=en` | 40 (8) | 490.45 | **182.13** | 0% | 32.07 | **72.78** | 74.64 |
+| API `/api/mobile/tutorials?culture=en` | 40 (8) | 40.64 | **616.65** | 0% | 11.78 | **16.68** | 19.94 |
+| SQL Sandbox `/api/sql/execute` | 40 (8) | 44.51 | **868.90** | 0% | 8.38 | **13.75** | 15.56 |
+| Roslyn Runner `/Playground/Execute` *(cold unique)* | 4 (1) | 0 | **1.00** | 0% | 951.02 | **1,138.96** | 1,138.96 |
+| Roslyn Runner `/Playground/Execute` *(warm Redis cache)* | 12 (4) | 954.63 | **745.98** | 0% | 4.03 | **7.89** | 7.89 |
+| API `/api/leaderboard?limit=10` *(post-fix)* | 40 (8) | 106.18 | **510.09** | 0% | 13.38 | **20.66** | 23.55 |
+| Prometheus `/metrics` | 20 (4) | 1.94 | **2,220.96** | 0% | 1.65 | **2.26** | 2.28 |
 
-- **Benchmark-driven fix (`LeaderboardService.cs`):** Replacing the 5-way Cartesian `.Include()` query with SQL projection + single badge lookup boosted `/api/leaderboard?limit=10` from **`48.42 RPS` (`p50 152.96 ms`, `p95 198.22 ms`, `p99 203.88 ms`) → `481.50 RPS` (`p50 14.26 ms`, `p95 21.22 ms`, `p99 23.27 ms`) — `9.9×` throughput, `-89.3%` p95 latency**.
-- **Strangler Fig fallback verified live:** Stopping `nettutos-catalog` left `GET http://127.0.0.1:5000/api/mobile/tutorials?culture=en` serving **`HTTP 200`** (`23,807 bytes`) seamlessly.
-- **Observability verified live:** Prometheus `7/7` targets `UP`, `5/5` alert rules `health=ok`, Redis L1/L2 cache hit ratio **`84.62%`**, Grafana `nettutos-overview` (`12` panels), Tempo OTLP trace tags populated (`correlation.id`, `68,681` bytes inspected).
+- **Benchmark-driven fix (`LeaderboardService.cs`):** Replacing the 5-way Cartesian `.Include()` query with SQL projection + single badge lookup boosted `/api/leaderboard?limit=10` from **`48.42 RPS` (`p50 152.96 ms`, `p95 198.22 ms`, `p99 203.88 ms`) → `481.50–510.09 RPS` (`p50 13.38–14.26 ms`, `p95 20.66–21.22 ms`) — `~10×` throughput, `-89%` p95 latency**.
+- **Strangler Fig fallback verified:** Automated via `StranglerFigFallbackTests` (`IntegrationTests`, dead `Services:Catalog:Url` → `HTTP 200` on `/api/mobile/tutorials?culture=en` and `/api/mobile/roadmap?culture=en`) and live Docker stop test.
+- **Observability verified live:** Prometheus `7/7` targets `UP`, `5/5` alert rules `health=ok`, Redis L1/L2 & TTS cache hit ratio panels green with proper `red/yellow/green` thresholds (`100%` during idle post-warm checks), Grafana `nettutos-overview` (`12` panels), Tempo OTLP trace tags populated (`correlation.id`, `68,681` bytes inspected).
 
 ---
 
 ## 6. Local Developer Execution Guide
 
-Developers can run and measure the full **406-test** ecosystem (`351` `.NET` + `6` VS Code + `10` Playwright E2E + `39` Flutter in `NET-Tutos-Mobile`) locally:
+Developers can run and measure the full **416-test** ecosystem (`361` `.NET` + `6` VS Code + `10` Playwright E2E + `39` Flutter in `NET-Tutos-Mobile`) locally:
 
 ### Run All `.NET 10` Tests with Deduplicated Coverage:
 ```powershell

@@ -3,8 +3,8 @@
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![C# 14](https://img.shields.io/badge/C%23-14.0-239120?logo=csharp)](https://learn.microsoft.com/dotnet/csharp/)
 [![Projects](https://img.shields.io/badge/Solution-29_Projects-512BD4)](NET-Tutos.slnx)
-[![Tests](https://img.shields.io/badge/Tests-406%2F406_Ecosystem-10B981)](#test-suite-summary)
-[![Coverage](https://img.shields.io/badge/Line_Coverage-78.3%25_(CI_%E2%89%A570%25)-10B981)](docs/TESTING_STRATEGY_AND_TEST_CASES.md)
+[![Tests](https://img.shields.io/badge/Tests-416%2F416_Ecosystem-10B981)](#test-suite-summary)
+[![Coverage](https://img.shields.io/badge/Line_Coverage-78.5%25_(CI_%E2%89%A570%25)-10B981)](docs/TESTING_STRATEGY_AND_TEST_CASES.md)
 [![Flutter Submodule](https://img.shields.io/badge/Mobile-NET--Tutos--Mobile_(Flutter)-02569B?logo=flutter&logoColor=white)](https://github.com/KaitoDeus/NET-Tutos-Mobile)
 [![VS Code Extension](https://img.shields.io/badge/VS_Code-Atus_v0.2.0-007ACC?logo=visualstudiocode&logoColor=white)](extensions/vscode-atus)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -44,6 +44,18 @@ flowchart LR
 - `03. Infrastructure` — `BuildingBlocks.Common` (OpenTelemetry, Prometheus exporter, `RoslynSemanticSandbox`, `SandboxGuardrails`) & `BuildingBlocks.EventBus` (MassTransit `8.3.7` Apache 2.0 + Kafka)
 - `04. Tests` — 7 xUnit test projects covering Unit, Integration, Gateway, and all 4 microservices
 - `05. Orchestration` — `NET-Tutos.AppHost` (`.NET Aspire 13.6.5`)
+
+---
+
+## Screenshots
+
+| Home (Bilingual LMS & Two-Column Hero) | C# 14 Playground (Dark Mode, Live Roslyn Output) |
+| :---: | :---: |
+| ![NET-Tutos Home](docs/assets/home.png) | ![NET-Tutos C# Playground](docs/assets/playground.png) |
+
+| Interview Prep & Adaptive RAG Recommendations | Grafana Observability (`nettutos-overview`) |
+| :---: | :---: |
+| ![NET-Tutos Interview Prep](docs/assets/interview.png) | ![Grafana Observability](docs/assets/grafana-overview.png) |
 
 ---
 
@@ -104,24 +116,25 @@ See [`KaitoDeus/NET-Tutos-Mobile`](https://github.com/KaitoDeus/NET-Tutos-Mobile
 
 ## Test Suite Summary
 
-**Ecosystem Total: `406 / 406` Automated Tests** (`367` in `NET-Tutos` + `39` in `NET-Tutos-Mobile`) • **Deduplicated `.NET` Line Coverage: `78.3%` (`36,186 / 46,192`, CI gate `>= 70%`)**:
+**Ecosystem Total: `416 / 416` Automated Tests** (`377` in `NET-Tutos` + `39` in `NET-Tutos-Mobile`) • **Deduplicated `.NET` Line Coverage: `78.5%` (`37,201 / 47,371`, branch `40.9%`, CI gate `>= 70%`)**:
 
 | Suite | Count | Scope |
 | :--- | :---: | :--- |
 | `NET-Tutos.UnitTests` | 185 | Roslyn, AI offline RAG, 101/101 EN translations, 161 quizzes, SQL, Arena, Redis, OTel/Prometheus histograms & alerts, `ArchitectureBoundaryTests`, SEO |
-| `NET-Tutos.IntegrationTests` | 76 | Isolated SQLite HTTP pipeline, OWASP Top 10:2025, MFA/CSP, mobile APIs, leaderboard privacy, judge security |
-| `NET-Tutos.CodeRunner.Tests` | 30 | `RoslynSemanticSandbox`, out-of-process worker pool, 16-way concurrency & infinite-loop kill |
+| `NET-Tutos.IntegrationTests` | 77 | Isolated SQLite HTTP pipeline, OWASP Top 10:2025, MFA/CSP, mobile APIs, leaderboard privacy, judge security, `StranglerFigFallbackTests` |
+| `NET-Tutos.CodeRunner.Tests` | 32 | `RoslynSemanticSandbox`, out-of-process worker pool, 16-way concurrency & infinite-loop kill, `CodeRunnerApiHostTests` (`58.6%` API host line) |
+| `NET-Tutos.Gamification.Tests` | 20 | XP/Streak domain rules, repository port, MassTransit consumers, `GamificationApiHostTests` (`56.5%` API host line), `OutboxProcessorTests` |
+| `NET-Tutos.AiTutor.Tests` | 19 | Big-O, compiler diagnostics, xUnit synthesis, interview rubric, `AiTutorApiHostTests` (`77.4%` API host line) |
 | `NET-Tutos.Catalog.Tests` | 17 | DDD value objects, bilingual sections, track estimator, certificate verification |
-| `NET-Tutos.Gamification.Tests` | 16 | XP/Streak domain rules, repository port, MassTransit consumers |
-| `NET-Tutos.AiTutor.Tests` | 16 | Big-O, compiler diagnostics, xUnit synthesis, interview rubric |
 | `NET-Tutos.Gateway.Tests` | 11 | YARP routing, distributed rate limits, Aspire, Tempo, Helm template checks |
 | `extensions/vscode-atus` (`node:test`) | 6 | `AtusClient`, SQL/quiz helpers, lesson sync, diagnostic mapper |
 | `tests/e2e` (Playwright) | 10 | Strict nonce CSP, navbar, login/reset, quiz grading, authenticated C#/SQL/leaderboard/metrics E2E, mobile viewport |
 | **`mobile-flutter` (`NET-Tutos-Mobile`)** | **39** | DTOs, VI/EN strings, Leitner/offline stores, SSE parser, widget & screen tests |
 
 **Measured Local Benchmarks (`http://127.0.0.1:5000`, 13-container Docker Compose, i5-12400F / 31.8 GB RAM):**
-- Gateway `/healthz`: **`886 RPS`** (p95 `17.5 ms`) • Web SSR `/?culture=en`: **`209 RPS`** (p95 `51.0 ms`) • Tutorials API: **`683 RPS`** (p95 `15.3 ms`)
-- SQL Sandbox: **`1,008 RPS`** (p95 `15.1 ms`) • Leaderboard API: **`482 RPS`** (p95 `21.2 ms`, **`9.9×` faster** after removing 5-way Cartesian `Include()`) • Prometheus `/metrics`: **`1,653 RPS`** (p95 `3.1 ms`)
+- Gateway `/healthz`: **`866.5 RPS`** (p95 `17.4 ms`) • Web SSR `/?culture=en`: **`182.1 RPS`** (p95 `72.8 ms`) • Tutorials API: **`616.7 RPS`** (p95 `16.7 ms`)
+- SQL Sandbox: **`868.9 RPS`** (p95 `13.8 ms`) • Leaderboard API: **`510.1 RPS`** (p95 `20.7 ms`, **`9.9×` faster** after removing 5-way Cartesian `Include()`) • Prometheus `/metrics`: **`2,221.0 RPS`** (p95 `2.3 ms`)
+- Roslyn Runner `/Playground/Execute`: **Cold unique** `p50 951.0 ms` / `p95 1,139.0 ms` (`1 RPS`, out-of-process worker) vs **Warm Redis cache** **`746.0 RPS`** (`p50 4.0 ms`, `p95 7.9 ms`)
 - Full breakdown & coverage table: [docs/TESTING_STRATEGY_AND_TEST_CASES.md](docs/TESTING_STRATEGY_AND_TEST_CASES.md).
 
 ```bash
@@ -145,8 +158,8 @@ All architectural specifications, roadmap history, and engineering standards liv
 | [docs/DATA_MODELS_AND_API_SPECS.md](docs/DATA_MODELS_AND_API_SPECS.md) | ERD schemas & RESTful API contracts |
 | [docs/DOCKER_AND_DATABASE_SETUP.md](docs/DOCKER_AND_DATABASE_SETUP.md) | PostgreSQL 17 `pgvector`, Redis, Kafka & Docker Compose guide |
 | [docs/TESTING_STRATEGY_AND_TEST_CASES.md](docs/TESTING_STRATEGY_AND_TEST_CASES.md) | Automated testing matrix & CI/CD quality gates |
-| [docs/PROJECT_ROADMAP_AND_AI_MEMORY.md](docs/PROJECT_ROADMAP_AND_AI_MEMORY.md) | Phases 1–50 roadmap, invariants & AI context memory (SSOT) |
-| [docs/PROCESS_HISTORY.md](docs/PROCESS_HISTORY.md) | Chronological engineering changelog (238 commits) |
+| [docs/PROJECT_ROADMAP_AND_AI_MEMORY.md](docs/PROJECT_ROADMAP_AND_AI_MEMORY.md) | Phases 1–56 roadmap, invariants & AI context memory (SSOT) |
+| [docs/PROCESS_HISTORY.md](docs/PROCESS_HISTORY.md) | Chronological engineering changelog (242 commits) |
 | [docs/DESIGN.md](docs/DESIGN.md) | UI design tokens & anti-AI-slop constitution |
 | [docs/AI_SKILLS.md](docs/AI_SKILLS.md) | Cross-machine AI skills & repository hygiene guide |
 | [SECURITY.md](SECURITY.md) | Security policy & vulnerability reporting |

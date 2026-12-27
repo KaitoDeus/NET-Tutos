@@ -8,6 +8,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\NET-Tutos.Gamification.Application\NET-Tutos.Gamification.Application.csproj" />
     <ProjectReference Include="..\NET-Tutos.Gamification.Infrastructure\NET-Tutos.Gamification.Infrastructure.csproj" />
   </ItemGroup>

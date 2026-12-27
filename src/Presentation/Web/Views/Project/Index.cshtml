@@ -57,7 +57,7 @@
                         </div>
                     </div>
                     <div class="col-md-5 text-md-end">
-                        <a asp-action="MyProjects" class="btn btn-outline-primary rounded-pill px-3 py-2 btn-sm fw-semibold">
+                        <a asp-action="MyProjects" class="btn btn-outline-primary rounded-2 px-3 py-2 btn-sm fw-semibold">
                             <i class="bi bi-list-check me-1"></i> @(isEn ? "View my projects" : "Xem đồ án của tôi")
                         </a>
                     </div>
@@ -87,7 +87,7 @@
         </ul>
 
         <div class="dropdown">
-            <button class="btn btn-sm btn-outline-secondary dropdown-toggle rounded-pill px-3 py-1.5" type="button" data-bs-toggle="dropdown">
+            <button class="btn btn-sm btn-outline-secondary dropdown-toggle rounded-2 px-3 py-1.5" type="button" data-bs-toggle="dropdown">
                 <i class="bi bi-funnel me-1"></i>
                 @(Model.SelectedLevel switch
                 {
@@ -116,7 +116,7 @@
             </div>
             <h5 class="fw-bold">@(isEn ? "No matching projects found" : "Chưa tìm thấy đồ án phù hợp")</h5>
             <p class="text-body-secondary">@(isEn ? "Try selecting a different filter or return to all topics." : "Hãy thử chọn bộ lọc khác hoặc quay lại danh sách tất cả đề tài.")</p>
-            <a asp-action="Index" class="btn btn-primary rounded-pill px-4">@(isEn ? "View all" : "Xem tất cả")</a>
+            <a asp-action="Index" class="btn btn-primary rounded-2 px-4">@(isEn ? "View all" : "Xem tất cả")</a>
         </div>
     }
     else
@@ -219,7 +219,7 @@
                             }
 
                             <!-- Action button -->
-                            <a asp-action="Details" asp-route-slug="@p.GetSlug(isEn)" class="btn btn-outline-primary rounded-pill w-100 fw-semibold py-2">
+                            <a asp-action="Details" asp-route-slug="@p.GetSlug(isEn)" class="btn btn-outline-primary rounded-2 w-100 fw-semibold py-2">
                                 <i class="bi bi-box-arrow-up-right me-1"></i> @(isEn ? "View details & Submit" : "Xem chi tiết & Nộp bài")
                             </a>
                         </div>

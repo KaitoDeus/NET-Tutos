@@ -38,7 +38,7 @@ function percentile(sorted, p) {
   return Math.round(sorted[idx] * 100) / 100;
 }
 
-async function runScenario({ name, url, method = 'GET', headers = {}, body = undefined, requests, concurrency }) {
+async function runScenario({ name, url, method = 'GET', headers = {}, body = undefined, bodyFactory = undefined, requests, concurrency }) {
   const latencies = [];
   let okCount = 0;
   let errCount = 0;
@@ -47,22 +47,25 @@ async function runScenario({ name, url, method = 'GET', headers = {}, body = und
 
   // One warmup request to separate cold JIT/connection setup from steady-state measurements.
   const warmupStart = performance.now();
-  try {
-    const res = await fetch(url, { method, headers, body, signal: AbortSignal.timeout(20000) });
-    await res.arrayBuffer();
-  } catch {
-    // Ignore warmup failure; real run records errors.
+  if (!bodyFactory) {
+    try {
+      const res = await fetch(url, { method, headers, body, signal: AbortSignal.timeout(20000) });
+      await res.arrayBuffer();
+    } catch {
+      // Ignore warmup failure; real run records errors.
+    }
   }
-  const warmupMs = Math.round((performance.now() - warmupStart) * 100) / 100;
+  const warmupMs = bodyFactory ? 0 : Math.round((performance.now() - warmupStart) * 100) / 100;
 
   const startedAt = performance.now();
   const workers = Array.from({ length: Math.min(concurrency, requests) }, async () => {
     while (true) {
       const idx = nextIdx++;
       if (idx >= requests) break;
+      const payload = bodyFactory ? bodyFactory(idx) : body;
       const t0 = performance.now();
       try {
-        const res = await fetch(url, { method, headers, body, signal: AbortSignal.timeout(20000) });
+        const res = await fetch(url, { method, headers, body: payload, signal: AbortSignal.timeout(20000) });
         await res.arrayBuffer();
         const elapsed = performance.now() - t0;
         latencies.push(elapsed);
@@ -153,7 +156,16 @@ async function main() {
       concurrency: opts.concurrency,
     },
     {
-      name: 'Roslyn Runner /Playground/Execute',
+      name: 'Roslyn Runner /Playground/Execute (cold unique)',
+      url: `${opts.baseUrl}/Playground/Execute`,
+      method: 'POST',
+      headers: jsonHeaders,
+      bodyFactory: (i) => JSON.stringify({ code: `Console.WriteLine(${1000 + i} + ${Date.now() % 100});` }),
+      requests: Math.min(4, opts.runnerRequests),
+      concurrency: 1,
+    },
+    {
+      name: 'Roslyn Runner /Playground/Execute (warm Redis cache)',
       url: `${opts.baseUrl}/Playground/Execute`,
       method: 'POST',
       headers: jsonHeaders,

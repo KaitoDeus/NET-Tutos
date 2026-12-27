@@ -88,10 +88,10 @@
 
         <!-- Action CTA Footer -->
         <div class="border-top pt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-3 py-2 small fw-semibold">
+            <a asp-action="Index" class="btn btn-outline-secondary rounded-2 px-3 py-2 small fw-semibold">
                 <i class="bi bi-arrow-left me-1"></i> @(isEn ? "Back to Question Bank" : "Về Ngân Hàng Câu Hỏi")
             </a>
-            <a asp-action="Study" asp-route-topic="@Model.Topic" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-xs">
+            <a asp-action="Study" asp-route-topic="@Model.Topic" class="btn btn-primary rounded-2 px-4 py-2 fw-bold shadow-xs">
                 <i class="bi bi-play-circle-fill me-2"></i> @(isEn ? "Practice in Flashcard Mode" : "Luyện Bằng Thẻ Flashcard 3D")
             </a>
         </div>

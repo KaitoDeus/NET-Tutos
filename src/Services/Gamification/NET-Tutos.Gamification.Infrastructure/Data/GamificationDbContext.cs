@@ -16,6 +16,7 @@ public class GamificationDbContext : DbContext
     public DbSet<UserBadge> UserBadges => Set<UserBadge>();
     public DbSet<UserXpRecord> UserXpRecords => Set<UserXpRecord>();
     public DbSet<UserXpRecord> XpRecords => UserXpRecords;
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -23,6 +24,16 @@ public class GamificationDbContext : DbContext
 
         // Apply all entity configurations defined in Configurations/
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(GamificationDbContext).Assembly);
+
+        modelBuilder.Entity<OutboxMessage>(entity =>
+        {
+            entity.ToTable("OutboxMessages");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.EventType).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.PayloadJson).IsRequired();
+            entity.Property(e => e.LastError).HasMaxLength(500);
+            entity.HasIndex(e => new { e.ProcessedAtUtc, e.OccurredAtUtc });
+        });
 
         // Seed default system achievement badges
         modelBuilder.Entity<Badge>().HasData(

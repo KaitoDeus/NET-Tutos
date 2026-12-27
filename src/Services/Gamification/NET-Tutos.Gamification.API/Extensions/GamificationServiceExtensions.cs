@@ -29,7 +29,12 @@ public static class GamificationServiceExtensions
         });
 
         services.AddScoped<IGamificationRepository, EfGamificationRepository>();
+        services.AddSingleton<IOutboxMessagePublisher, LoggingOutboxMessagePublisher>();
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
+        if (!string.IsNullOrEmpty(postgresConn))
+        {
+            services.AddHostedService<GamificationOutboxProcessor>();
+        }
 
         // 2. Messaging with MassTransit & RabbitMQ (supports explicit host or Aspire URI connection string)
         var rabbitConnStr = configuration.GetConnectionString("rabbitmq");
