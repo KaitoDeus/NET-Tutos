@@ -365,6 +365,140 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         statusBar.text = '$(warning) Atus AI: Offline';
         vscode.window.showWarningMessage(`Cannot reach ${client.getBaseUrl()}: ${getErrorMessage(err)}`);
       }
+    }),
+
+    vscode.commands.registerCommand('atus.practiceSql', async () => {
+      try {
+        const challenges = await client.getSqlChallenges();
+        if (!challenges.length) {
+          vscode.window.showInformationMessage('No SQL challenges returned by server.');
+          return;
+        }
+        const picked = await vscode.window.showQuickPick(
+          challenges.map((c) => ({
+            label: `#${c.id} ${c.title}`,
+            description: c.difficulty,
+            detail: c.prompt,
+            challenge: c
+          })),
+          { placeHolder: 'Select a read-only SQLite challenge to run' }
+        );
+        if (!picked) return;
+
+        const sql = await vscode.window.showInputBox({
+          prompt: picked.challenge.prompt,
+          value: picked.challenge.starterQuery,
+          ignoreFocusOut: true
+        });
+        if (!sql?.trim()) return;
+
+        const res = await client.executeSql(sql.trim(), picked.challenge.id);
+        outputChannel.clear();
+        outputChannel.show(true);
+        outputChannel.appendLine(`=== SQL Challenge #${picked.challenge.id}: ${picked.challenge.title} ===`);
+        if (!res.isSuccess) {
+          outputChannel.appendLine(`ERROR: ${res.error ?? 'Unknown SQL error'}`);
+          return;
+        }
+        if (res.columns?.length) {
+          outputChannel.appendLine(res.columns.join(' | '));
+          outputChannel.appendLine('-'.repeat(Math.max(20, res.columns.join(' | ').length)));
+          for (const row of res.rows ?? []) {
+            outputChannel.appendLine(row.map((cell) => String(cell ?? 'NULL')).join(' | '));
+          }
+        }
+        outputChannel.appendLine(
+          `\nRows: ${res.rowCount ?? 0} | Time: ${res.executionTimeMs ?? 0} ms | Passed: ${res.challengePassed ? 'YES' : 'NO'}`
+        );
+        if (res.challengeFeedback) {
+          outputChannel.appendLine(`Feedback: ${res.challengeFeedback}`);
+        }
+      } catch (err) {
+        vscode.window.showErrorMessage(`SQL Sandbox failed: ${getErrorMessage(err)}`);
+      }
+    }),
+
+    vscode.commands.registerCommand('atus.practiceQuiz', async () => {
+      try {
+        const tutorials = await client.getTutorials(40);
+        if (!tutorials.length) {
+          vscode.window.showInformationMessage('No tutorials returned by server.');
+          return;
+        }
+        const picked = await vscode.window.showQuickPick(
+          tutorials.map((t) => ({
+            label: t.title,
+            description: t.categoryName ?? '',
+            tutorial: t
+          })),
+          { placeHolder: 'Select a lesson to practice its quiz' }
+        );
+        if (!picked) return;
+
+        const detail = await client.getTutorialDetail(picked.tutorial.slug);
+        const quizzes = detail.quizzes ?? [];
+        if (!quizzes.length) {
+          vscode.window.showInformationMessage(`"${detail.title}" has no quiz questions yet.`);
+          return;
+        }
+
+        const answers: Record<number, string> = {};
+        let correctLocal = 0;
+        for (let i = 0; i < quizzes.length; i++) {
+          const q = quizzes[i];
+          const choice = await vscode.window.showQuickPick(
+            [
+              { label: `A. ${q.optionA}`, code: 'A' },
+              { label: `B. ${q.optionB}`, code: 'B' },
+              { label: `C. ${q.optionC}`, code: 'C' },
+              { label: `D. ${q.optionD}`, code: 'D' }
+            ],
+            { title: `Quiz ${i + 1}/${quizzes.length}`, placeHolder: q.questionText, ignoreFocusOut: true }
+          );
+          if (!choice) return;
+          answers[q.id] = choice.code;
+          if (choice.code.toUpperCase() === q.correctOption.toUpperCase()) {
+            correctLocal++;
+          }
+        }
+
+        if (client.isAuthenticated()) {
+          const submit = await client.submitTutorialQuiz(detail.id, answers);
+          vscode.window.showInformationMessage(
+            `Quiz ${submit.score}/${submit.totalQuestions} (${Math.round(submit.scorePercentage)}%) — ${submit.message}`
+          );
+        } else {
+          vscode.window.showInformationMessage(
+            `Quiz complete: ${correctLocal}/${quizzes.length}. Sign in with Atus AI to sync +10 XP.`
+          );
+        }
+      } catch (err) {
+        vscode.window.showErrorMessage(`Quiz practice failed: ${getErrorMessage(err)}`);
+      }
+    }),
+
+    vscode.commands.registerCommand('atus.syncLessonProgress', async () => {
+      if (!client.isAuthenticated()) {
+        vscode.window.showWarningMessage('Sign in first via "Atus AI: Sign In to NET-Tutos Account".');
+        return;
+      }
+      try {
+        const tutorials = await client.getTutorials(50);
+        const picked = await vscode.window.showQuickPick(
+          tutorials.map((t) => ({
+            label: `${t.isCompleted ? '$(check) ' : ''}${t.title}`,
+            description: t.categoryName ?? '',
+            tutorial: t
+          })),
+          { placeHolder: 'Toggle lesson completion status in NET-Tutos' }
+        );
+        if (!picked) return;
+
+        const res = await client.toggleTutorialComplete(picked.tutorial.id);
+        vscode.window.showInformationMessage(res.message || `Updated "${picked.tutorial.title}".`);
+      } catch (err) {
+        vscode.window.showErrorMessage(`Progress sync failed: ${getErrorMessage(err)}`);
+      }
     })
   );
 

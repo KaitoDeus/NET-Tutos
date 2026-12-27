@@ -2,7 +2,7 @@
 
 Document Type: Chronological Development History, Wave Log & Verified Snapshot  
 System: **NET-Tutos** — Enterprise Distributed .NET 10 & C# 14 Learning Ecosystem  
-Repository Span: **`2026-09-29` → `2026-12-27` (`235` commits on `main`)**  
+Repository Span: **`2026-09-29` → `2026-12-27` (`236` commits on `main`)**  
 Companion SSOT: [**10. Project Roadmap, Completed Phases & AI Context Memory**](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md)
 
 ---
@@ -164,18 +164,25 @@ flowchart LR
 - Added typed `CodingChallenge*` / `ChallengeSubmissionResult` DTOs (`models.dart`), atomic `coding_challenges.json` offline caching (`OfflineTutorialStore`), `api_client.dart` methods, `/challenges` (`CodingChallengesScreen`), `/challenges/:id` (`CodingChallengeDetailScreen` with Markdown instructions, public test cases, hidden test lock notice, Run/Submit/Reset, Judge breakdown, live XP sync & inline Ask Atus error explain), and a full-width `Coding Challenges` card on `HomeScreen`.
 - Verified **`180/180` Release UnitTests**, **`73/73` Release IntegrationTests + `XPlat Code Coverage`**, **`36/36` Flutter tests** (`+3` `phase45_coding_challenges_test.dart`), **`flutter analyze --no-fatal-infos` exit 0** (25 expected `material.dart` infos), and **`app-debug.apk` built (`24.6s`)**.
 
+### Wave 21 — Phases 46–48 CheatSheet, Certificates, Study Planner, Timed Exams, 161 Quizzes & VS Code `v0.2.0` (`2026-12-27`)
+- Added **`CheatSheetApiController`** (`GET /api/cheatsheet` using `CodeSnippet.CategoryName`), **`CertificatesApiController`** (`GET /api/certificates/verify/{code}` & JWT `mine`), **`PlannerApiController`** (`GET/POST /api/mobile/planner/*`), and **`ExamApiController`** (`GET /api/mobile/exams`, `take`, `POST submit`).
+- Added **`DeepDomainQuizSeeder`** (`Part1` + `Part2`, **40** distinct bilingual VI/EN quizzes across ASP.NET Core, EF Core, Microservices, Concurrency, Security, DSA, Patterns & DevOps; replaced 3 Capstone slugs caught by EF Core tests with real tutorial slugs → **`161`** live DB quizzes verified) + `DeepDomainQuizTests.cs` (`+2`).
+- Shipped 5 new Flutter screens (`CheatSheetScreen`, `CertificatesScreen`, `StudyPlannerScreen`, `ExamsScreen`, `ExamSessionScreen` with countdown timer), routes in `app_router.dart`, 2×2 companion tiles on `HomeScreen`, DTOs/client methods, and `phase46_47_screens_test.dart` (`+3`).
+- Upgraded `extensions/vscode-atus` to **`v0.2.0`** adding `atus.practiceSql`, `atus.practiceQuiz`, and `atus.syncLessonProgress` plus `atusClient.ts` helpers & unit test (`+1` → **`6/6`**).
+- Verified **`182/182` Release UnitTests**, **`76/76` Release IntegrationTests + `XPlat Code Coverage`**, **`39/39` Flutter tests**, **`flutter analyze --no-fatal-infos` exit 0** (31 expected `material.dart` infos), **`app-debug.apk` built (`25.9s`)**, and **`6/6` VS Code tests** (`tsc --noEmit` exit `0`).
+
 ---
 
-## 4. Verified Project Snapshot (as of `2026-12-27`, Phase 45)
+## 4. Verified Project Snapshot (as of `2026-12-27`, Phases 46–48)
 
 | Metric | Verified Value | Source |
 | :--- | :--- | :--- |
-| Total Git Commits | **235** (`2026-09-29` → `2026-12-27`) | `git rev-list --count HEAD` |
+| Total Git Commits | **236** (`2026-09-29` → `2026-12-27`) | `git rev-list --count HEAD` |
 | Solution Projects | **32** across 6 folders (`00..05`) + **`mobile-flutter/`** (side-by-side) | `NET-Tutos.slnx`, `mobile-flutter/pubspec.yaml` |
 | Docker Compose Services | **13** (`postgres`, `redis`, `rabbitmq`, `kafka`, `coderunner`, `gamification`, `aitutor`, `catalog`, `web`, `gateway`, `prometheus`, `grafana`, `tempo`) | `docker-compose.yml` |
 | Helm Templates | **5** (`_helpers.tpl`, `infrastructure.yaml`, `microservices.yaml`, `observability.yaml`, `cert-manager.yaml`) + `dashboards/nettutos-observability.json` | `deploy/helm/nettutos/` |
-| Seeded Learning Catalog | **8** Categories, **101** Active Tutorials (**101/101** EN Markdown bodies & syllabus links), **122** Quiz Questions (VI/EN), **14** Coding Challenges (**56** Test Cases), **30** Flashcards, **12** SQL Challenges, **3** Capstone Projects, **1,000** Users | `DbInitializer`, `CurriculumExpansionSeeder`, `CurriculumQuizExpansionSeeder`, `CoreQuizDepthSeeder`, `PracticeBankExpansionSeeder`, `SqlPlaygroundService` |
-| Automated Test Suite | **422/422** passing — `.NET` **372/372** (`AiTutor 16`, `Catalog 17`, `CodeRunner 30`, `Gamification 16`, `Gateway 11`, `Integration 73`, `Mobile 29`, `Unit 180`) + **Flutter `36/36`** + VS Code `node:test` **5/5** + Playwright E2E **9/9** | `dotnet test` (Release + Coverage) + `flutter test` + `npm test` + `npx playwright test` (2026-12-27) |
+| Seeded Learning Catalog | **8** Categories, **101** Active Tutorials (**101/101** EN Markdown bodies & syllabus links), **161** Quiz Questions (VI/EN), **14** Coding Challenges (**56** Test Cases), **30** Flashcards, **12** SQL Challenges, **3** Capstone Projects, **1,000** Users | `DbInitializer`, `CurriculumExpansionSeeder`, `CurriculumQuizExpansionSeeder`, `CoreQuizDepthSeeder`, `DeepDomainQuizSeeder`, `PracticeBankExpansionSeeder`, `SqlPlaygroundService` |
+| Automated Test Suite | **431/431** passing — `.NET` **377/377** (`AiTutor 16`, `Catalog 17`, `CodeRunner 30`, `Gamification 16`, `Gateway 11`, `Integration 76`, `Mobile 29`, `Unit 182`) + **Flutter `39/39`** + VS Code `node:test` **6/6** + Playwright E2E **9/9** | `dotnet test` (Release + Coverage) + `flutter test` + `npm test` + `npx playwright test` (2026-12-27) |
 | NuGet CVEs (`30/30` non-MAUI `.csproj`s) | **0** vulnerable packages (`MassTransit 8.3.7` Apache 2.0, `Npgsql 10.0.4`, `EF Core 10.0.16`, `YamlDotNet 18.1.2`) | `dotnet list ... --vulnerable --include-transitive` |
 | CSP Policy | Strict enforced nonce CSP with **`script-src-attr 'none'`** | `Program.cs` & Playwright E2E |
 

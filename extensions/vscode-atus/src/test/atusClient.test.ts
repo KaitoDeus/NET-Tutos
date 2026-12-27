@@ -61,6 +61,21 @@ describe('AtusClient', () => {
         return;
       }
 
+      if (req.url?.startsWith('/api/sql/challenges') && req.method === 'GET') {
+        res.end(JSON.stringify([{ id: 1, title: 'Select Users', difficulty: 'Beginner', prompt: 'List all', starterQuery: 'SELECT * FROM Users;' }]));
+        return;
+      }
+
+      if (req.url?.startsWith('/api/sql/execute') && req.method === 'POST') {
+        res.end(JSON.stringify({ isSuccess: true, columns: ['Id'], rows: [[1]], rowCount: 1, challengePassed: true }));
+        return;
+      }
+
+      if (req.url?.startsWith('/api/mobile/tutorials/complete') && req.method === 'POST') {
+        res.end(JSON.stringify({ isSuccess: true, isCompleted: true, message: '+20 XP!', newTotalXp: 120 }));
+        return;
+      }
+
       res.statusCode = 404;
       res.end(JSON.stringify({ message: 'Not found' }));
     });
@@ -132,5 +147,28 @@ describe('AtusClient', () => {
         err.statusCode === 400 &&
         err.message === 'Source code cannot be empty.'
     );
+  });
+
+  it('fetches SQL challenges, executes queries, and syncs lesson completion', async () => {
+    const client = new AtusClient({
+      serverUrl: baseUrl,
+      language: 'en',
+      timeoutMs: 5000,
+      authToken: 'jwt-sample-token'
+    });
+
+    const list = await client.getSqlChallenges();
+    assert.equal(list.length, 1);
+    assert.equal(list[0].title, 'Select Users');
+
+    const sqlRes = await client.executeSql('SELECT * FROM Users;', 1);
+    assert.equal(sqlRes.isSuccess, true);
+    assert.equal(sqlRes.challengePassed, true);
+
+    const done = await client.toggleTutorialComplete(7);
+    assert.equal(done.isSuccess, true);
+    assert.equal(done.isCompleted, true);
+    assert.equal(lastAuthHeader, 'Bearer jwt-sample-token');
+    assert.equal(JSON.parse(lastBody).tutorialId, 7);
   });
 });

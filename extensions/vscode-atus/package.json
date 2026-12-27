@@ -2,7 +2,7 @@
   "name": "atus-dotnet-pair-programmer",
   "displayName": "Atus AI — NET-Tutos .NET 10 Pair Programmer",
   "description": "Autonomous .NET 10 Pair-Programming AI Agent (Atus) in VS Code: inline Clean Code & Big-O reviews, error diagnostics, xUnit generation, Roslyn Sandbox execution, and Multi-Source Hybrid RAG search.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "net-tutos",
   "license": "MIT",
   "engines": {
@@ -113,6 +113,24 @@
         "title": "Check Server Connection Status",
         "category": "Atus AI",
         "icon": "$(plug)"
+      },
+      {
+        "command": "atus.practiceSql",
+        "title": "Quick Practice: SQL Sandbox Challenge",
+        "category": "Atus AI",
+        "icon": "$(database)"
+      },
+      {
+        "command": "atus.practiceQuiz",
+        "title": "Quick Practice: Lesson Quiz",
+        "category": "Atus AI",
+        "icon": "$(mortar-board)"
+      },
+      {
+        "command": "atus.syncLessonProgress",
+        "title": "Mark Lesson Completed (Sync Progress)",
+        "category": "Atus AI",
+        "icon": "$(check-all)"
       }
     ],
     "menus": {

@@ -1366,6 +1366,333 @@ class ChallengeSubmissionResult {
       );
 }
 
+class CodeSnippetItem {
+  const CodeSnippetItem({
+    required this.id,
+    required this.title,
+    this.category = '',
+    this.description = '',
+    this.code = '',
+    this.language = 'csharp',
+  });
+
+  final int id;
+  final String title;
+  final String category;
+  final String description;
+  final String code;
+  final String language;
+
+  factory CodeSnippetItem.fromJson(Map<String, dynamic> json) => CodeSnippetItem(
+        id: _asInt(json['id']),
+        title: '${json['title'] ?? ''}',
+        category: '${json['category'] ?? json['categoryName'] ?? ''}',
+        description: '${json['description'] ?? ''}',
+        code: '${json['code'] ?? ''}',
+        language: '${json['language'] ?? 'csharp'}',
+      );
+}
+
+class CheatSheetResponse {
+  const CheatSheetResponse({
+    this.categories = const [],
+    this.items = const [],
+  });
+
+  final List<String> categories;
+  final List<CodeSnippetItem> items;
+
+  factory CheatSheetResponse.fromJson(Map<String, dynamic> json) => CheatSheetResponse(
+        categories: (json['categories'] as List<dynamic>? ?? []).map((e) => '$e').toList(),
+        items: (json['items'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(CodeSnippetItem.fromJson)
+            .toList(),
+      );
+}
+
+class CertificateRecord {
+  const CertificateRecord({
+    required this.certificateCode,
+    this.courseTitle = '',
+    this.studentFullName = '',
+    this.finalScore = 0,
+    this.issuedAt,
+    this.verifyUrl = '',
+    this.pdfUrl = '',
+  });
+
+  final String certificateCode;
+  final String courseTitle;
+  final String studentFullName;
+  final double finalScore;
+  final DateTime? issuedAt;
+  final String verifyUrl;
+  final String pdfUrl;
+
+  factory CertificateRecord.fromJson(Map<String, dynamic> json) => CertificateRecord(
+        certificateCode: '${json['certificateCode'] ?? ''}',
+        courseTitle: '${json['courseTitle'] ?? ''}',
+        studentFullName: '${json['studentFullName'] ?? ''}',
+        finalScore: (json['finalScore'] is num) ? (json['finalScore'] as num).toDouble() : 0,
+        issuedAt: _asDateTime(json['issuedAt']),
+        verifyUrl: '${json['verifyUrl'] ?? ''}',
+        pdfUrl: '${json['pdfUrl'] ?? ''}',
+      );
+}
+
+class StudyPlanItem {
+  const StudyPlanItem({
+    required this.id,
+    required this.lessonNumber,
+    this.lessonTitleVi = '',
+    this.lessonTitleEn = '',
+    this.sectionTitleVi = '',
+    this.sectionTitleEn = '',
+    this.estimatedMinutes = 20,
+    this.scheduledDate,
+    this.isCompleted = false,
+    this.isToday = false,
+    this.isOverdue = false,
+    this.matchingTutorialSlug,
+  });
+
+  final int id;
+  final int lessonNumber;
+  final String lessonTitleVi;
+  final String lessonTitleEn;
+  final String sectionTitleVi;
+  final String sectionTitleEn;
+  final int estimatedMinutes;
+  final DateTime? scheduledDate;
+  final bool isCompleted;
+  final bool isToday;
+  final bool isOverdue;
+  final String? matchingTutorialSlug;
+
+  String title(bool isEn) => isEn && lessonTitleEn.isNotEmpty ? lessonTitleEn : lessonTitleVi;
+  String section(bool isEn) => isEn && sectionTitleEn.isNotEmpty ? sectionTitleEn : sectionTitleVi;
+
+  factory StudyPlanItem.fromJson(Map<String, dynamic> json) => StudyPlanItem(
+        id: _asInt(json['id']),
+        lessonNumber: _asInt(json['lessonNumber']),
+        lessonTitleVi: '${json['lessonTitleVi'] ?? ''}',
+        lessonTitleEn: '${json['lessonTitleEn'] ?? ''}',
+        sectionTitleVi: '${json['sectionTitleVi'] ?? ''}',
+        sectionTitleEn: '${json['sectionTitleEn'] ?? ''}',
+        estimatedMinutes: _asInt(json['estimatedMinutes'], 20),
+        scheduledDate: _asDateTime(json['scheduledDate']),
+        isCompleted: json['isCompleted'] == true,
+        isToday: json['isToday'] == true,
+        isOverdue: json['isOverdue'] == true,
+        matchingTutorialSlug: json['matchingTutorialSlug']?.toString(),
+      );
+}
+
+class StudyPlannerDashboard {
+  const StudyPlannerDashboard({
+    this.hasActivePlan = false,
+    this.title = '',
+    this.targetMinutesPerDay = 30,
+    this.daysRemaining = 0,
+    this.totalLessons = 0,
+    this.completedLessons = 0,
+    this.progressPercentage = 0,
+    this.currentStreak = 0,
+    this.canReschedule = false,
+    this.todayLessons = const [],
+    this.overdueLessons = const [],
+  });
+
+  final bool hasActivePlan;
+  final String title;
+  final int targetMinutesPerDay;
+  final int daysRemaining;
+  final int totalLessons;
+  final int completedLessons;
+  final int progressPercentage;
+  final int currentStreak;
+  final bool canReschedule;
+  final List<StudyPlanItem> todayLessons;
+  final List<StudyPlanItem> overdueLessons;
+
+  factory StudyPlannerDashboard.fromJson(Map<String, dynamic> json) => StudyPlannerDashboard(
+        hasActivePlan: json['hasActivePlan'] == true,
+        title: '${json['title'] ?? ''}',
+        targetMinutesPerDay: _asInt(json['targetMinutesPerDay'], 30),
+        daysRemaining: _asInt(json['daysRemaining']),
+        totalLessons: _asInt(json['totalLessons']),
+        completedLessons: _asInt(json['completedLessons']),
+        progressPercentage: _asInt(json['progressPercentage']),
+        currentStreak: _asInt(json['currentStreak']),
+        canReschedule: json['canReschedule'] == true,
+        todayLessons: (json['todayLessons'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(StudyPlanItem.fromJson)
+            .toList(),
+        overdueLessons: (json['overdueLessons'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(StudyPlanItem.fromJson)
+            .toList(),
+      );
+}
+
+class ExamTopicSummary {
+  const ExamTopicSummary({
+    this.categoryId,
+    required this.title,
+    this.description = '',
+    this.questionCount = 15,
+    this.durationMinutes = 15,
+    this.passingScorePercent = 80,
+    this.hasPassed = false,
+    this.bestScore,
+    this.certificateCode,
+  });
+
+  final int? categoryId;
+  final String title;
+  final String description;
+  final int questionCount;
+  final int durationMinutes;
+  final int passingScorePercent;
+  final bool hasPassed;
+  final double? bestScore;
+  final String? certificateCode;
+
+  factory ExamTopicSummary.fromJson(Map<String, dynamic> json) => ExamTopicSummary(
+        categoryId: json['categoryId'] == null ? null : _asInt(json['categoryId']),
+        title: '${json['title'] ?? ''}',
+        description: '${json['description'] ?? ''}',
+        questionCount: _asInt(json['questionCount'], 15),
+        durationMinutes: _asInt(json['durationMinutes'], 15),
+        passingScorePercent: _asInt(json['passingScorePercent'], 80),
+        hasPassed: json['hasPassed'] == true,
+        bestScore: (json['bestScore'] is num) ? (json['bestScore'] as num).toDouble() : null,
+        certificateCode: json['certificateCode']?.toString(),
+      );
+}
+
+class ExamSessionQuestion {
+  const ExamSessionQuestion({
+    required this.id,
+    required this.question,
+    required this.optionA,
+    required this.optionB,
+    required this.optionC,
+    required this.optionD,
+    this.codeSnippet,
+  });
+
+  final int id;
+  final String question;
+  final String optionA;
+  final String optionB;
+  final String optionC;
+  final String optionD;
+  final String? codeSnippet;
+
+  factory ExamSessionQuestion.fromJson(Map<String, dynamic> json) => ExamSessionQuestion(
+        id: _asInt(json['id']),
+        question: '${json['question'] ?? ''}',
+        optionA: '${json['optionA'] ?? ''}',
+        optionB: '${json['optionB'] ?? ''}',
+        optionC: '${json['optionC'] ?? ''}',
+        optionD: '${json['optionD'] ?? ''}',
+        codeSnippet: json['codeSnippet']?.toString(),
+      );
+}
+
+class ExamSessionData {
+  const ExamSessionData({
+    this.categoryId,
+    required this.examTitle,
+    this.rawExamTitle = '',
+    this.durationMinutes = 15,
+    this.questions = const [],
+  });
+
+  final int? categoryId;
+  final String examTitle;
+  final String rawExamTitle;
+  final int durationMinutes;
+  final List<ExamSessionQuestion> questions;
+
+  factory ExamSessionData.fromJson(Map<String, dynamic> json) => ExamSessionData(
+        categoryId: json['categoryId'] == null ? null : _asInt(json['categoryId']),
+        examTitle: '${json['examTitle'] ?? ''}',
+        rawExamTitle: '${json['rawExamTitle'] ?? json['examTitle'] ?? ''}',
+        durationMinutes: _asInt(json['durationMinutes'], 15),
+        questions: (json['questions'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(ExamSessionQuestion.fromJson)
+            .toList(),
+      );
+}
+
+class ExamQuestionOutcome {
+  const ExamQuestionOutcome({
+    required this.id,
+    required this.question,
+    this.selectedOption = '',
+    this.correctOption = '',
+    this.isCorrect = false,
+    this.explanation = '',
+  });
+
+  final int id;
+  final String question;
+  final String selectedOption;
+  final String correctOption;
+  final bool isCorrect;
+  final String explanation;
+
+  factory ExamQuestionOutcome.fromJson(Map<String, dynamic> json) => ExamQuestionOutcome(
+        id: _asInt(json['id']),
+        question: '${json['question'] ?? ''}',
+        selectedOption: '${json['selectedOption'] ?? ''}',
+        correctOption: '${json['correctOption'] ?? ''}',
+        isCorrect: json['isCorrect'] == true,
+        explanation: '${json['explanation'] ?? ''}',
+      );
+}
+
+class ExamSubmitResult {
+  const ExamSubmitResult({
+    this.attemptId = 0,
+    this.examTitle = '',
+    this.totalQuestions = 0,
+    this.correctAnswers = 0,
+    this.scorePercentage = 0,
+    this.isPassed = false,
+    this.certificateCode,
+    this.questionResults = const [],
+  });
+
+  final int attemptId;
+  final String examTitle;
+  final int totalQuestions;
+  final int correctAnswers;
+  final double scorePercentage;
+  final bool isPassed;
+  final String? certificateCode;
+  final List<ExamQuestionOutcome> questionResults;
+
+  factory ExamSubmitResult.fromJson(Map<String, dynamic> json) => ExamSubmitResult(
+        attemptId: _asInt(json['attemptId']),
+        examTitle: '${json['examTitle'] ?? ''}',
+        totalQuestions: _asInt(json['totalQuestions']),
+        correctAnswers: _asInt(json['correctAnswers']),
+        scorePercentage: (json['scorePercentage'] is num) ? (json['scorePercentage'] as num).toDouble() : 0,
+        isPassed: json['isPassed'] == true,
+        certificateCode: json['certificateCode']?.toString(),
+        questionResults: (json['questionResults'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(ExamQuestionOutcome.fromJson)
+            .toList(),
+      );
+}
+
 class ApiConnectionCheckResult {
   const ApiConnectionCheckResult({
     required this.isSuccess,

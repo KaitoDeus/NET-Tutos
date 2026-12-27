@@ -181,7 +181,8 @@ public static class QuizTranslations
             var trimmed = questionText.Trim();
             if (ByQuestionText.TryGetValue(trimmed, out item)) return item;
             var expanded = NET_Tutos.Data.CurriculumQuizExpansionSeeder.FindByQuestionVi(trimmed)
-                ?? NET_Tutos.Data.CoreQuizDepthSeeder.FindByQuestionVi(trimmed);
+                ?? NET_Tutos.Data.CoreQuizDepthSeeder.FindByQuestionVi(trimmed)
+                ?? NET_Tutos.Data.DeepDomainQuizSeeder.FindByQuestionVi(trimmed);
             if (expanded != null)
             {
                 return new QuizTransItem(

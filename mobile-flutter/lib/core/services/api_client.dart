@@ -833,6 +833,211 @@ class NetTutosApiClient {
     }
   }
 
+  Future<CheatSheetResponse?> getCheatSheet({String? category}) async {
+    lastErrorMessage = null;
+    try {
+      final query = <String, String>{
+        if (category != null && category.trim().isNotEmpty) 'category': category.trim(),
+      };
+      final uri = MobileEndpointResolver.buildRootUri(baseUrl, 'api/cheatsheet', query);
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        return CheatSheetResponse.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+      }
+      lastErrorMessage = 'HTTP ${res.statusCode}';
+      return null;
+    } catch (e) {
+      lastErrorMessage = e.toString();
+      return null;
+    }
+  }
+
+  Future<CertificateRecord?> verifyCertificate(String code) async {
+    lastErrorMessage = null;
+    try {
+      final clean = Uri.encodeComponent(code.trim());
+      final uri = MobileEndpointResolver.buildRootUri(baseUrl, 'api/certificates/verify/$clean');
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        final json = jsonDecode(res.body) as Map<String, dynamic>;
+        if (json['certificate'] is Map<String, dynamic>) {
+          return CertificateRecord.fromJson(json['certificate'] as Map<String, dynamic>);
+        }
+      }
+      lastErrorMessage = res.statusCode == 404 ? 'NOT_FOUND' : 'HTTP ${res.statusCode}';
+      return null;
+    } catch (e) {
+      lastErrorMessage = e.toString();
+      return null;
+    }
+  }
+
+  Future<List<CertificateRecord>> getMyCertificates() async {
+    if (!isAuthenticated) return const [];
+    try {
+      final uri = MobileEndpointResolver.buildRootUri(baseUrl, 'api/certificates/mine');
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        return (jsonDecode(res.body) as List<dynamic>)
+            .whereType<Map<String, dynamic>>()
+            .map(CertificateRecord.fromJson)
+            .toList();
+      }
+    } catch (_) {}
+    return const [];
+  }
+
+  Future<StudyPlannerDashboard?> getStudyPlanner() async {
+    lastErrorMessage = null;
+    if (!isAuthenticated) return null;
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'planner');
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        return StudyPlannerDashboard.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+      }
+      lastErrorMessage = 'HTTP ${res.statusCode}';
+      return null;
+    } catch (e) {
+      lastErrorMessage = e.toString();
+      return null;
+    }
+  }
+
+  Future<StudyPlannerDashboard?> createStudyPlan({
+    required String title,
+    int targetMinutesPerDay = 30,
+  }) async {
+    if (!isAuthenticated) return null;
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'planner/create');
+      final res = await _client
+          .post(
+            uri,
+            headers: _headers(json: true),
+            body: jsonEncode({
+              'title': title,
+              'targetMinutesPerDay': targetMinutesPerDay,
+              'selectedDays': [1, 2, 3, 4, 5],
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        return StudyPlannerDashboard.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+      }
+    } catch (e) {
+      lastErrorMessage = e.toString();
+    }
+    return null;
+  }
+
+  Future<bool> toggleStudyPlanItem(int itemId) async {
+    if (!isAuthenticated) return false;
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'planner/items/$itemId/toggle');
+      final res = await _client.post(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+      return res.statusCode >= 200 && res.statusCode < 300;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<StudyPlannerDashboard?> rescheduleStudyPlan() async {
+    if (!isAuthenticated) return null;
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'planner/reschedule');
+      final res = await _client.post(uri, headers: _headers()).timeout(const Duration(seconds: 15));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        return StudyPlannerDashboard.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<bool> resetStudyPlan() async {
+    if (!isAuthenticated) return false;
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'planner/reset');
+      final res = await _client.post(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+      return res.statusCode >= 200 && res.statusCode < 300;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<List<ExamTopicSummary>> getExamTopics() async {
+    lastErrorMessage = null;
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'exams', {'culture': language});
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        final json = jsonDecode(res.body) as Map<String, dynamic>;
+        return (json['availableExams'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(ExamTopicSummary.fromJson)
+            .toList();
+      }
+      lastErrorMessage = 'HTTP ${res.statusCode}';
+    } catch (e) {
+      lastErrorMessage = e.toString();
+    }
+    return const [];
+  }
+
+  Future<ExamSessionData?> startExamSession({int? categoryId}) async {
+    lastErrorMessage = null;
+    if (!isAuthenticated) return null;
+    try {
+      final query = <String, String>{
+        'culture': language,
+        if (categoryId != null) 'categoryId': '$categoryId',
+      };
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'exams/take', query);
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 15));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        return ExamSessionData.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+      }
+      lastErrorMessage = 'HTTP ${res.statusCode}';
+    } catch (e) {
+      lastErrorMessage = e.toString();
+    }
+    return null;
+  }
+
+  Future<ExamSubmitResult?> submitExam({
+    int? categoryId,
+    required String examTitle,
+    required int elapsedSeconds,
+    required List<int> questionIds,
+    required Map<int, String> answers,
+  }) async {
+    lastErrorMessage = null;
+    if (!isAuthenticated) return null;
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'exams/submit');
+      final res = await _client
+          .post(
+            uri,
+            headers: _headers(json: true),
+            body: jsonEncode({
+              'categoryId': categoryId,
+              'examTitle': examTitle,
+              'elapsedSeconds': elapsedSeconds,
+              'questionIds': questionIds,
+              'answers': answers.map((k, v) => MapEntry('$k', v)),
+            }),
+          )
+          .timeout(const Duration(seconds: 20));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        return ExamSubmitResult.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+      }
+      lastErrorMessage = 'HTTP ${res.statusCode}';
+    } catch (e) {
+      lastErrorMessage = e.toString();
+    }
+    return null;
+  }
+
   Future<int> clearTempCache() async {
     var removed = 0;
     try {

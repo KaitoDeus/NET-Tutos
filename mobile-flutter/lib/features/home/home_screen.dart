@@ -553,6 +553,68 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ],
           ),
         ),
+        const SizedBox(height: 10),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _QuickActionCard(
+                  item: _QuickActionItem(
+                    title: s.t('Sổ tay C#', 'CheatSheet'),
+                    subtitle: s.t('Snippet tra nhanh', 'Quick code snippets'),
+                    icon: Icons.snippet_folder_outlined,
+                    accent: AppTokens.info,
+                    onTap: () => context.push('/cheatsheet'),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _QuickActionCard(
+                  item: _QuickActionItem(
+                    title: s.t('Thi & Chứng chỉ', 'Exams & Certs'),
+                    subtitle: s.t('Đề tính giờ & QR', 'Timed tests & verify'),
+                    icon: Icons.workspace_premium_outlined,
+                    accent: AppTokens.success,
+                    onTap: () => context.push('/exams'),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _QuickActionCard(
+                  item: _QuickActionItem(
+                    title: s.t('Lịch học', 'Study Planner'),
+                    subtitle: s.t('Kế hoạch 101 bài', 'Daily lesson plan'),
+                    icon: Icons.calendar_today_outlined,
+                    accent: _indigoInk(context),
+                    onTap: () => context.push('/planner'),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _QuickActionCard(
+                  item: _QuickActionItem(
+                    title: s.t('Chứng chỉ', 'Certificates'),
+                    subtitle: s.t('Tra cứu & mã số', 'Verify & my certs'),
+                    icon: Icons.verified_outlined,
+                    accent: AppTokens.warning,
+                    onTap: () => context.push('/certificates'),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }

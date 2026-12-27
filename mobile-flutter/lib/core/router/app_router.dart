@@ -3,12 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/atus_chat/atus_chat_screen.dart';
 import '../../features/auth/login_screen.dart';
+import '../../features/certificates/certificates_screen.dart';
+import '../../features/cheatsheet/cheatsheet_screen.dart';
 import '../../features/code_playground/code_playground_screen.dart';
 import '../../features/coding_challenges/coding_challenge_detail_screen.dart';
 import '../../features/coding_challenges/coding_challenges_screen.dart';
+import '../../features/exams/exam_session_screen.dart';
+import '../../features/exams/exams_screen.dart';
 import '../../features/flashcards/flashcards_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/leaderboard/leaderboard_screen.dart';
+import '../../features/planner/study_planner_screen.dart';
 import '../../features/roadmap/roadmap_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/shell/app_shell.dart';
@@ -101,6 +106,33 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, state) => CodingChallengeDetailScreen(
           challengeId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
+      ),
+      GoRoute(
+        path: '/cheatsheet',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const CheatSheetScreen(),
+      ),
+      GoRoute(
+        path: '/certificates',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const CertificatesScreen(),
+      ),
+      GoRoute(
+        path: '/planner',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const StudyPlannerScreen(),
+      ),
+      GoRoute(
+        path: '/exams',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const ExamsScreen(),
+      ),
+      GoRoute(
+        path: '/exams/take',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) => ExamSessionScreen(
+          categoryId: int.tryParse(state.uri.queryParameters['categoryId'] ?? ''),
         ),
       ),
     ],

@@ -115,6 +115,68 @@ export interface IdeLoginResponse {
   };
 }
 
+export interface SqlChallengeDto {
+  id: number;
+  title: string;
+  difficulty: string;
+  prompt: string;
+  starterQuery: string;
+}
+
+export interface SqlExecutionDto {
+  isSuccess: boolean;
+  columns?: string[];
+  rows?: unknown[][];
+  rowCount?: number;
+  executionTimeMs?: number;
+  error?: string | null;
+  challengePassed?: boolean;
+  challengeFeedback?: string | null;
+}
+
+export interface TutorialSummaryDto {
+  id: number;
+  title: string;
+  slug: string;
+  categoryName?: string;
+  isCompleted?: boolean;
+}
+
+export interface TutorialQuizDto {
+  id: number;
+  questionText: string;
+  optionA: string;
+  optionB: string;
+  optionC: string;
+  optionD: string;
+  correctOption: string;
+  explanation?: string;
+}
+
+export interface TutorialDetailDto {
+  id: number;
+  title: string;
+  slug: string;
+  quizzes?: TutorialQuizDto[];
+}
+
+export interface CompleteTutorialDto {
+  isSuccess: boolean;
+  isCompleted: boolean;
+  message: string;
+  newTotalXp?: number;
+}
+
+export interface QuizSubmitDto {
+  isSuccess: boolean;
+  message: string;
+  score: number;
+  totalQuestions: number;
+  scorePercentage: number;
+  isPassed: boolean;
+  xpEarned: number;
+}
+
 export interface AtusClientConfig {
   serverUrl: string;
   language: AtusLanguage;
@@ -248,6 +310,47 @@ export class AtusClient {
     return this.request<IdeLoginResponse>('POST', '/api/auth/login', {
       usernameOrEmail,
       password
+    });
+  }
+
+  public async getSqlChallenges(): Promise<SqlChallengeDto[]> {
+    return this.request<SqlChallengeDto[]>('GET', '/api/sql/challenges');
+  }
+
+  public async executeSql(query: string, challengeId?: number): Promise<SqlExecutionDto> {
+    return this.request<SqlExecutionDto>('POST', '/api/sql/execute', {
+      query,
+      challengeId: challengeId ?? null
+    });
+  }
+
+  public async getTutorials(pageSize = 30): Promise<TutorialSummaryDto[]> {
+    const qs = new URLSearchParams({
+      culture: this.config.language,
+      pageSize: String(pageSize)
+    });
+    const res = await this.request<{ items?: TutorialSummaryDto[]; tutorials?: TutorialSummaryDto[] } | TutorialSummaryDto[]>(
+      'GET',
+      `/api/mobile/tutorials?${qs.toString()}`
+    );
+    if (Array.isArray(res)) return res;
+    return res.items ?? res.tutorials ?? [];
+  }
+
+  public async getTutorialDetail(slug: string): Promise<TutorialDetailDto> {
+    const qs = new URLSearchParams({ culture: this.config.language });
+    return this.request<TutorialDetailDto>('GET', `/api/mobile/tutorials/${encodeURIComponent(slug)}?${qs.toString()}`);
+  }
+
+  public async toggleTutorialComplete(tutorialId: number): Promise<CompleteTutorialDto> {
+    return this.request<CompleteTutorialDto>('POST', '/api/mobile/tutorials/complete', {
+      tutorialId
+    });
+  }
+
+  public async submitTutorialQuiz(tutorialId: number, answers: Record<number, string>): Promise<QuizSubmitDto> {
+    return this.request<QuizSubmitDto>('POST', `/api/mobile/tutorials/${tutorialId}/quiz/submit`, {
+      answers
     });
   }
 
