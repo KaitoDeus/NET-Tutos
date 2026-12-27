@@ -3,8 +3,8 @@
 Document Type: Master Roadmap, Phase History & AI Context Memory  
 System: **NET-Tutos** — Enterprise Distributed .NET 10 & C# 14 Learning Ecosystem  
 License: [MIT License](../LICENSE) (`Copyright (c) 2026 Khải Võ (NET-Tutos)`)  
-Current Topology: **29 Projects in `NET-Tutos.slnx` (6 Solution Folders) + Linked Flutter Submodule (`mobile-flutter/` -> [`KaitoDeus/NET-Tutos-Mobile`](https://github.com/KaitoDeus/NET-Tutos-Mobile)) + VS Code Extension `v0.2.0` (`extensions/vscode-atus`) + Playwright E2E (`tests/e2e`) | 13 Docker Containers (`pgvector/pgvector:pg17` & Grafana Tempo) + `.NET Aspire` AppHost & Kubernetes Helm | Verified Seeded Catalog: 8 Categories, 101 Active Tutorials (101/101 EN Markdown bodies & 101/101 `CurriculumService` syllabus links), 161 Quiz Questions (bilingual VI/EN), 14 Coding Challenges (56 Test Cases), 30 Flashcards, 12 SQL Challenges, 3 Capstone Projects, 1,000 Users | Automated Test Suite: 402 Ecosystem Tests (348 `.NET` passing across 7 projects + 6 VS Code `node:test` + 9 Playwright E2E = 363 in `NET-Tutos`, plus 39 Flutter/Dart tests in `NET-Tutos-Mobile`)**  
-Last Updated: **2026-12-27** (Phase 50 Repository Cleanup & Recruiter-Ready Polish — see [**11. Process History & Engineering Changelog**](file:///d:/NET-Tutos/docs/PROCESS_HISTORY.md))
+Current Topology: **29 Projects in `NET-Tutos.slnx` (6 Solution Folders) + Linked Flutter Submodule (`mobile-flutter/` -> [`KaitoDeus/NET-Tutos-Mobile`](https://github.com/KaitoDeus/NET-Tutos-Mobile)) + VS Code Extension `v0.2.0` (`extensions/vscode-atus`) + Playwright E2E (`tests/e2e`) | 13 Docker Containers (`pgvector/pgvector:pg17`, Prometheus, Grafana & Tempo) + `.NET Aspire` AppHost & Kubernetes Helm | Verified Seeded Catalog: 8 Categories, 101 Active Tutorials (101/101 EN Markdown bodies & 101/101 `CurriculumService` syllabus links), 161 Quiz Questions (bilingual VI/EN), 14 Coding Challenges (56 Test Cases), 30 Flashcards, 12 SQL Challenges, 3 Capstone Projects, 1,000 Users | Automated Test Suite: 406 Ecosystem Tests (351 `.NET` across 7 projects + 6 VS Code `node:test` + 10 Playwright E2E = 367 in `NET-Tutos`, plus 39 Flutter/Dart tests in `NET-Tutos-Mobile`) | Deduplicated `.NET` Coverage: `78.3%` line (`36,186 / 46,192`) / `39.6%` branch (`5,773 / 14,564`, CI gate `>= 70%`)**  
+Last Updated: **2026-12-27** (Phase 52 `/browser` + `/impeccable` Remediation & Phase 53–56 Roadmap Sync — see [**11. Process History & Engineering Changelog**](file:///d:/NET-Tutos/docs/PROCESS_HISTORY.md))
 
 ---
 
@@ -13,10 +13,10 @@ Last Updated: **2026-12-27** (Phase 50 Repository Cleanup & Recruiter-Ready Poli
 This document serves as the persistent **AI Context Memory & Roadmap Single Source of Truth (SSOT)** for the **NET-Tutos** repository. Any AI coding agent or engineer inspecting the repository must read this file first to understand:
 1. **Standing Engineering Rules & Constraints**
 2. **Completed Roadmap History (Phase 1 – Phase 30)** and their exact files/endpoints
-3. **13-Container Distributed Topology, `.NET Aspire` Orchestration, Kubernetes Helm & 306/306 Test Suite Matrix**
-4. **Forward Roadmap (Phase 31 – Phase 37)** prioritized from the verified audit backlog
+3. **13-Container Distributed Topology, `.NET Aspire` Orchestration, Kubernetes Helm & `406/406` Test Suite Matrix (`78.3%` line coverage, CI gate `>= 70%`)**
+4. **Completed Phases (`Phase 31 – Phase 52`) & Forward Roadmap (`Phase 53 – Phase 56`)**
 5. **Master Project Freeze, Standalone Release Packaging (`dist/`) & Turnkey Handover Playbook (`docs/PROJECT_FREEZE_AND_RESUMPTION_PLAYBOOK.md`)**
-6. **Chronological Process History (`docs/PROCESS_HISTORY.md`)** covering all 237 commits from `2026-09-29` through `2026-12-27`
+6. **Chronological Process History (`docs/PROCESS_HISTORY.md`)** covering all 241 commits from `2026-09-29` through `2026-12-27`
 
 ---
 
@@ -109,26 +109,28 @@ This document serves as the persistent **AI Context Memory & Roadmap Single Sour
 
 ---
 
-## 5. Automated Test Suite Breakdown (402/402 Ecosystem Passing)
+## 5. Automated Test Suite Breakdown (406/406 Ecosystem Passing • 78.3% Line Coverage)
 
 | Test Project | Path | Tests Count | Scope Covered |
 | :--- | :--- | :---: | :--- |
 | **`NET-Tutos.Gateway.Tests`** | `tests/NET-Tutos.Gateway.Tests` | 11 | YARP reverse proxy config, partitioned client rate limiting (`runner-policy`, `aitutor-policy`, `429 Retry-After`), `/api/v1/gateway/{status,telemetry,otlp,ratelimits}`, `/metrics`, `X-Correlation-ID`, `.NET Aspire` AppHost, Tempo, Helm Cert-Manager TLS & escaped Prometheus `$labels` checks. |
 | **`NET-Tutos.CodeRunner.Tests`** | `tests/NET-Tutos.CodeRunner.Tests` | 30 | Roslyn C# compilation, shared `RoslynSemanticSandbox` syntax + `SemanticModel` allowlist (`System.Threading.Channels` included), out-of-process `NET-Tutos.CodeRunner.Worker` isolation + `OutOfProcessWorkerPool` (`N=2` pre-warmed disposable standby, distinct PID invariant, cold vs warm benchmark, 16-way mixed concurrent burst `5090ms -> 3111ms`, 3 non-cancellable loop hard-kills, `0` orphans / `0` temp leaks), payload caps & test case judge. |
-| **`NET-Tutos.Gamification.Tests`** | `tests/NET-Tutos.Gamification.Tests` | 16 | Domain value objects (`XpValue`, `StreakCount`), streak check-in rules, MassTransit event consumers. |
+| **`NET-Tutos.Gamification.Tests`** | `tests/NET-Tutos.Gamification.Tests` | 16 | Domain value objects (`XpValue`, `StreakCount`), `IGamificationRepository` / `EfGamificationRepository`, streak check-in rules, MassTransit event consumers (`coverlet.collector 10.1.1`). |
 | **`NET-Tutos.AiTutor.Tests`** | `tests/NET-Tutos.AiTutor.Tests` | 16 | `EfficiencyScore`, `InterviewRubricScore` (50/25/25), Big-O detection, compiler diagnostics, xUnit generator, mock interview. |
 | **`NET-Tutos.Catalog.Tests`** | `tests/NET-Tutos.Catalog.Tests` | 17 | `ReadingDuration`, `ExamScore`, 7-stage bilingual `GetCatalogSectionsQueryHandler`, `EstimateLearningTrackQueryHandler`, and dual-format certificate verification (`NT-CERT-*` & `NET-2026-*`). |
-| **`NET-Tutos.UnitTests`** | `tests/NET-Tutos.UnitTests` | 182 | `[Collection("RoslynExecution")]` serialized Roslyn tests, `AiTutorOfflineFallbackTests` (11 bilingual .NET topics + `\bdi\b` boundary regression & RAG citation stub), 50/50 + 52/52 EN Markdown translation checks (`101/101` `CurriculumService` links), 52/52 `CurriculumQuizExpansionSeeder` + 20/20 `CoreQuizDepthTests` + 40/40 `DeepDomainQuizTests` bilingual quiz parity + `QuizTranslations` lookup (`161` live DB quizzes), 12/12 SQL Playground challenges, 9 `PracticeBankExpansionSeeder` Roslyn-verified challenges (`36` test cases), `CodingArenaService` eviction, `RedisScaleOutExtensions`, `OpenTelemetryCollectorExtensions`, `HybridRedisCacheService`, `ObservabilityService`, `SemanticCurriculumSearchService`, `TtsService`, `KafkaStreamAnalyticsStore`, `GeoIpService`, `SeoMetadataService`. |
+| **`NET-Tutos.UnitTests`** | `tests/NET-Tutos.UnitTests` | 185 | `ArchitectureBoundaryTests` (`+3`: 4-layer DDD enforcement + Docker/Helm Grafana parity), `[Collection("RoslynExecution")]` serialized Roslyn tests, `AiTutorOfflineFallbackTests` (11 bilingual .NET topics + `\bdi\b` boundary regression & RAG citation stub), 50/50 + 52/52 EN Markdown translation checks (`101/101` `CurriculumService` links), 52/52 `CurriculumQuizExpansionSeeder` + 20/20 `CoreQuizDepthTests` + 40/40 `DeepDomainQuizTests` bilingual quiz parity + `QuizTranslations` lookup (`161` live DB quizzes), 12/12 SQL Playground challenges, 9 `PracticeBankExpansionSeeder` Roslyn-verified challenges (`36` test cases), `CodingArenaService` eviction, `RedisScaleOutExtensions`, `OpenTelemetryCollectorExtensions`, `HybridRedisCacheService`, `ObservabilityService` (`2xx/3xx/4xx/5xx` + histograms + alert parity), `SemanticCurriculumSearchService`, `TtsService`, `KafkaStreamAnalyticsStore`, `GeoIpService`, `SeoMetadataService`. |
 | **`NET-Tutos.IntegrationTests`** | `tests/NET-Tutos.IntegrationTests` | 76 | Isolated per-fixture temp SQLite DB (`CustomWebApplicationFactory` cleanup prevents parallel `Release` CI seeding races), `Phase46And47ApiTests` (`/api/cheatsheet`, `161` live DB quizzes, `/api/certificates/{verify,mine}`, `/api/mobile/planner/*`, `/api/mobile/exams/*`), `PlaygroundApiSecurityTests`, `LeaderboardApiPrivacyTests`, full HTTP pipeline, OWASP Top 10:2025 & `SecurityAndAuthRegressionTests`, `MobileQuizLocalizationTests`, `/api/scaleout/diagnostics`, `/api/telemetry/otlp`, `/sql-playground`, `/api/sql/*`, `/metrics`, `/api/v1/ide/*`, `/api/search/knowledge`, `/api/mobile/*`, `/Admin/FreezeOverview`, Arena + SignalR UI, OAuth 2.0 SSO, Geo-IP, SEO & Roslyn endpoints. |
 | **`mobile-flutter` (`flutter test`)** | `mobile-flutter/test` | 39 | `MobileEndpointResolver`, `AppStrings` VI/EN dynamic labels & 10 badges, `LeitnerEngine`, `OfflineFlashcardStore`, `OfflineTutorialStore` (tutorials/roadmap/SQL/coding challenges), `AtusSseParser`, `AtusConversationDetail`, `submitTutorialQuiz`, `CodePlaygroundScreen`, `CodingChallengesScreen`/`Detail`, `CheatSheetScreen`, `CertificatesScreen`, `StudyPlannerScreen`, `ExamsScreen`, `LeaderboardScreen`, `LoginScreen`, plus Light & Dark widget tests. |
 | **`atus-dotnet-pair-programmer` (`node:test`)** | `extensions/vscode-atus/src/test` | 6 | `AtusClient` HTTP headers/auth/error handling, SQL challenge & execute helpers, lesson completion sync (`v0.2.0`), and `reviewMapper` C# diagnostic line inference & markdown report generation. |
-| **`Playwright E2E` (`@playwright/test`)** | `tests/e2e/tests/mvp-smoke.spec.ts` | 9 | Live browser smoke suite: EN headers/strict nonce CSP (`script-src-attr 'none'`)/1200px navbar, distinct EN tutorials, zero-jQuery Login & non-leaking `ForgotPassword`, server-side Quiz grading, SQL Playground inline code & read-only execution, single-row Mock Interview stepper, EN Playground + single `<main>` AiTutor, offline/`AccessDenied 403` light/dark, and `390x844` mobile overflow with zero `requestfailed` errors. |
+| **`Playwright E2E` (`@playwright/test`)** | `tests/e2e/tests/*.spec.ts` | 10 | Live browser suite against YARP `:5000` (13 Docker containers): `mvp-smoke.spec.ts` (9 tests: EN headers/strict nonce CSP `script-src-attr 'none'`/1200px navbar, distinct EN tutorials, zero-jQuery Login & non-leaking `ForgotPassword`, server-side Quiz grading, SQL Playground inline code & read-only execution, single-row Mock Interview stepper, EN Playground + single `<main>` AiTutor, offline/`AccessDenied 403` light/dark, `390x844` mobile overflow) + `mvp-authenticated.spec.ts` (1 test: Register → Tutorial → Roslyn C# → SQL → Leaderboard privacy → Prometheus status-class & histogram check). |
+
+*(Coverage gate enforced in CI via `python3 scripts/summarize-coverage.py --results-dir ./TestResults --min-line-pct 70` across all `7/7` `.NET` test projects — measured `78.3%` line / `39.6%` branch across 19 assemblies on `2026-12-27`.)*
 
 ---
 
-## 6. Forward Roadmap Status (Phase 31 – Phase 37)
+## 6. Completed Phases (`Phase 31 – Phase 52`)
 
-Completed locally on **2026-12-25** with remaining post-MVP / external-infrastructure items explicitly separated below.
+Completed and verified locally (`2026-12-25` → `2026-12-27`); forward backlog begins in Section 7 (`Phase 53 – Phase 56`).
 
 | Phase | Milestone Name | Status | Implemented / Remaining Notes |
 | :--- | :--- | :---: | :--- |
@@ -157,6 +159,19 @@ Completed locally on **2026-12-25** with remaining post-MVP / external-infrastru
 
 ---
 
-## 7. Project Cold-Storage & Resumption Index
+## 7. Forward Roadmap (`Phase 53 – Phase 56`)
 
-The platform reached its LTS Freeze milestone at Phase 28 and resumed active hardening in Phases 29–39. For full technical inventory, resumption commands, database backup restoration, and turnkey operations, refer to [**99. Project Freeze & Resumption Playbook**](file:///d:/NET-Tutos/docs/PROJECT_FREEZE_AND_RESUMPTION_PLAYBOOK.md). For the full chronological commit-by-commit evolution across all 240 commits (`2026-09-29` → `2026-12-27`), refer to [**11. Process History & Engineering Changelog**](file:///d:/NET-Tutos/docs/PROCESS_HISTORY.md).
+Prioritized backlog from verified coverage, live `/browser` + `/impeccable` P2 findings, architecture goals, and production rollout readiness (as of `2026-12-27`):
+
+| Phase | Milestone Name | Priority | Status | Planned Deliverables |
+| :--- | :--- | :---: | :---: | :--- |
+| **Phase 53** | **Testing Depth & Microservice Host Coverage** | High | Planned | Add `WebApplicationFactory` smoke/contract tests for `AiTutor.API`, `CodeRunner.API`, and `Gamification.API` (lifting those 3 minimal hosts from `0.0%` coverage toward `>70%`, pushing overall deduped line coverage past `82%`); add cold-cache vs warm-cache benchmark scenario to `scripts/bench-local.mjs`; automate a Strangler Fig `Catalog`-down fallback integration check. |
+| **Phase 54** | **UI P2 Polish & README Visual Showcase** | Medium | Planned | Replace remaining `rounded-pill` on action buttons (`Interview`, `Playground/Challenges`, `Project`) with disciplined `rounded-2` (`6px`) per `docs/DESIGN.md`; translate remaining Vietnamese inline comments in `CheatSheet` and update EN links away from `/phong-van-csharp`; remove duplicate unauthenticated Sign In/Register banner in `AiTutor`; swap eager YouTube `<iframe>` on `/` for a click-to-load poster facade; capture and embed 3–4 screenshots (Web Home, Playground/Arena, Flutter Mobile, Grafana `nettutos-overview`) in `README.md`. |
+| **Phase 55** | **Senior Backend Resilience & Companion Releases** | Medium | Planned | Introduce official **EF Core Migrations** alongside PostgreSQL `pgvector` / SQLite parity (replacing ad-hoc DDL checks); add **MassTransit EF Core Transactional Outbox** for `ChallengeSolved`/`LessonCompleted`/`ExamPassed`; in `KaitoDeus/NET-Tutos-Mobile`, resolve the 31 Flutter 3.50 `material.dart -> material_ui` info notices and add automated Release APK workflow; publish `extensions/vscode-atus` `v0.2.0` to the VS Code Marketplace. |
+| **Phase 56** | **Production Cloud Rollout (External Infra)** | Future | Pending External | Provision real production secrets (SMTP for `ForgotPassword`, GitHub/Google OAuth, `GEMINI_API_KEY`, managed PostgreSQL/Redis); deploy Kubernetes cluster via `deploy/helm/nettutos/` (Cert-Manager TLS); configure Android release signing keystore & store distribution; attach live demo URL to GitHub repo metadata. |
+
+---
+
+## 8. Project Cold-Storage & Resumption Index
+
+The platform reached its LTS Freeze milestone at Phase 28 and completed hardening, cleanup, local MVP verification, and UI remediation across Phases 29–52. For full technical inventory, resumption commands, database backup restoration, and turnkey operations, refer to [**99. Project Freeze & Resumption Playbook**](file:///d:/NET-Tutos/docs/PROJECT_FREEZE_AND_RESUMPTION_PLAYBOOK.md). For the full chronological commit-by-commit evolution across all 241 commits (`2026-09-29` → `2026-12-27`), refer to [**11. Process History & Engineering Changelog**](file:///d:/NET-Tutos/docs/PROCESS_HISTORY.md).
