@@ -764,6 +764,75 @@ class NetTutosApiClient {
     }
   }
 
+  Future<List<CodingChallengeSummary>> getCodingChallenges({String? difficulty}) async {
+    lastCallUsedCache = false;
+    lastErrorMessage = null;
+    final store = await _getSqlStore();
+    try {
+      final query = <String, String>{
+        if (difficulty != null && difficulty.trim().isNotEmpty) 'difficulty': difficulty.trim(),
+      };
+      final uri = MobileEndpointResolver.buildRootUri(baseUrl, 'api/playground/challenges', query);
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        final items = (jsonDecode(res.body) as List<dynamic>)
+            .whereType<Map<String, dynamic>>()
+            .map(CodingChallengeSummary.fromJson)
+            .toList();
+        if (difficulty == null || difficulty.trim().isEmpty) {
+          await store.saveCodingChallenges(items);
+        }
+        return items;
+      }
+      lastErrorMessage = 'HTTP ${res.statusCode}';
+    } catch (e) {
+      lastErrorMessage = e.toString();
+    }
+
+    final cached = await store.loadCodingChallenges(difficulty: difficulty);
+    if (cached.isNotEmpty) lastCallUsedCache = true;
+    return cached;
+  }
+
+  Future<CodingChallengeDetail?> getCodingChallengeDetail(int id) async {
+    lastErrorMessage = null;
+    try {
+      final uri = MobileEndpointResolver.buildRootUri(baseUrl, 'api/playground/challenges/$id');
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        return CodingChallengeDetail.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+      }
+      lastErrorMessage = 'HTTP ${res.statusCode}';
+      return null;
+    } catch (e) {
+      lastErrorMessage = e.toString();
+      return null;
+    }
+  }
+
+  Future<ChallengeSubmissionResult> submitCodingChallenge({
+    required int challengeId,
+    required String code,
+  }) async {
+    try {
+      final uri = MobileEndpointResolver.buildRootUri(baseUrl, 'api/playground/submit');
+      final res = await _client
+          .post(
+            uri,
+            headers: _headers(json: true),
+            body: jsonEncode({
+              'challengeId': challengeId,
+              'code': code,
+            }),
+          )
+          .timeout(const Duration(seconds: 30));
+      final body = jsonDecode(res.body) as Map<String, dynamic>;
+      return ChallengeSubmissionResult.fromJson(body);
+    } catch (e) {
+      return ChallengeSubmissionResult(compileError: e.toString());
+    }
+  }
+
   Future<int> clearTempCache() async {
     var removed = 0;
     try {

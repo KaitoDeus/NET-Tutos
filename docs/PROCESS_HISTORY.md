@@ -2,7 +2,7 @@
 
 Document Type: Chronological Development History, Wave Log & Verified Snapshot  
 System: **NET-Tutos** — Enterprise Distributed .NET 10 & C# 14 Learning Ecosystem  
-Repository Span: **`2026-09-29` → `2026-12-27` (`234` commits on `main`)**  
+Repository Span: **`2026-09-29` → `2026-12-27` (`235` commits on `main`)**  
 Companion SSOT: [**10. Project Roadmap, Completed Phases & AI Context Memory**](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md)
 
 ---
@@ -157,20 +157,25 @@ flowchart LR
 - Fixed the `\bdi\b` substring collision bug in `AiTutorService.cs`, added **7 bilingual offline RAG topics** (`Middleware`, `Channels`, `Outbox/Idempotency`, `PostgreSQL indexes`, `Minimal APIs/TypedResults`, `CancellationToken`, `Redis/Cache Stampede`), and wired `AppendRagCitationsAsync` consistently onto `linq`, `di`, and `record` (`AiTutorOfflineFallbackTests.cs`, `+15` unit tests).
 - Upgraded Flutter `C# Code Playground` (`code_playground_screen.dart`): live VI/EN via `AppStrings`, 300ms debounced `SharedPreferences` draft save/restore/reset + `Draft saved` indicator, offline hint, and inline guest-friendly **Ask Atus** panel (`POST /api/aitutor/explain-error` on error, `POST /api/aitutor/chat` Big-O/review on success).
 - Kept the 4-tab shell intact; added `/leaderboard` (`LeaderboardScreen`), balanced the Quick Practice grid on `HomeScreen` (3×2), and added `#rank` + 10 VI/EN earned/locked badges to signed-in `Account` (`LoginScreen`, localized via `AppStrings.badgeTitle/badgeCondition`). Retained `package:flutter/material.dart` + `--no-fatal-infos`.
-- Verified **`180/180` Release UnitTests**, **`70/70` Release IntegrationTests + `XPlat Code Coverage`**, **`33/33` Flutter tests**, **`flutter analyze --no-fatal-infos` exit 0** (0 errors, 0 warnings, 22 info-level Flutter 3.50 `material.dart` notices), and **`app-debug.apk` built**.
+- Verified **`180/180` Release UnitTests**, **`70/70` Release IntegrationTests + `XPlat Code Coverage`**, **`33/33` Flutter tests**, **`flutter analyze --no-fatal-infos` exit 0** (0 errors, 0 warnings, 22 info-level Flutter 3.50 `material.dart` notices), **`app-debug.apk` built**, and **`cd231a9` 3/3 GitHub Actions workflows (`7/7` jobs) `success`**.
+
+### Wave 20 — Phase 45 `PlaygroundApiController` Security Hardening & Flutter Coding Challenges Online Judge (`2026-12-27`)
+- Closed 4 defects/leaks in `PlaygroundApiController.cs`: removed `SolutionCode` from `GET /api/playground/challenges` (added `hiddenTestCases`), redacted `Input`/`ExpectedOutput`/`Explanation` on `IsHidden` test cases in `GET /api/playground/challenges/{id}` and defense-in-depth redaction in `POST /api/playground/submit`, persisted both pass and fail submissions when authenticated, populated `TotalUserXp`, and triggered `IStreakService.RecordLearningActivityStreakAsync` + `ILeaderboardService.CheckAndAwardBadgesAsync` on pass (`PlaygroundApiSecurityTests.cs`, `+3` integration tests confirming 1 fail + 2 pass persistence and `+30` challenge + `+10` streak check-in idempotency).
+- Added typed `CodingChallenge*` / `ChallengeSubmissionResult` DTOs (`models.dart`), atomic `coding_challenges.json` offline caching (`OfflineTutorialStore`), `api_client.dart` methods, `/challenges` (`CodingChallengesScreen`), `/challenges/:id` (`CodingChallengeDetailScreen` with Markdown instructions, public test cases, hidden test lock notice, Run/Submit/Reset, Judge breakdown, live XP sync & inline Ask Atus error explain), and a full-width `Coding Challenges` card on `HomeScreen`.
+- Verified **`180/180` Release UnitTests**, **`73/73` Release IntegrationTests + `XPlat Code Coverage`**, **`36/36` Flutter tests** (`+3` `phase45_coding_challenges_test.dart`), **`flutter analyze --no-fatal-infos` exit 0** (25 expected `material.dart` infos), and **`app-debug.apk` built (`24.6s`)**.
 
 ---
 
-## 4. Verified Project Snapshot (as of `2026-12-27`, Phase 44)
+## 4. Verified Project Snapshot (as of `2026-12-27`, Phase 45)
 
 | Metric | Verified Value | Source |
 | :--- | :--- | :--- |
-| Total Git Commits | **234** (`2026-09-29` → `2026-12-27`) | `git rev-list --count HEAD` |
+| Total Git Commits | **235** (`2026-09-29` → `2026-12-27`) | `git rev-list --count HEAD` |
 | Solution Projects | **32** across 6 folders (`00..05`) + **`mobile-flutter/`** (side-by-side) | `NET-Tutos.slnx`, `mobile-flutter/pubspec.yaml` |
 | Docker Compose Services | **13** (`postgres`, `redis`, `rabbitmq`, `kafka`, `coderunner`, `gamification`, `aitutor`, `catalog`, `web`, `gateway`, `prometheus`, `grafana`, `tempo`) | `docker-compose.yml` |
 | Helm Templates | **5** (`_helpers.tpl`, `infrastructure.yaml`, `microservices.yaml`, `observability.yaml`, `cert-manager.yaml`) + `dashboards/nettutos-observability.json` | `deploy/helm/nettutos/` |
 | Seeded Learning Catalog | **8** Categories, **101** Active Tutorials (**101/101** EN Markdown bodies & syllabus links), **122** Quiz Questions (VI/EN), **14** Coding Challenges (**56** Test Cases), **30** Flashcards, **12** SQL Challenges, **3** Capstone Projects, **1,000** Users | `DbInitializer`, `CurriculumExpansionSeeder`, `CurriculumQuizExpansionSeeder`, `CoreQuizDepthSeeder`, `PracticeBankExpansionSeeder`, `SqlPlaygroundService` |
-| Automated Test Suite | **416/416** passing — `.NET` **369/369** (`AiTutor 16`, `Catalog 17`, `CodeRunner 30`, `Gamification 16`, `Gateway 11`, `Integration 70`, `Mobile 29`, `Unit 180`) + **Flutter `33/33`** + VS Code `node:test` **5/5** + Playwright E2E **9/9** | `dotnet test` (Release + Coverage) + `flutter test` + `npm test` + `npx playwright test` (2026-12-27) |
+| Automated Test Suite | **422/422** passing — `.NET` **372/372** (`AiTutor 16`, `Catalog 17`, `CodeRunner 30`, `Gamification 16`, `Gateway 11`, `Integration 73`, `Mobile 29`, `Unit 180`) + **Flutter `36/36`** + VS Code `node:test` **5/5** + Playwright E2E **9/9** | `dotnet test` (Release + Coverage) + `flutter test` + `npm test` + `npx playwright test` (2026-12-27) |
 | NuGet CVEs (`30/30` non-MAUI `.csproj`s) | **0** vulnerable packages (`MassTransit 8.3.7` Apache 2.0, `Npgsql 10.0.4`, `EF Core 10.0.16`, `YamlDotNet 18.1.2`) | `dotnet list ... --vulnerable --include-transitive` |
 | CSP Policy | Strict enforced nonce CSP with **`script-src-attr 'none'`** | `Program.cs` & Playwright E2E |
 

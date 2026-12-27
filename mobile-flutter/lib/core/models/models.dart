@@ -1133,6 +1133,239 @@ class LeaderboardResponse {
       );
 }
 
+class CodingChallengeSummary {
+  const CodingChallengeSummary({
+    required this.id,
+    required this.title,
+    required this.slug,
+    this.shortDescription = '',
+    this.descriptionMarkdown = '',
+    this.difficulty = 'Beginner',
+    this.orderIndex = 0,
+    this.initialCode = '',
+    this.xpReward = 20,
+    this.categoryName = '',
+    this.totalTestCases = 0,
+    this.hiddenTestCases = 0,
+    this.isPassed = false,
+  });
+
+  final int id;
+  final String title;
+  final String slug;
+  final String shortDescription;
+  final String descriptionMarkdown;
+  final String difficulty;
+  final int orderIndex;
+  final String initialCode;
+  final int xpReward;
+  final String categoryName;
+  final int totalTestCases;
+  final int hiddenTestCases;
+  final bool isPassed;
+
+  CodingChallengeSummary copyWith({bool? isPassed}) => CodingChallengeSummary(
+        id: id,
+        title: title,
+        slug: slug,
+        shortDescription: shortDescription,
+        descriptionMarkdown: descriptionMarkdown,
+        difficulty: difficulty,
+        orderIndex: orderIndex,
+        initialCode: initialCode,
+        xpReward: xpReward,
+        categoryName: categoryName,
+        totalTestCases: totalTestCases,
+        hiddenTestCases: hiddenTestCases,
+        isPassed: isPassed ?? this.isPassed,
+      );
+
+  factory CodingChallengeSummary.fromJson(Map<String, dynamic> json) => CodingChallengeSummary(
+        id: _asInt(json['id']),
+        title: '${json['title'] ?? ''}',
+        slug: '${json['slug'] ?? ''}',
+        shortDescription: '${json['shortDescription'] ?? ''}',
+        descriptionMarkdown: '${json['descriptionMarkdown'] ?? ''}',
+        difficulty: '${json['difficulty'] ?? 'Beginner'}',
+        orderIndex: _asInt(json['orderIndex']),
+        initialCode: '${json['initialCode'] ?? ''}',
+        xpReward: _asInt(json['xpReward'], 20),
+        categoryName: '${json['categoryName'] ?? ''}',
+        totalTestCases: _asInt(json['totalTestCases']),
+        hiddenTestCases: _asInt(json['hiddenTestCases']),
+        isPassed: json['isPassed'] == true,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'slug': slug,
+        'shortDescription': shortDescription,
+        'descriptionMarkdown': descriptionMarkdown,
+        'difficulty': difficulty,
+        'orderIndex': orderIndex,
+        'initialCode': initialCode,
+        'xpReward': xpReward,
+        'categoryName': categoryName,
+        'totalTestCases': totalTestCases,
+        'hiddenTestCases': hiddenTestCases,
+        'isPassed': isPassed,
+      };
+}
+
+class CodingChallengeTestCase {
+  const CodingChallengeTestCase({
+    required this.id,
+    this.input = '',
+    this.expectedOutput = '',
+    this.isHidden = false,
+    this.explanation,
+  });
+
+  final int id;
+  final String input;
+  final String expectedOutput;
+  final bool isHidden;
+  final String? explanation;
+
+  factory CodingChallengeTestCase.fromJson(Map<String, dynamic> json) => CodingChallengeTestCase(
+        id: _asInt(json['id']),
+        input: '${json['input'] ?? ''}',
+        expectedOutput: '${json['expectedOutput'] ?? ''}',
+        isHidden: json['isHidden'] == true,
+        explanation: json['explanation']?.toString(),
+      );
+}
+
+class CodingChallengeDetail {
+  const CodingChallengeDetail({
+    required this.id,
+    required this.title,
+    required this.slug,
+    this.shortDescription = '',
+    this.descriptionMarkdown = '',
+    this.difficulty = 'Beginner',
+    this.orderIndex = 0,
+    this.initialCode = '',
+    this.xpReward = 20,
+    this.categoryName = '',
+    this.isPassed = false,
+    this.testCases = const [],
+  });
+
+  final int id;
+  final String title;
+  final String slug;
+  final String shortDescription;
+  final String descriptionMarkdown;
+  final String difficulty;
+  final int orderIndex;
+  final String initialCode;
+  final int xpReward;
+  final String categoryName;
+  final bool isPassed;
+  final List<CodingChallengeTestCase> testCases;
+
+  CodingChallengeDetail copyWith({bool? isPassed}) => CodingChallengeDetail(
+        id: id,
+        title: title,
+        slug: slug,
+        shortDescription: shortDescription,
+        descriptionMarkdown: descriptionMarkdown,
+        difficulty: difficulty,
+        orderIndex: orderIndex,
+        initialCode: initialCode,
+        xpReward: xpReward,
+        categoryName: categoryName,
+        isPassed: isPassed ?? this.isPassed,
+        testCases: testCases,
+      );
+
+  factory CodingChallengeDetail.fromJson(Map<String, dynamic> json) => CodingChallengeDetail(
+        id: _asInt(json['id']),
+        title: '${json['title'] ?? ''}',
+        slug: '${json['slug'] ?? ''}',
+        shortDescription: '${json['shortDescription'] ?? ''}',
+        descriptionMarkdown: '${json['descriptionMarkdown'] ?? ''}',
+        difficulty: '${json['difficulty'] ?? 'Beginner'}',
+        orderIndex: _asInt(json['orderIndex']),
+        initialCode: '${json['initialCode'] ?? ''}',
+        xpReward: _asInt(json['xpReward'], 20),
+        categoryName: '${json['categoryName'] ?? ''}',
+        isPassed: json['isPassed'] == true,
+        testCases: (json['testCases'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(CodingChallengeTestCase.fromJson)
+            .toList(),
+      );
+}
+
+class TestCaseEvalItem {
+  const TestCaseEvalItem({
+    required this.testIndex,
+    this.input = '',
+    this.expected = '',
+    this.actual = '',
+    this.passed = false,
+    this.isHidden = false,
+    this.error,
+  });
+
+  final int testIndex;
+  final String input;
+  final String expected;
+  final String actual;
+  final bool passed;
+  final bool isHidden;
+  final String? error;
+
+  factory TestCaseEvalItem.fromJson(Map<String, dynamic> json) => TestCaseEvalItem(
+        testIndex: _asInt(json['testIndex']),
+        input: '${json['input'] ?? ''}',
+        expected: '${json['expected'] ?? ''}',
+        actual: '${json['actual'] ?? ''}',
+        passed: json['passed'] == true,
+        isHidden: json['isHidden'] == true,
+        error: json['error']?.toString(),
+      );
+}
+
+class ChallengeSubmissionResult {
+  const ChallengeSubmissionResult({
+    this.allPassed = false,
+    this.passedTestsCount = 0,
+    this.totalTestsCount = 0,
+    this.xpEarned = 0,
+    this.totalUserXp = 0,
+    this.executionTimeMs = 0,
+    this.compileError,
+    this.details = const [],
+  });
+
+  final bool allPassed;
+  final int passedTestsCount;
+  final int totalTestsCount;
+  final int xpEarned;
+  final int totalUserXp;
+  final int executionTimeMs;
+  final String? compileError;
+  final List<TestCaseEvalItem> details;
+
+  factory ChallengeSubmissionResult.fromJson(Map<String, dynamic> json) => ChallengeSubmissionResult(
+        allPassed: json['allPassed'] == true,
+        passedTestsCount: _asInt(json['passedTestsCount']),
+        totalTestsCount: _asInt(json['totalTestsCount']),
+        xpEarned: _asInt(json['xpEarned']),
+        totalUserXp: _asInt(json['totalUserXp']),
+        executionTimeMs: _asInt(json['executionTimeMs']),
+        compileError: json['compileError']?.toString(),
+        details: (json['details'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(TestCaseEvalItem.fromJson)
+            .toList(),
+      );
+}
+
 class ApiConnectionCheckResult {
   const ApiConnectionCheckResult({
     required this.isSuccess,

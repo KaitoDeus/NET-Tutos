@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../features/atus_chat/atus_chat_screen.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/code_playground/code_playground_screen.dart';
+import '../../features/coding_challenges/coding_challenge_detail_screen.dart';
+import '../../features/coding_challenges/coding_challenges_screen.dart';
 import '../../features/flashcards/flashcards_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/leaderboard/leaderboard_screen.dart';
@@ -88,6 +90,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/leaderboard',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, __) => const LeaderboardScreen(),
+      ),
+      GoRoute(
+        path: '/challenges',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const CodingChallengesScreen(),
+      ),
+      GoRoute(
+        path: '/challenges/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) => CodingChallengeDetailScreen(
+          challengeId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
       ),
     ],
   );

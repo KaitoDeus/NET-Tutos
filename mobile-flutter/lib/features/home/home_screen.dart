@@ -509,6 +509,50 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ],
           ),
         ),
+        const SizedBox(height: 10),
+        DevCard(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          onTap: () => context.push('/challenges'),
+          child: Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: context.subtleColor,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                  border: Border.all(color: context.borderSubtle, width: 1),
+                ),
+                child: Icon(Icons.terminal_rounded, size: 18, color: _indigoInk(context)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.t('Thử thách lập trình C#', 'Coding Challenges'),
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: context.textPrimary,
+                          ),
+                    ),
+                    Text(
+                      s.t(
+                        '14 bài Online Judge • 56 test cases chấm tự động',
+                        '14 Online Judge problems • 56 automated tests',
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12.5, color: context.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: context.textMuted, size: 20),
+            ],
+          ),
+        ),
       ],
     );
   }

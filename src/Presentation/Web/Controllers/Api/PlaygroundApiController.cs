@@ -17,17 +17,23 @@ public class PlaygroundApiController : ControllerBase
     private readonly ICodeExecutionService _executionService;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IMobileAuthService _mobileAuthService;
+    private readonly IStreakService? _streakService;
+    private readonly ILeaderboardService? _leaderboardService;
 
     public PlaygroundApiController(
         AppDbContext context,
         ICodeExecutionService executionService,
         UserManager<ApplicationUser> userManager,
-        IMobileAuthService mobileAuthService)
+        IMobileAuthService mobileAuthService,
+        IStreakService? streakService = null,
+        ILeaderboardService? leaderboardService = null)
     {
         _context = context;
         _executionService = executionService;
         _userManager = userManager;
         _mobileAuthService = mobileAuthService;
+        _streakService = streakService;
+        _leaderboardService = leaderboardService;
     }
 
     private string? GetCurrentUserId()
@@ -122,10 +128,10 @@ public class PlaygroundApiController : ControllerBase
                 Difficulty = c.Difficulty.ToString(),
                 c.OrderIndex,
                 c.InitialCode,
-                c.SolutionCode,
                 c.XpReward,
                 CategoryName = c.Category != null ? c.Category.Name : string.Empty,
                 TotalTestCases = c.TestCases.Count,
+                HiddenTestCases = c.TestCases.Count(t => t.IsHidden),
                 IsPassed = passedIds.Contains(c.Id)
             })
             .ToListAsync();
@@ -171,10 +177,10 @@ public class PlaygroundApiController : ControllerBase
             TestCases = challenge.TestCases.Select(t => new
             {
                 t.Id,
-                Input = t.InputParameters,
-                t.ExpectedOutput,
+                Input = t.IsHidden ? "Hidden" : t.InputParameters,
+                ExpectedOutput = t.IsHidden ? "Hidden" : t.ExpectedOutput,
                 t.IsHidden,
-                t.Explanation
+                Explanation = t.IsHidden ? null : t.Explanation
             }).ToList()
         };
 
@@ -222,22 +228,34 @@ public class PlaygroundApiController : ControllerBase
 
         var evaluation = await _executionService.EvaluateChallengeAsync(challenge, request.Code);
 
-        // Record submission and handle XP if user is logged in
+        // Defense-in-depth redaction for hidden test cases regardless of runner path.
+        foreach (var detail in evaluation.Details.Where(d => d.IsHidden))
+        {
+            detail.Input = "Hidden";
+            detail.Expected = "Hidden";
+            detail.Actual = detail.Passed ? "Passed" : "Mismatch";
+            detail.Error = null;
+        }
+
+        // Record submission (pass or fail) and award XP idempotently when authenticated.
         var userId = GetCurrentUserId();
         int xpEarned = 0;
         if (!string.IsNullOrEmpty(userId))
         {
             var user = await _userManager.FindByIdAsync(userId);
-            if (user != null && evaluation.AllPassed)
+            if (user != null)
             {
-                var alreadyPassed = await _context.CodeSubmissions
-                    .AnyAsync(s => s.UserId == user.Id && s.CodingChallengeId == challenge.Id && s.IsPassed);
-
-                if (!alreadyPassed)
+                if (evaluation.AllPassed)
                 {
-                    xpEarned = challenge.XpReward;
-                    user.ExperiencePoints += xpEarned;
-                    await _userManager.UpdateAsync(user);
+                    var alreadyPassed = await _context.CodeSubmissions
+                        .AnyAsync(s => s.UserId == user.Id && s.CodingChallengeId == challenge.Id && s.IsPassed);
+
+                    if (!alreadyPassed)
+                    {
+                        xpEarned = challenge.XpReward;
+                        user.ExperiencePoints += xpEarned;
+                        await _userManager.UpdateAsync(user);
+                    }
                 }
 
                 var submission = new CodeSubmission
@@ -255,6 +273,27 @@ public class PlaygroundApiController : ControllerBase
 
                 _context.CodeSubmissions.Add(submission);
                 await _context.SaveChangesAsync();
+
+                if (evaluation.AllPassed)
+                {
+                    try
+                    {
+                        if (_streakService != null)
+                        {
+                            await _streakService.RecordLearningActivityStreakAsync(user.Id);
+                        }
+                        if (_leaderboardService != null)
+                        {
+                            await _leaderboardService.CheckAndAwardBadgesAsync(user.Id);
+                        }
+                    }
+                    catch
+                    {
+                        // Non-fatal gamification side effects should not block judge results.
+                    }
+                }
+
+                evaluation.TotalUserXp = user.ExperiencePoints;
             }
         }
 

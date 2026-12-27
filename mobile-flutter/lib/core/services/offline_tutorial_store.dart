@@ -14,6 +14,7 @@ class OfflineTutorialStore {
   File get _roadmapFile => File('${storageDirectory.path}${Platform.pathSeparator}roadmap.json');
   File get _sqlSchemaFile => File('${storageDirectory.path}${Platform.pathSeparator}sql_schema.json');
   File get _sqlChallengesFile => File('${storageDirectory.path}${Platform.pathSeparator}sql_challenges.json');
+  File get _codingChallengesFile => File('${storageDirectory.path}${Platform.pathSeparator}coding_challenges.json');
   Directory get _detailsDir => Directory('${storageDirectory.path}${Platform.pathSeparator}details');
 
   Future<void> _ensureDirs() async {
@@ -179,6 +180,30 @@ class OfflineTutorialStore {
           .whereType<Map<String, dynamic>>()
           .map(SqlChallengeItem.fromJson)
           .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> saveCodingChallenges(List<CodingChallengeSummary> challenges) async {
+    await _atomicWrite(_codingChallengesFile, jsonEncode(challenges.map((c) => c.toJson()).toList()));
+  }
+
+  Future<List<CodingChallengeSummary>> loadCodingChallenges({String? difficulty}) async {
+    try {
+      if (!await _codingChallengesFile.exists()) return [];
+      final raw = await _codingChallengesFile.readAsString();
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
+      var items = decoded
+          .whereType<Map<String, dynamic>>()
+          .map(CodingChallengeSummary.fromJson)
+          .toList();
+      if (difficulty != null && difficulty.trim().isNotEmpty) {
+        final key = difficulty.trim().toLowerCase();
+        items = items.where((c) => c.difficulty.toLowerCase() == key).toList();
+      }
+      return items;
     } catch (_) {
       return [];
     }
