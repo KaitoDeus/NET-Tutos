@@ -13,10 +13,10 @@ Last Updated: **2026-12-28** (Phase 57 / `v1.0.0` Release — End-to-End Mobile 
 This document serves as the persistent **AI Context Memory & Roadmap Single Source of Truth (SSOT)** for the **NET-Tutos** repository. Any AI coding agent or engineer inspecting the repository must read this file first to understand:
 1. **Standing Engineering Rules & Constraints**
 2. **Completed Roadmap History (Phase 1 – Phase 30)** and their exact files/endpoints
-3. **13-Container Distributed Topology, `.NET Aspire` Orchestration, Kubernetes Helm & `487/487` Test Suite Matrix (`80.0%` line coverage, CI gate `>= 70%`)**
-4. **Completed Phases (`Phase 31 – Phase 56A`) & Remaining External Roadmap (`Phase 55 external – Phase 56`)**
-5. **Master Project Freeze, Standalone Release Packaging (`dist/`) & Turnkey Handover Playbook (`docs/PROJECT_FREEZE_AND_RESUMPTION_PLAYBOOK.md`)**
-6. **Chronological Process History (`docs/PROCESS_HISTORY.md`)** covering all 243 commits from `2026-09-29` through `2026-12-28`
+3. **13-Container Distributed Topology, `.NET Aspire` Orchestration, Kubernetes Helm & `492/492` Ecosystem Test Matrix (`80.2%` line coverage, CI gate `>= 70%`)**
+4. **Completed Phases (`Phase 31 – Phase 57 / v1.0.0`) & Companion Release Status (`v1.0.1` Mobile APK)**
+5. **Historical Phase 28 Freeze Playbook (`docs/PROJECT_FREEZE_AND_RESUMPTION_PLAYBOOK.md`) & Current Artifact Paths (`dist/README.md`)**
+6. **Chronological Process History (`docs/PROCESS_HISTORY.md`)** covering all 247 commits from `2026-09-29` through `2026-12-28`
 
 ---
 
@@ -164,17 +164,19 @@ Completed and verified locally (`2026-12-25` → `2026-12-27`); remaining extern
 
 ---
 
-## 7. Remaining External Roadmap (`Phase 55 External – Phase 56`)
+## 7. Portfolio Scope & Companion Release Status
 
-All in-repo deliverables for Phases 53–55 are complete and verified (`2026-12-27`). Remaining items depend on separate repositories, publisher tokens, or external cloud accounts:
+All in-repo and companion-mobile deliverables are complete and verified (`2026-12-28`). This project is maintained as a **portfolio / local showcase** — production cloud secrets, paid infrastructure, signing keystores, and store publishing are intentionally **out of scope**.
 
-| Phase | Milestone Name | Priority | Status | Pending External Deliverables |
-| :--- | :--- | :---: | :---: | :--- |
-| **Phase 55 (ext.)** | **Companion Releases & Separate Mobile Repo** | Low | Pending External | In separate repo `KaitoDeus/NET-Tutos-Mobile`: migrate Flutter 3.50 `material.dart -> material_ui` info notices and configure signed Release APK workflow; publish `extensions/vscode-atus` `v0.2.0` to the VS Code Marketplace (requires publisher PAT). |
-| **Phase 56** | **Production Cloud Rollout (External Infra)** | Future | Pending External | Provision real production secrets (SMTP for `ForgotPassword`, GitHub/Google OAuth, `GEMINI_API_KEY`, managed PostgreSQL/Redis); deploy Kubernetes cluster via `deploy/helm/nettutos/` (Cert-Manager TLS); configure Android release signing keystore & store distribution; attach live demo URL to GitHub repo metadata. |
+| Item | Status | Notes |
+| :--- | :---: | :--- |
+| **`KaitoDeus/NET-Tutos-Mobile` Release `v1.0.1` + APK** | ✅ Completed | `.github/workflows/release.yml` auto-publishes versioned APK (`net-tutos-mobile-v1.0.1.apk`, `59,249,940` B); `material_ui 1.14.0` + `cupertino_ui 1.1.8` + `flutter_markdown_plus ^2.0.0` merged to `main` (`bf32e5f`, `flutter analyze` `0` issues, `42/42` tests, CI green). Submodule in `NET-Tutos` points cleanly to tag `v1.0.1` (`8363457`). |
+| **GHCR Image Publish (`e35f123`)** | 🟡 Optional | `gateway`, `aitutor`, `gamification` passed; `web`, `catalog`, `coderunner` failed in remote run `52148948909` (all 3 Dockerfiles build cleanly locally `EXIT=0`, 0 Linux path mismatches; inspect signed-in log on GitHub UI or re-run failed jobs). |
+| **Production Cloud / Secrets / Store Keys** | Out of Scope | Not planned (portfolio & local Docker/SQLite showcase only). |
+| **Flutter Major Package Upgrades (21 packages)** | Optional (`v1.1.0`) | Deferred separately (`riverpod 3.5`, `go_router 18.2`, etc.) to avoid breaking changes. |
 
 ---
 
 ## 8. Project Cold-Storage & Resumption Index
 
-The platform reached its LTS Freeze milestone at Phase 28 and completed hardening, cleanup, local MVP verification, UI remediation, host coverage, and outbox/migration foundations across Phases 29–55 (repo-side). For full technical inventory, resumption commands, database backup restoration, and turnkey operations, refer to [**99. Project Freeze & Resumption Playbook**](file:///d:/NET-Tutos/docs/PROJECT_FREEZE_AND_RESUMPTION_PLAYBOOK.md). For the full chronological commit-by-commit evolution across all 242 commits (`2026-09-29` → `2026-12-27`), refer to [**11. Process History & Engineering Changelog**](file:///d:/NET-Tutos/docs/PROCESS_HISTORY.md).
+The platform reached its LTS Freeze milestone at Phase 28 and completed hardening, cleanup, local MVP verification, UI remediation, host coverage, outbox/migration foundations, `v1.0.0` release, and `v1.0.1` mobile APK automation across Phases 29–57. For historical Phase 28 snapshot details, refer to [**99. Project Freeze & Resumption Playbook**](file:///d:/NET-Tutos/docs/PROJECT_FREEZE_AND_RESUMPTION_PLAYBOOK.md). For the full chronological commit-by-commit evolution across all 247 commits (`2026-09-29` → `2026-12-28`), refer to [**11. Process History & Engineering Changelog**](file:///d:/NET-Tutos/docs/PROCESS_HISTORY.md).

@@ -1,6 +1,8 @@
-# 99. Project Freeze & Resumption Playbook (Cẩm Nang Đóng Băng & Tái Khởi Động)
+# 99. Project Freeze & Resumption Playbook (Historical Phase 28 Archive)
 
-> **Trạng thái:** ✅ **DỰ ÁN ĐÃ ĐƯỢC ĐÓNG BĂNG AN TOÀN (PHASE 28 COMPLETED)**  
+> **Lưu ý lịch sử (Updated 2026-12-28):** Đây là **tài liệu lưu trữ tại mốc Phase 28 (11/2026)**. Các mục `data/snapshots/`, `dist/mobile/NET-Tutos-v1.0.0-Signed.apk`, `dist/helm/nettutos-1.0.0.tgz` và `.NET MAUI 10` đã được gỡ bỏ ở **Phase 50**. Xem trạng thái hiện tại tại [README.md](../README.md), [PROJECT_ROADMAP_AND_AI_MEMORY.md](PROJECT_ROADMAP_AND_AI_MEMORY.md), [`deploy/helm/nettutos/`](../deploy/helm/nettutos), và Release APK [`KaitoDeus/NET-Tutos-Mobile` `v1.0.1`](https://github.com/KaitoDeus/NET-Tutos-Mobile/releases/tag/v1.0.1).
+
+> **Trạng thái gốc:** ✅ **DỰ ÁN ĐÃ ĐƯỢC ĐÓNG BĂNG AN TOÀN (PHASE 28 COMPLETED)**  
 > **Phiên bản:** `.NET 10.0` / `C# 14` / `ASP.NET Core 10` / `.NET MAUI 10`  
 > **Kiến trúc:** 28 Projects trong `NET-Tutos.slnx` + TypeScript VS Code Extension + 13 Container Docker / 16 Pods K8s  
 > **Kiểm thử tự động:** **254/254 Tests Passing (100% Quality Gate)**  

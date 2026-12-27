@@ -14,8 +14,8 @@ Tệp duy nhất lưu trữ toàn bộ **Agent Skills** (từ [`skills.sh`](http
 Danh mục skill và rule bên dưới được tuyển chọn dựa trên codebase thực tế đã rà soát:
 
 - **Solution**: `NET-Tutos.slnx` (**29 project** / 6 thư mục `00..05`: `YarpGateway`, `web`, 4 microservice × 4 tầng DDD `CodeRunner` (+ `CodeRunner.Worker`) / `Gamification` / `AiTutor` / `Catalog`, `BuildingBlocks.Common`, `BuildingBlocks.EventBus`, `NET-Tutos.AppHost` Aspire 13.6.5, và 7 test project; app Flutter nằm ở submodule `mobile-flutter/` -> `KaitoDeus/NET-Tutos-Mobile`).
-- **Runtime / Frameworks**: `.NET 10.0`, `C# 14`, ASP.NET Core 10 MVC/Minimal API, SignalR, `.NET MAUI 10` (`net10.0-android`), Roslyn `Microsoft.CodeAnalysis.CSharp.Scripting 5.9.0`, TypeScript VS Code extension (`extensions/vscode-atus`).
-- **Data / Messaging / Cache**: PostgreSQL 17 (`pgvector/pgvector:pg17`, 37 bảng trong `AppDbContext`, SQLite fallback), Redis 7 (L2 cache + DataProtection + SignalR backplane + Gateway quota), RabbitMQ + MassTransit (`9.2.6` — cần lưu ý kiểm tra tương thích với `8.3.7`), Apache Kafka KRaft (`Confluent.Kafka 2.16.0`), SQLite `:memory:` cho SQL Playground.
+- **Runtime / Frameworks**: `.NET 10.0`, `C# 14`, ASP.NET Core 10 MVC/Minimal API, SignalR, Flutter/Dart (`KaitoDeus/NET-Tutos-Mobile`, replacing retired `.NET MAUI 10`), Roslyn `Microsoft.CodeAnalysis.CSharp.Scripting 5.9.0`, TypeScript VS Code extension (`extensions/vscode-atus` `v0.2.0`).
+- **Data / Messaging / Cache**: PostgreSQL 17 (`pgvector/pgvector:pg17`, 39 bảng trong `AppDbContext` qua EF Core migrations + SQLite fallback), Redis 7 (L2 cache + DataProtection + SignalR backplane + Gateway quota), RabbitMQ + MassTransit (`8.3.7` Apache 2.0 — **pinned**), Apache Kafka KRaft (`Confluent.Kafka 2.16.0`), SQLite `:memory:` cho SQL Playground.
 - **AI & Search**: Google **Gemini API** (`gemini-3.8-flash`, `gemini-embedding-001` — **không** dùng Anthropic/Claude API), Hybrid RAG (`pgvector` + TF-IDF 4096-dim), Google Translate TTS proxy.
 - **Infra / Observability / CI**: Docker Compose (**13 container**), Helm (**16 pod** mặc định + Cert-Manager TLS), Prometheus + Grafana (`nettutos-overview`) + Tempo OTLP (`OpenTelemetry 1.21.0`), 7 GitHub Actions workflows.
 
@@ -93,18 +93,18 @@ Danh mục skill và rule bên dưới được tuyển chọn dựa trên codeb
 
 Tất cả tên skill, nguồn và lượt cài đều đã được tra cứu trực tiếp qua `npx skills find` (ngày 2026-12-25). Cột **Trạng thái máy gốc** phản ánh những skill đã cài vào `~\.agents\skills\`.
 
-### 3.1. `.NET 10`, `C# 14`, `ASP.NET Core`, `EF Core`, `Aspire`, `MAUI`, `VS Code`
+### 3.1. `.NET 10`, `C# 14`, `ASP.NET Core`, `EF Core`, `Aspire`, `VS Code` *(kèm skill `MAUI` lịch sử)*
 
 | Package (`owner/repo@skill`) | Installs | Trạng thái máy gốc | Vai trò trong NET-Tutos |
 | :--- | :---: | :---: | :--- |
 | [`dotnet/skills@optimizing-ef-core-queries`](https://skills.sh/dotnet/skills/optimizing-ef-core-queries) | 10K | Đã cài `-g` | Tối ưu N+1 (`AdminUsersController`), `AsSplitQuery` (`LeaderboardService`), `AsNoTracking`, index `AppDbContext` |
 | [`dotnet/skills@analyzing-dotnet-performance`](https://skills.sh/dotnet/skills/analyzing-dotnet-performance) | 8.3K | Đã cài `-g` | Audit allocation/hot paths trong `SemanticCurriculumSearchService`, `CodeExecutionService`, `KafkaStreamAnalyticsStore` |
 | [`dotnet/skills@dotnet-webapi`](https://skills.sh/dotnet/skills/dotnet-webapi) | 7.8K | Đã cài `-g` | Chuẩn hóa Minimal APIs / Controllers, OpenAPI, `ProblemDetails` cho 4 microservices và Web BFF APIs |
-| [`dotnet/skills@dotnet-maui-doctor`](https://skills.sh/dotnet/skills/dotnet-maui-doctor) | 6K | Đã cài `-g` | Chẩn đoán SDK/JDK/Android workload khi build `src/Presentation/Mobile` |
-| [`github/awesome-copilot@dotnet-best-practices`](https://skills.sh/github/awesome-copilot/dotnet-best-practices) | 17K | Đã cài `-g` | Quy chuẩn .NET/C# chung cho solution 31 project |
-| [`github/awesome-copilot@dotnet-upgrade`](https://skills.sh/github/awesome-copilot/dotnet-upgrade) | 12K | Đã cài `-g` | Xử lý lệch version NuGet (vd. `StackExchangeRedis 11.0.0` trên `net10.0`, `MassTransit 9.2.6`, `EF Core 10.0.x`) |
-| [`github/awesome-copilot@csharp-async`](https://skills.sh/github/awesome-copilot/csharp-async) | 11.5K | Đã cài `-g` | Sửa thread leak / `CancellationToken` / `Task.WhenAny` (Roslyn runner, `KafkaTelemetryConsumerWorker`, `AndroidSpeechToTextService`) |
-| [`github/awesome-copilot@csharp-xunit`](https://skills.sh/github/awesome-copilot/csharp-xunit) | 10.7K | Đã cài `-g` | Viết unit/integration test `xUnit` chất lượng cao cho 8 test project |
+| [`dotnet/skills@dotnet-maui-doctor`](https://skills.sh/dotnet/skills/dotnet-maui-doctor) | 6K | Đã cài `-g` | *(Lịch sử — `.NET MAUI 10` đã gỡ ở Phase 50, app mobile nay là Flutter/Dart)* |
+| [`github/awesome-copilot@dotnet-best-practices`](https://skills.sh/github/awesome-copilot/dotnet-best-practices) | 17K | Đã cài `-g` | Quy chuẩn .NET/C# chung cho solution 29 project |
+| [`github/awesome-copilot@dotnet-upgrade`](https://skills.sh/github/awesome-copilot/dotnet-upgrade) | 12K | Đã cài `-g` | Xử lý lệch version NuGet (vd. `StackExchangeRedis 11.0.0` trên `net10.0`, giữ `MassTransit 8.3.7`, `EF Core 10.0.x`) |
+| [`github/awesome-copilot@csharp-async`](https://skills.sh/github/awesome-copilot/csharp-async) | 11.5K | Đã cài `-g` | Sửa thread leak / `CancellationToken` / `Task.WhenAny` (Roslyn runner, `KafkaTelemetryConsumerWorker`) |
+| [`github/awesome-copilot@csharp-xunit`](https://skills.sh/github/awesome-copilot/csharp-xunit) | 10.7K | Đã cài `-g` | Viết unit/integration test `xUnit` chất lượng cao cho 7 test project |
 | [`github/awesome-copilot@containerize-aspnetcore`](https://skills.sh/github/awesome-copilot/containerize-aspnetcore) | 8.9K | Đã cài `-g` | Đưa 6 Dockerfile khỏi tag `10.0-preview` và bỏ chạy `root` |
 | [`github/awesome-copilot@vscode-ext-commands`](https://skills.sh/github/awesome-copilot/vscode-ext-commands) | 9K | Đã cài `-g` | Chuẩn hóa commands/UX cho `extensions/vscode-atus` |
 | [`microsoft/aspire-skills@aspire`](https://skills.sh/microsoft/aspire-skills/aspire) | 1.9K | Đã cài `-g` | Sửa wiring `AppHost` cho `Gamification`, `Gateway`, `Catalog` |
@@ -112,10 +112,10 @@ Tất cả tên skill, nguồn và lượt cài đều đã được tra cứu t
 | [`github/awesome-copilot@aspnet-minimal-api-openapi`](https://skills.sh/github/awesome-copilot/aspnet-minimal-api-openapi) | 9.2K | Đã cài `-g` | OpenAPI metadata cho Minimal API microservices |
 | [`github/awesome-copilot@ef-core`](https://skills.sh/github/awesome-copilot/ef-core) | 9.8K | Đã cài `-g` | Thiết kế migrations thay thế `EnsureCreatedAsync` + 11 helper DDL |
 | [`dotnet/skills@create-datadriven-aspnetcore`](https://skills.sh/dotnet/skills/create-datadriven-aspnetcore) | 5.4K | Đã cài `-g` | Patterns CRUD / data-driven ASP.NET Core |
-| [`dotnet/skills@maui-app-lifecycle`](https://skills.sh/dotnet/skills/maui-app-lifecycle) | 5.8K | Đã cài `-g` | Vòng đời `.NET MAUI 10` |
-| [`dotnet/skills@maui-shell-navigation`](https://skills.sh/dotnet/skills/maui-shell-navigation) | 5.7K | Đã cài `-g` | Điều hướng `AppShell.xaml` (4 tabs + 5 routes) |
-| [`dotnet/skills@maui-collectionview`](https://skills.sh/dotnet/skills/maui-collectionview) | 5.7K | Đã cài `-g` | Danh sách tutorials / flashcards trên MAUI |
-| [`dotnet/skills@maui-safe-area`](https://skills.sh/dotnet/skills/maui-safe-area) | 5.7K | Đã cài `-g` | Xử lý safe area / status bar Android |
+| [`dotnet/skills@maui-app-lifecycle`](https://skills.sh/dotnet/skills/maui-app-lifecycle) | 5.8K | Đã cài `-g` | *(Lịch sử — `.NET MAUI 10` đã gỡ ở Phase 50)* |
+| [`dotnet/skills@maui-shell-navigation`](https://skills.sh/dotnet/skills/maui-shell-navigation) | 5.7K | Đã cài `-g` | *(Lịch sử — đã chuyển sang `go_router` trên Flutter)* |
+| [`dotnet/skills@maui-collectionview`](https://skills.sh/dotnet/skills/maui-collectionview) | 5.7K | Đã cài `-g` | *(Lịch sử — đã chuyển sang Flutter)* |
+| [`dotnet/skills@maui-safe-area`](https://skills.sh/dotnet/skills/maui-safe-area) | 5.7K | Đã cài `-g` | *(Lịch sử — đã chuyển sang Flutter)* |
 | [`microsoft/aspire-skills@aspire-orchestration`](https://skills.sh/microsoft/aspire-skills/aspire-orchestration) | 1.8K | Đã cài `-g` | Wiring chi tiết Postgres/Redis/RabbitMQ/Kafka |
 | [`microsoft/aspire-skills@aspire-monitoring`](https://skills.sh/microsoft/aspire-skills/aspire-monitoring) | 1.8K | Đã cài `-g` | Giám sát Aspire + OTel |
 | [`github/awesome-copilot@vscode-ext-localization`](https://skills.sh/github/awesome-copilot/vscode-ext-localization) | 8.9K | Đã cài `-g` | Bản địa hóa `vi`/`en` cho VS Code extension |

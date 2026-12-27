@@ -65,7 +65,7 @@ flowchart LR
 - **Microservices & Observability (`src/Services`, `observability/`, `deploy/helm/nettutos/`)** — 13-container Docker Compose topology with PostgreSQL 17 `pgvector`, Redis 7 (L1/L2 cache + DataProtection + SignalR backplane), RabbitMQ, Apache Kafka KRaft, Prometheus (`:9090`), Grafana Tempo (`:3200/:4317`), and pre-provisioned Grafana dashboards (`:3000`). Includes Kubernetes Helm chart with PVCs, alert rules, and Cert-Manager TLS.
 - **Atus AI Tutor, Hybrid RAG & Sandboxed Roslyn** — Gemini integration with `x-goog-api-key` auth, offline bilingual RAG fallback across 11 core .NET topics, `pgvector` HNSW + TF-IDF 4-source hybrid search, Big-O review, xUnit test generation, 3-dimension mock interview + live coding whiteboard, Neural TTS cache, and `OutOfProcessWorkerPool` (`N=2` pre-warmed disposable OS processes + `RoslynSemanticSandbox` syntax/SemanticModel allowlist).
 - **Companion Clients**
-  - **Mobile (Flutter/Dart):** Standalone repo **[`KaitoDeus/NET-Tutos-Mobile`](https://github.com/KaitoDeus/NET-Tutos-Mobile)** linked as a Git submodule at `mobile-flutter/` (all 10+ screens, offline Leitner/tutorial/SQL/challenge caches, C# Code Playground, Coding Challenges judge, CheatSheet, Certificates, Planner, Exams, Leaderboard & 10 localized badges).
+  - **Mobile (Flutter/Dart):** Standalone repo **[`KaitoDeus/NET-Tutos-Mobile`](https://github.com/KaitoDeus/NET-Tutos-Mobile)** linked as a Git submodule at `mobile-flutter/` ([Release `v1.0.1` APK](https://github.com/KaitoDeus/NET-Tutos-Mobile/releases/tag/v1.0.1), all 13+ screens, offline Leitner/tutorial/SQL/challenge caches, C# Code Playground, Coding Challenges judge, Arena, Projects, Activity, TOTP MFA 2-step login, CheatSheet, Certificates, Planner, Exams, Leaderboard & 10 localized badges).
   - **VS Code Extension (`extensions/vscode-atus` v0.2.0):** Sidebar Atus chat, inline diagnostics, Big-O review, xUnit generator, SQL practice, quick quiz, and lesson progress sync.
 - **GitOps & Security Automation (`.github/`)** — CI (`ci.yml`), CVE scanning (`security-audit.yml`), Helm deployment (`helm-deploy.yml`), semantic releases (`auto-release.yml`), plus `auto-pr.yml`, `auto-merge.yml`, and `scripts/New-AutoPullRequest.ps1`. Zero committed secrets; `0` NuGet CVEs.
 
@@ -158,8 +158,8 @@ All architectural specifications, roadmap history, and engineering standards liv
 | [docs/DATA_MODELS_AND_API_SPECS.md](docs/DATA_MODELS_AND_API_SPECS.md) | ERD schemas & RESTful API contracts |
 | [docs/DOCKER_AND_DATABASE_SETUP.md](docs/DOCKER_AND_DATABASE_SETUP.md) | PostgreSQL 17 `pgvector`, Redis, Kafka & Docker Compose guide |
 | [docs/TESTING_STRATEGY_AND_TEST_CASES.md](docs/TESTING_STRATEGY_AND_TEST_CASES.md) | Automated testing matrix & CI/CD quality gates |
-| [docs/PROJECT_ROADMAP_AND_AI_MEMORY.md](docs/PROJECT_ROADMAP_AND_AI_MEMORY.md) | Phases 1–56 roadmap, invariants & AI context memory (SSOT) |
-| [docs/PROCESS_HISTORY.md](docs/PROCESS_HISTORY.md) | Chronological engineering changelog (245 commits) |
+| [docs/PROJECT_ROADMAP_AND_AI_MEMORY.md](docs/PROJECT_ROADMAP_AND_AI_MEMORY.md) | Phases 1–57 roadmap, invariants & AI context memory (SSOT) |
+| [docs/PROCESS_HISTORY.md](docs/PROCESS_HISTORY.md) | Chronological engineering changelog (247 commits) |
 | [docs/DESIGN.md](docs/DESIGN.md) | UI design tokens & anti-AI-slop constitution |
 | [docs/AI_SKILLS.md](docs/AI_SKILLS.md) | Cross-machine AI skills & repository hygiene guide |
 | [SECURITY.md](SECURITY.md) | Security policy & vulnerability reporting |

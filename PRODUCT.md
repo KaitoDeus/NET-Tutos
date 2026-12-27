@@ -12,7 +12,7 @@ NET-Tutos is a bilingual (Vietnamese / English) learning, coding practice, and t
 - **Learning & Curriculum**: Interactive Markdown tutorials with inline C# sandboxes, 8-category progression roadmap, 101-topic syllabus metadata, and bilingual Geo-IP defaults (`VN` → `vi`, elsewhere → `en`).
 - **Practice & Assessment**: Monaco C# Playground, read-only SQL Playground, Coding Arena (SignalR + ELO), timed exams with verifiable `QuestPDF` + `QRCoder` certificates, and capstone projects.
 - **Atus AI Mentor & Interview Prep**: Gemini-backed streaming chat, code review, Big-O diagnostics, xUnit test generation, Leitner flashcards, and live coding mock interviews with Neural TTS.
-- **Companion Clients**: `.NET MAUI 10` mobile app (offline Leitner + voice training + SSE chat) and `Atus` VS Code extension.
+- **Companion Clients**: Flutter/Dart mobile app ([`KaitoDeus/NET-Tutos-Mobile`](https://github.com/KaitoDeus/NET-Tutos-Mobile), linked at `mobile-flutter/`) and `Atus` VS Code extension (`v0.2.0`).
 
 ## Non-Negotiable Constraints
 1. **Pure .NET 10 / C# 14 stack** — ASP.NET Core MVC / Razor Views / Bootstrap 5 on Web (no Next.js/React SPA migration).

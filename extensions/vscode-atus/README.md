@@ -1,4 +1,4 @@
-# Atus AI — NET-Tutos .NET 10 Pair Programmer (VS Code Extension)
+# Atus AI — NET-Tutos .NET 10 Pair Programmer (VS Code Extension `v0.2.0`)
 
 AI pair-programming assistant for C# and .NET 10 connecting directly to the **NET-Tutos** platform (`Web BFF` or `YARP Gateway`).
 
@@ -10,15 +10,18 @@ AI pair-programming assistant for C# and .NET 10 connecting directly to the **NE
 - **Generate xUnit Unit Tests (`atus.generateUnitTests`)**: Synthesizes AAA-structured `xUnit` test suites into an adjacent editor tab.
 - **Run in NET-Tutos Roslyn Sandbox (`atus.runInSandbox`)**: Executes selected or full C# snippets in the NET-Tutos Roslyn Sandbox and streams output to the VS Code Output Channel.
 - **RAG Knowledge Search (`atus.searchKnowledge`)**: QuickPick instant search across 175+ indexed .NET curriculum documents in the platform.
+- **Quick Practice — SQL & Quiz (`atus.practiceSql`, `atus.practiceQuiz`)**: Launch read-only SQL Sandbox challenges and bilingual lesson quizzes directly inside VS Code.
+- **Lesson Progress Sync & Account Auth (`atus.syncLessonProgress`, `atus.signIn`, `atus.signOut`, `atus.checkConnection`)**: Authenticate against the Web BFF / YARP Gateway and sync lesson completion progress back to your profile.
 
 ## Installation & Running in Development Host
 
 ```bash
 cd extensions/vscode-atus
-npm install
-npm run compile
-npm test
+npm ci
+npm run lint && npm test
 ```
+
+*(Automated suite: `6/6` `node:test` checks covering `AtusClient`, SQL/quiz helpers, lesson sync, and diagnostics mapping.)*
 
 Then open the `extensions/vscode-atus` folder in VS Code and press **F5** to launch the Extension Development Host.
 

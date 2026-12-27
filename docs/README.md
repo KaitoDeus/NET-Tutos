@@ -32,7 +32,7 @@ d:\NET-Tutos\docs\
 ├── TESTING_STRATEGY_AND_TEST_CASES.md           # Automated Testing Strategy, Test Matrix & Exception Specs
 ├── MICROSERVICES_ARCHITECTURE_AND_MIGRATION.md  # Microservices Architecture, Service Decomposition & Strangler Fig Migration
 ├── PROJECT_ROADMAP_AND_AI_MEMORY.md             # Master Roadmap, Phase 1–56 & AI Context Memory (SSOT)
-├── PROCESS_HISTORY.md                           # Chronological Process History (245 commits, Sep–Dec 2026)
+├── PROCESS_HISTORY.md                           # Chronological Process History (247 commits, Sep–Dec 2026)
 ├── assets/                                      # README showcase PNG screenshots (Home, Playground, Interview, Grafana)
 ├── PROJECT_FREEZE_AND_RESUMPTION_PLAYBOOK.md    # Historical Phase 28 Freeze & Turnkey Control Kit Playbook
 ├── AI_SKILLS.md                                 # Cross-Machine AI Skills & Engineering Rules Guide
@@ -50,7 +50,7 @@ d:\NET-Tutos\docs\
 
 2. [**02. System Architecture Overview**](file:///d:/NET-Tutos/docs/SYSTEM_ARCHITECTURE_OVERVIEW.md)
    - Multi-tier system topology diagram (Presentation, Gateway/API, Application Services, Data Access, Persistence).
-   - Core technology specifications (.NET 10, C# 14, .NET MAUI, EF Core 10, Roslyn Scripting API, SignalR, Monaco Editor).
+   - Core technology specifications (.NET 10, C# 14, Flutter/Dart mobile submodule, EF Core 10, Roslyn Scripting API, SignalR, Monaco Editor).
    - Detailed sequence data flow diagrams:
      - Playground execution, compilation error diagnosis, and automated challenge evaluation.
      - Interactive AI Mock Technical Interview with speech transcription and scoring.
@@ -86,20 +86,20 @@ d:\NET-Tutos\docs\
    - Clean Code folder directory breakdown across WebApp, Mobile, and documentation.
    - 5-Tier system topology and real-time data flows (Playground judge & Voice AI mock interview).
    - Complete 23-table Entity Relationship Diagram (ERD).
-   - Wireframe layout architecture (Playground Monaco IDE, Markdown reader, MAUI mobile tab navigation).
+   - Wireframe layout architecture (Playground Monaco IDE, Markdown reader, Flutter 4-tab mobile navigation).
 
 7. [**07. PostgreSQL 17 & Docker Compose Infrastructure**](file:///d:/NET-Tutos/docs/DOCKER_AND_DATABASE_SETUP.md)
-   - 12-container orchestration topology (`gateway`, `web`, `coderunner`, `gamification`, `aitutor`, `catalog`, `postgres`, `redis`, `rabbitmq`, `kafka`, `prometheus`, `grafana`).
+   - 13-container orchestration topology (`gateway`, `web`, `coderunner`, `gamification`, `aitutor`, `catalog`, `postgres`, `redis`, `rabbitmq`, `kafka`, `prometheus`, `grafana`, `tempo`).
    - `Npgsql.EntityFrameworkCore.PostgreSQL` 10 configuration, connection strings, and resilient SQLite fallback.
    - Relational schema catalog, seed data initialization, and Live OAuth 2.0 setup.
    - Operations guide (`docker compose up -d --build`) and VS Code Database Client / SQLTools configuration.
 
 8. [**08. Automated Testing Strategy, Test Case Matrix & Exception Handling**](file:///d:/NET-Tutos/docs/TESTING_STRATEGY_AND_TEST_CASES.md)
-   - Quality strategy and automated testing pyramid (Unit, Integration, Microservice, VS Code Extension Node Tests, CI/CD).
+   - Quality strategy and automated testing pyramid (Unit, Integration, Microservice, VS Code Extension Node Tests, Playwright E2E, Flutter).
    - Automated test matrix across Streak, Gamification, Exam, Roslyn Sandbox, AI Tutor, Observability/Prometheus, Multi-Source RAG, Live Coding Whiteboard, IDE Bridge, and HTTP endpoints.
    - Comprehensive Exceptions and Error Handling matrix with system mitigation and user recovery strategies.
-   - GitHub Actions CI workflow pipeline configuration (`.github/workflows/ci.yml`) and code coverage quality gates.
-   - Local developer CLI execution guide (306 automated tests: 292 `.NET` + 5 `node:test` + 9 Playwright E2E).
+   - GitHub Actions CI workflow pipeline configuration (`.github/workflows/ci.yml`) and code coverage quality gates (`>= 70%`, `coverlet.runsettings`).
+   - Local developer CLI execution guide (**492/492** ecosystem tests: `434` `.NET` + `6` `node:test` + `10` Playwright E2E + `42` Flutter).
 
 9. [**09. Microservices Architecture & Strangler Fig Migration**](file:///d:/NET-Tutos/docs/MICROSERVICES_ARCHITECTURE_AND_MIGRATION.md)
    - Distributed system transformation, bounded contexts, and architectural drivers.
@@ -107,14 +107,14 @@ d:\NET-Tutos\docs\
    - Dedicated `CodeRunner.API`, `Gamification.API`, `AiTutor.API`, and `Catalog.API` microservices with `/metrics`, OTLP export, and `/healthz`.
    - Resilient delegation and graceful in-process fallback pattern (`ResilientMicroserviceHandler`).
    - 13-container Docker Compose orchestration including Apache Kafka KRaft, Prometheus (`:9090`), Grafana Tempo (`:3200/:4317`), and Grafana (`:3000`).
-   - 306/306 automated test execution across 8 `.NET` test projects, the VS Code Extension `node:test` suite, and Playwright E2E (`tests/e2e/`).
+   - **492/492** ecosystem automated tests across 7 `.NET` test projects, the VS Code Extension `node:test` suite, Playwright E2E (`tests/e2e/`), and companion Flutter app.
 
 10. [**10. Master Project Roadmap & AI Context Memory**](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md)
-   - Persistent AI Context Memory and Single Source of Truth (SSOT) for all 36 phases (Phase 1–36, including AI rules, `unslop` UI/UX overhaul, NuGet CVE remediation, OWASP Top 10:2025 `RoslynSemanticSandbox`, and MVP Production-Ready Core).
+   - Persistent AI Context Memory and Single Source of Truth (SSOT) for all 57 phases (Phase 1–57, including AI rules, `unslop` UI/UX overhaul, NuGet CVE remediation, OWASP Top 10:2025 `RoslynSemanticSandbox`, Transactional Outbox, `AppDbContext` PostgreSQL migrations, `v1.0.0` release, and `v1.0.1` Mobile APK release).
    - Standing engineering rules (Pure .NET 10 / C# 14, Auto-Commit & Auto-Push workflow, English-Only Code Comments, Zero Secret/Demo Leakage, Geo-IP Region Detection `VN` -> `vi` / Outside `VN` -> `en`, Continuous SEO, and Clean Freeze Discipline).
 
 11. [**11. Process History & Engineering Changelog**](file:///d:/NET-Tutos/docs/PROCESS_HISTORY.md)
-   - Chronological wave-by-wave engineering log covering all 225 commits (`2026-09-29` → `2026-12-25`), architectural inflection points, verified live snapshot (`31` projects, `13` containers, `49` DB tutorials, `306/306` automated tests), and key lessons learned.
+   - Chronological wave-by-wave engineering log covering all 247 commits (`2026-09-29` → `2026-12-28`), architectural inflection points, verified live snapshot (`29` `.NET` projects, `13` containers, `101` DB tutorials, `492/492` ecosystem tests), and key lessons learned.
 
 12. [**99. Project Freeze & Resumption Playbook**](file:///d:/NET-Tutos/docs/PROJECT_FREEZE_AND_RESUMPTION_PLAYBOOK.md)
    - Comprehensive turnkey guide to resume the project in 3 minutes after any period of cold storage.
@@ -138,9 +138,9 @@ d:\NET-Tutos\docs\
 | **Zero-Friction In-Browser Coding & SQL** | `MOD-PLAY` | `PlaygroundController.cs`, `CodeExecutionService.cs`, `SqlPlaygroundService.cs`, `CodeRunner.API`, `Index.cshtml`, `Sql.cshtml` | Microservice sandbox tests, Roslyn Scripting isolation, bounded output, SQLite read-only SQL challenges |
 | **Contextual AI Engineering Feedback** | `MOD-AI` | `AiTutorController.cs`, `AiTutorService.cs`, `AiTutorViewModels.cs` | Big-O analysis, failure diagnostics, dynamic xUnit test generation |
 | **Senior Technical Hiring Readiness** | `MOD-INT` | `InterviewController.cs`, `AiTutorService.cs`, `Mock.cshtml` | 3-dimension rubric evaluation, Speech-to-Text, radar reports |
-| **Continuous Cross-Platform Study** | `MOD-MOB` | `MobileAuthController.cs`, `MobileAiTutorController.cs`, `MobileFlashcardsController.cs`, `CheatSheetApiController.cs`, `CertificatesApiController.cs`, `PlannerApiController.cs`, `ExamApiController.cs`, `mobile-flutter/` ([`KaitoDeus/NET-Tutos-Mobile`](https://github.com/KaitoDeus/NET-Tutos-Mobile)) | JWT Bearer verification, SSE Atus streaming + history sync + offline RAG fallback, server-graded Quiz + idempotent +10 XP, VI/EN STT + Neural TTS Voice Training, SQL Sandbox (12 challenges + offline cache), Flutter C# Code Playground (`/code-playground`), Coding Challenges Online Judge (14 challenges + offline cache), CheatSheet, Certificates, Study Planner, Timed Exams, Leaderboard & 10 localized Badges, Daily Streak reminders (`39/39 flutter test` + Integration tests) |
-| **Learner Engagement & Retention** | `MOD-GAM` | `StreakService.cs`, `LeaderboardService.cs`, `NET-Tutos.Gamification.API` | Daily check-in tests, Level formula calculation, Gamification microservice tests |
-| **Microservice High-Compute Isolation** | `MOD-ARCH` | `NET-Tutos.CodeRunner.API`, `NET-Tutos.Gamification.API`, `NET-Tutos.AiTutor.API`, `NET-Tutos.Catalog.API`, `NET-Tutos.YarpGateway`, `NET-Tutos.AppHost` | 292 `.NET` + 5 VS Code + 9 Playwright E2E tests (306/306), 13-container Docker topology, `.NET Aspire`, Kubernetes Cert-Manager TLS Helm chart + PVCs & Grafana dashboards |
+| **Continuous Cross-Platform Study** | `MOD-MOB` | `MobileAuthController.cs`, `MobileAiTutorController.cs`, `MobileFlashcardsController.cs`, `CheatSheetApiController.cs`, `CertificatesApiController.cs`, `PlannerApiController.cs`, `ExamApiController.cs`, `ProjectsApiController.cs`, `ActivityApiController.cs`, `mobile-flutter/` ([`KaitoDeus/NET-Tutos-Mobile`](https://github.com/KaitoDeus/NET-Tutos-Mobile)) | JWT Bearer + 2-step TOTP MFA (`/verify-2fa`), SSE Atus streaming + history sync + offline RAG fallback, server-graded Quiz + idempotent +10 XP, VI/EN STT + Neural TTS, SQL Sandbox (12 challenges), C# Code Playground, Coding Challenges Judge (14 challenges), Arena, Projects, Activity, CheatSheet, Certificates, Planner, Exams, Leaderboard & 10 localized Badges (`42/42 flutter test` + Integration tests) |
+| **Learner Engagement & Retention** | `MOD-GAM` | `StreakService.cs`, `LeaderboardService.cs`, `NET-Tutos.Gamification.API` | Daily check-in tests, Level formula calculation, Transactional Outbox + Gamification microservice tests |
+| **Microservice High-Compute Isolation** | `MOD-ARCH` | `NET-Tutos.CodeRunner.API`, `NET-Tutos.Gamification.API`, `NET-Tutos.AiTutor.API`, `NET-Tutos.Catalog.API`, `NET-Tutos.YarpGateway`, `NET-Tutos.AppHost` | `434` `.NET` + `6` VS Code + `10` Playwright E2E + `42` Flutter (**`492/492`** ecosystem), 13-container Docker topology, `.NET Aspire`, Kubernetes Cert-Manager TLS Helm chart + PVCs & Grafana dashboards |
 | **Geo-IP Localization & Technical SEO** | `MOD-SEO` | `GeoIpService.cs`, `SeoMetadataService.cs`, `SeoController.cs` | VN -> `vi` / INTL -> `en`, Dynamic OG SVG, `BreadcrumbList`, `FAQPage`, IndexNow |
 | **Hybrid L1/L2 Redis 7 Caching & TTS** | `MOD-CACHE` | `HybridRedisCacheService.cs`, `TtsService.cs` (`/api/tts/speak`), `CodeExecutionService.cs`, `CurriculumService.cs` | L1 Memory + L2 Redis 7, Stampede Semaphore Lock, 30s Circuit Breaker, Neural TTS cache hit metrics |
 | **Live OAuth 2.0 SSO Authentication** | `MOD-AUTH` | `Program.cs`, `AccountController.cs`, `Login.cshtml`, `Register.cshtml`, `Profile.cshtml` | Live GitHub (`/signin-github`) & Google (`/signin-google`) OAuth 2.0 SSO |

@@ -2,7 +2,7 @@
 
 Document Type: Chronological Development History, Wave Log & Verified Snapshot  
 System: **NET-Tutos** — Enterprise Distributed .NET 10 & C# 14 Learning Ecosystem  
-Repository Span: **`2026-09-29` → `2026-12-28` (`245` commits on `main`, tagged `v1.0.0`)**  
+Repository Span: **`2026-09-29` → `2026-12-28` (`247` commits on `main`, tagged `v1.0.0`)**  
 Companion SSOT: [**10. Project Roadmap, Completed Phases & AI Context Memory**](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md)
 
 ---
@@ -212,13 +212,18 @@ flowchart LR
 - **Domain Branch Coverage `>= 92%` & Partial Splits**: Added null-equality & operator branches across `CodeRunner.Domain` (`76.7% → 93.3%`) and `Gamification.Domain` (`83.3% → 97.2%`; `AiTutor.Domain` `92.8%`). Split `DbInitializer.cs` (`DbInitializer.Schema.cs`) and `LocalizationHelper.cs` (`LocalizationHelper.Maps.cs`) cleanly as `partial static class`.
 - **Verification**: `0` warnings / `0` errors (`Release`), **`434/434`** `.NET` tests (**`492/492`** ecosystem), **`80.2%` line (`37,781 / 47,100`) / `41.1%` branch**.
 
+### Wave 29 — Mobile `v1.0.1` Auto-Release, `material_ui 1.14` Migration & Docs SSOT Audit (`2026-12-28`)
+- **Mobile Release Automation (`KaitoDeus/NET-Tutos-Mobile` `8363457` / `v1.0.1`)**: Added `.github/workflows/release.yml` publishing permanent GitHub Releases with versioned APK assets (`net-tutos-mobile-v1.0.1.apk`, `59,249,940` B); bumped `mobile-flutter` submodule in `NET-Tutos` (`53f0dff`).
+- **Flutter `material_ui` Migration (`KaitoDeus/NET-Tutos-Mobile` `bf32e5f`)**: Migrated 35 files to `material_ui: ^1.14.0` / `cupertino_ui: ^1.1.8` + `flutter_markdown_plus: ^2.0.0`, added explicit Dark-mode Markdown styles in `code_playground_screen.dart` and `coding_challenge_detail_screen.dart` (`flutter analyze` **`0 issues`**, `flutter test -j 1` **`42/42` passed**, CI APK build **`success`**).
+- **Documentation SSOT Optimization**: Audited all 24 Markdown files across both repos; fixed stale `.NET MAUI 10`, `210/210`, `306/306`, `12-container`, `225`/`242`/`245` commit counts, and retired `dist/` binary references across `PRODUCT.md`, `.github/pull_request_template.md`, `dist/README.md`, `extensions/vscode-atus/README.md`, `docs/README.md`, `docs/NON_FUNCTIONAL_REQUIREMENTS.md`, `docs/PROJECT_FREEZE_AND_RESUMPTION_PLAYBOOK.md`, `docs/AI_SKILLS.md`, `docs/PROJECT_ROADMAP_AND_AI_MEMORY.md`, `README.md`, and `NET-Tutos-Mobile/README.md`.
+
 ---
 
-## 4. Verified Project Snapshot (as of `2026-12-28`, `v1.0.0` Release)
+## 4. Verified Project Snapshot (as of `2026-12-28`, `v1.0.0` / Mobile `v1.0.1`)
 
 | Metric | Verified Value | Source |
 | :--- | :--- | :--- |
-| Total Git Commits | **245** (`2026-09-29` → `2026-12-28`) | `git rev-list --count HEAD` |
+| Total Git Commits | **247** (`2026-09-29` → `2026-12-28`) | `git rev-list --count HEAD` |
 | Solution Projects | **29** across 6 folders (`00..05`) + **`mobile-flutter/`** submodule (`KaitoDeus/NET-Tutos-Mobile`) | `NET-Tutos.slnx`, `.gitmodules` |
 | Docker Compose Services | **13** (`postgres`, `redis`, `rabbitmq`, `kafka`, `coderunner`, `gamification`, `aitutor`, `catalog`, `web`, `gateway`, `prometheus`, `grafana`, `tempo`) | `docker-compose.yml` |
 | Helm Templates | **5** (`_helpers.tpl`, `infrastructure.yaml`, `microservices.yaml`, `observability.yaml`, `cert-manager.yaml`) + `dashboards/nettutos-observability.json` | `deploy/helm/nettutos/` |
