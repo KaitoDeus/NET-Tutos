@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/atus_chat/atus_chat_screen.dart';
 import '../../features/auth/login_screen.dart';
+import '../../features/code_playground/code_playground_screen.dart';
 import '../../features/flashcards/flashcards_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/roadmap/roadmap_screen.dart';
@@ -76,6 +77,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/sql-sandbox',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, __) => const SqlSandboxScreen(),
+      ),
+      GoRoute(
+        path: '/code-playground',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const CodePlaygroundScreen(),
       ),
     ],
   );

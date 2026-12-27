@@ -948,6 +948,30 @@ class QuizSubmitResult {
       );
 }
 
+class CodeExecutionResult {
+  const CodeExecutionResult({
+    required this.isSuccess,
+    this.output = '',
+    this.error,
+    this.executionTimeMs = 0,
+    this.isTimeout = false,
+  });
+
+  final bool isSuccess;
+  final String output;
+  final String? error;
+  final int executionTimeMs;
+  final bool isTimeout;
+
+  factory CodeExecutionResult.fromJson(Map<String, dynamic> json) => CodeExecutionResult(
+        isSuccess: json['isSuccess'] == true,
+        output: '${json['output'] ?? ''}',
+        error: json['error']?.toString(),
+        executionTimeMs: _asInt(json['executionTimeMs']),
+        isTimeout: json['isTimeout'] == true,
+      );
+}
+
 class ApiConnectionCheckResult {
   const ApiConnectionCheckResult({
     required this.isSuccess,

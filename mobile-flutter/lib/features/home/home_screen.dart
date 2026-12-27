@@ -484,6 +484,47 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ],
           ),
         ),
+        const SizedBox(height: 10),
+        DevCard(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          onTap: () => context.push('/code-playground'),
+          child: Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: context.subtleColor,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                  border: Border.all(color: context.borderSubtle, width: 1),
+                ),
+                child: Icon(Icons.code_rounded, size: 18, color: _indigoInk(context)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'C# Code Playground',
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: context.textPrimary,
+                          ),
+                    ),
+                    Text(
+                      s.t('Biên dịch & chạy thử C# 14 trên Roslyn sandbox', 'Compile & run C# 14 on Roslyn sandbox'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12.5, color: context.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: context.textMuted, size: 20),
+            ],
+          ),
+        ),
       ],
     );
   }

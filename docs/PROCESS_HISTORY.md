@@ -2,7 +2,7 @@
 
 Document Type: Chronological Development History, Wave Log & Verified Snapshot  
 System: **NET-Tutos** — Enterprise Distributed .NET 10 & C# 14 Learning Ecosystem  
-Repository Span: **`2026-09-29` → `2026-12-27` (`232` commits on `main`)**  
+Repository Span: **`2026-09-29` → `2026-12-27` (`233` commits on `main`)**  
 Companion SSOT: [**10. Project Roadmap, Completed Phases & AI Context Memory**](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md)
 
 ---
@@ -146,18 +146,24 @@ flowchart LR
 - Added atomic SQL offline caching (`sql_schema.json`, `sql_challenges.json` in `OfflineTutorialStore` under shared `offline_sql/` dir) with offline banner & Retry in `SqlSandboxScreen`; updated `widget_smoke_test.dart` with `storageDirectory` + `runAsync`.
 - Verified **`163/163` UnitTests** (`+7` `AiTutorOfflineFallbackTests`), **`68/68` IntegrationTests** (`+1` `SubmitTutorialQuiz`, `0` `MSB3277`), **`28/28` Flutter tests** (`+3` SQL cache & quiz submit tests), **`flutter analyze --no-fatal-infos` exit 0**, and **`app-debug.apk` built**.
 
+### Wave 18 — Phase 43 `.NET CI` SQLite Isolation Fix, Flutter `C# Code Playground` & Core Quiz Depth (`2026-12-27`)
+- Reproduced and resolved the `.NET CI` `Release` IntegrationTest failure (`MobileQuizLocalizationTests` `404` on runs `51918558283`, `51993003342`, `52110009938`): parallel xUnit `IClassFixture<CustomWebApplicationFactory>` classes raced on the shared `test_integration.db` during `DbInitializer.InitializeAsync`. Switched `CustomWebApplicationFactory` to an isolated per-fixture temp SQLite file (`nettutos_int_{Guid}.db`) with `Dispose()` cleanup (`.db`, `-wal`, `-shm`).
+- Shipped Flutter **`C# Code Playground`** (`/code-playground`, `CodeExecutionResult` DTO, `NetTutosApiClient.executeCSharpCode` calling `POST /Playground/Execute`, 4 templates `Hello .NET`, `LINQ Pipeline`, `Records`, `Span<T>`, monospace editor, terminal output/error/ms/timeout card, full-width `HomeScreen` entry `DevCard`, and `phase43_code_playground_test.dart`).
+- Added idempotent **`CoreQuizDepthSeeder.cs`** (`+20` deeper bilingual VI/EN quiz questions across 20 verified core/advanced tutorial slugs, reusing `ExpandedQuizSpec` so `CurriculumQuizExpansionTests` stays exact; `102 -> 122` total quizzes), wired into `DbInitializer.cs` and `QuizTranslations.cs`, plus `CoreQuizDepthTests.cs` (`+2` unit tests).
+- Verified **`165/165` Release UnitTests**, **`68/68` Release IntegrationTests + `XPlat Code Coverage`** (0 races), **`29/29` Flutter tests**, **`flutter analyze --no-fatal-infos` exit 0**, and **`app-debug.apk` built**.
+
 ---
 
-## 4. Verified Project Snapshot (as of `2026-12-27`, Phase 42)
+## 4. Verified Project Snapshot (as of `2026-12-27`, Phase 43)
 
 | Metric | Verified Value | Source |
 | :--- | :--- | :--- |
-| Total Git Commits | **232** (`2026-09-29` → `2026-12-27`) | `git rev-list --count HEAD` |
+| Total Git Commits | **233** (`2026-09-29` → `2026-12-27`) | `git rev-list --count HEAD` |
 | Solution Projects | **32** across 6 folders (`00..05`) + **`mobile-flutter/`** (side-by-side) | `NET-Tutos.slnx`, `mobile-flutter/pubspec.yaml` |
 | Docker Compose Services | **13** (`postgres`, `redis`, `rabbitmq`, `kafka`, `coderunner`, `gamification`, `aitutor`, `catalog`, `web`, `gateway`, `prometheus`, `grafana`, `tempo`) | `docker-compose.yml` |
 | Helm Templates | **5** (`_helpers.tpl`, `infrastructure.yaml`, `microservices.yaml`, `observability.yaml`, `cert-manager.yaml`) + `dashboards/nettutos-observability.json` | `deploy/helm/nettutos/` |
-| Seeded Learning Catalog | **8** Categories, **101** Active Tutorials (**101/101** EN Markdown bodies & syllabus links), **102** Quiz Questions (VI/EN), **14** Coding Challenges (**56** Test Cases), **30** Flashcards, **12** SQL Challenges, **3** Capstone Projects, **1,000** Users | `DbInitializer`, `CurriculumExpansionSeeder`, `CurriculumQuizExpansionSeeder`, `PracticeBankExpansionSeeder`, `SqlPlaygroundService` |
-| Automated Test Suite | **392/392** passing — `.NET` **350/350** (`AiTutor 16`, `Catalog 17`, `CodeRunner 30`, `Gamification 16`, `Gateway 11`, `Integration 68`, `Mobile 29`, `Unit 163`) + **Flutter `28/28`** + VS Code `node:test` **5/5** + Playwright E2E **9/9** | `dotnet test` + `flutter test` + `npm test` + `npx playwright test` (2026-12-27) |
+| Seeded Learning Catalog | **8** Categories, **101** Active Tutorials (**101/101** EN Markdown bodies & syllabus links), **122** Quiz Questions (VI/EN), **14** Coding Challenges (**56** Test Cases), **30** Flashcards, **12** SQL Challenges, **3** Capstone Projects, **1,000** Users | `DbInitializer`, `CurriculumExpansionSeeder`, `CurriculumQuizExpansionSeeder`, `CoreQuizDepthSeeder`, `PracticeBankExpansionSeeder`, `SqlPlaygroundService` |
+| Automated Test Suite | **395/395** passing — `.NET` **352/352** (`AiTutor 16`, `Catalog 17`, `CodeRunner 30`, `Gamification 16`, `Gateway 11`, `Integration 68`, `Mobile 29`, `Unit 165`) + **Flutter `29/29`** + VS Code `node:test` **5/5** + Playwright E2E **9/9** | `dotnet test` (Release + Coverage) + `flutter test` + `npm test` + `npx playwright test` (2026-12-27) |
 | NuGet CVEs (`30/30` non-MAUI `.csproj`s) | **0** vulnerable packages (`MassTransit 8.3.7` Apache 2.0, `Npgsql 10.0.4`, `EF Core 10.0.16`, `YamlDotNet 18.1.2`) | `dotnet list ... --vulnerable --include-transitive` |
 | CSP Policy | Strict enforced nonce CSP with **`script-src-attr 'none'`** | `Program.cs` & Playwright E2E |
 

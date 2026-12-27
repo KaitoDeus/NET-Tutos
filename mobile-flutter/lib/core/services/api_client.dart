@@ -671,6 +671,22 @@ class NetTutosApiClient {
     }
   }
 
+  Future<CodeExecutionResult> executeCSharpCode(String code) async {
+    try {
+      final uri = MobileEndpointResolver.buildRootUri(baseUrl, 'Playground/Execute');
+      final res = await _client
+          .post(
+            uri,
+            headers: _headers(json: true),
+            body: jsonEncode({'code': code}),
+          )
+          .timeout(const Duration(seconds: 20));
+      return CodeExecutionResult.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+    } catch (e) {
+      return CodeExecutionResult(isSuccess: false, error: e.toString());
+    }
+  }
+
   Future<int> clearTempCache() async {
     var removed = 0;
     try {

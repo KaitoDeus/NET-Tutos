@@ -1316,6 +1316,7 @@ public class UsersController : ControllerBase
 
         await CurriculumExpansionSeeder.SeedAsync(context);
         await CurriculumQuizExpansionSeeder.SeedAsync(context);
+        await CoreQuizDepthSeeder.SeedAsync(context);
         await PracticeBankExpansionSeeder.SeedAsync(context);
     }
 
