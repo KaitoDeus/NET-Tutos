@@ -20,6 +20,7 @@ class _SqlSandboxScreenState extends ConsumerState<SqlSandboxScreen> {
   bool _loading = true;
   bool _running = false;
   bool _loadFailed = false;
+  bool _usedCache = false;
   bool _showHint = false;
   bool _showSchema = false;
 
@@ -63,14 +64,12 @@ class _SqlSandboxScreenState extends ConsumerState<SqlSandboxScreen> {
     });
 
     final api = ref.read(apiClientProvider);
-    final results = await Future.wait<dynamic>([
-      api.getSqlSchema(),
-      api.getSqlChallenges(),
-    ]);
+    final schema = await api.getSqlSchema();
+    final schemaCached = api.lastCallUsedCache;
+    final challenges = await api.getSqlChallenges();
+    final challengesCached = api.lastCallUsedCache;
 
     if (!mounted) return;
-    final schema = results[0] as List<SqlTableSchemaItem>;
-    final challenges = results[1] as List<SqlChallengeItem>;
 
     final failed = schema.isEmpty && challenges.isEmpty;
     int? nextSelectedId = _selectedChallengeId;
@@ -89,6 +88,7 @@ class _SqlSandboxScreenState extends ConsumerState<SqlSandboxScreen> {
       _challenges = challenges;
       _selectedChallengeId = nextSelectedId;
       _loadFailed = failed;
+      _usedCache = !failed && (schemaCached || challengesCached);
       _loading = false;
     });
   }
@@ -241,6 +241,34 @@ class _SqlSandboxScreenState extends ConsumerState<SqlSandboxScreen> {
                       message: s.offlineEmpty,
                       retryLabel: s.retry,
                       onRetry: _loadData,
+                    ),
+                    const SizedBox(height: AppTokens.spaceMd),
+                  ] else if (_usedCache) ...[
+                    DevCard(
+                      color: AppTokens.warning.withAlpha(context.isDark ? 36 : 20),
+                      borderColor: AppTokens.warning.withAlpha(130),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.cloud_off_rounded, size: 16, color: AppTokens.warning),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              s.offlineBanner,
+                              style: TextStyle(fontSize: 12.5, color: context.textPrimary),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: _loadData,
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: Text(s.retry),
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: AppTokens.spaceMd),
                   ],

@@ -2,7 +2,7 @@
 
 Document Type: Chronological Development History, Wave Log & Verified Snapshot  
 System: **NET-Tutos** — Enterprise Distributed .NET 10 & C# 14 Learning Ecosystem  
-Repository Span: **`2026-09-29` → `2026-12-27` (`231` commits on `main`)**  
+Repository Span: **`2026-09-29` → `2026-12-27` (`232` commits on `main`)**  
 Companion SSOT: [**10. Project Roadmap, Completed Phases & AI Context Memory**](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md)
 
 ---
@@ -140,18 +140,24 @@ flowchart LR
 - Added optional `storageDirectory` parameter on `NetTutosApiClient`, skipped idle `_audioPlayer.stop()` calls in `AtusChatScreen`, assigned deterministic `playerId`s (`flashcards_tts`, `atus_chat_tts`), and added `+9` unit/widget tests (`atus_conversation_detail_test.dart`, `phase41_widgets_test.dart`, roadmap cache test → **`25/25`** Flutter tests passing).
 - Executed live Android 16 Dark mode emulator QA across `Home`, `Roadmap`, `Login`, `AtusChat` (empty + SSE stream), `VoiceTraining`, and `SQL Sandbox` (`0` overflows, `0` Vietnamese leaks in EN mode, `0` `logcat` errors); fixed `LoginScreen` brand mark (`.N` → `.NET`) and `VoiceTrainingScreen` Dark-mode mic icon contrast (`#B4A1F7`). Note: without a live Gemini key locally, Atus SSE returned its canned greeting fallback instead of a `Span<T>` vs `Memory<T>` explanation.
 
+### Wave 17 — Phase 42 Atus Offline RAG Fallback, Mobile Quiz Server Grading (+10 XP) & SQL Sandbox Offline Cache (`2026-12-27`)
+- Upgraded `AiTutorService` offline fallback with bilingual `Span<T> vs Memory<T>`, `EF Core N+1`, `async/await` deadlock (`SynchronizationContext` + `ConfigureAwait(false)`), and `Value Type vs Reference Type` / boxing answers plus optional `ISemanticCurriculumSearchService` related-lesson citations (`AppendRagCitationsAsync` over `response.Hits`).
+- Added `POST /api/mobile/tutorials/{tutorialId}/quiz/submit` (`MobileTutorialsController.cs` + `MobileDtos.cs`) with JWT Bearer auth, strict server-side grading, `>= 60%` pass threshold, `QuizAttempts` persistence (`ExamTitle = MobileQuiz:{id}`), idempotent `+10 XP` reward once per lesson, and `RecordLearningActivityStreakAsync`; wired **Submit Quiz & Sync XP** in Flutter `TutorialDetailScreen`.
+- Added atomic SQL offline caching (`sql_schema.json`, `sql_challenges.json` in `OfflineTutorialStore` under shared `offline_sql/` dir) with offline banner & Retry in `SqlSandboxScreen`; updated `widget_smoke_test.dart` with `storageDirectory` + `runAsync`.
+- Verified **`163/163` UnitTests** (`+7` `AiTutorOfflineFallbackTests`), **`68/68` IntegrationTests** (`+1` `SubmitTutorialQuiz`, `0` `MSB3277`), **`28/28` Flutter tests** (`+3` SQL cache & quiz submit tests), **`flutter analyze --no-fatal-infos` exit 0**, and **`app-debug.apk` built**.
+
 ---
 
-## 4. Verified Project Snapshot (as of `2026-12-27`, Phase 41)
+## 4. Verified Project Snapshot (as of `2026-12-27`, Phase 42)
 
 | Metric | Verified Value | Source |
 | :--- | :--- | :--- |
-| Total Git Commits | **231** (`2026-09-29` → `2026-12-27`) | `git rev-list --count HEAD` |
+| Total Git Commits | **232** (`2026-09-29` → `2026-12-27`) | `git rev-list --count HEAD` |
 | Solution Projects | **32** across 6 folders (`00..05`) + **`mobile-flutter/`** (side-by-side) | `NET-Tutos.slnx`, `mobile-flutter/pubspec.yaml` |
 | Docker Compose Services | **13** (`postgres`, `redis`, `rabbitmq`, `kafka`, `coderunner`, `gamification`, `aitutor`, `catalog`, `web`, `gateway`, `prometheus`, `grafana`, `tempo`) | `docker-compose.yml` |
 | Helm Templates | **5** (`_helpers.tpl`, `infrastructure.yaml`, `microservices.yaml`, `observability.yaml`, `cert-manager.yaml`) + `dashboards/nettutos-observability.json` | `deploy/helm/nettutos/` |
 | Seeded Learning Catalog | **8** Categories, **101** Active Tutorials (**101/101** EN Markdown bodies & syllabus links), **102** Quiz Questions (VI/EN), **14** Coding Challenges (**56** Test Cases), **30** Flashcards, **12** SQL Challenges, **3** Capstone Projects, **1,000** Users | `DbInitializer`, `CurriculumExpansionSeeder`, `CurriculumQuizExpansionSeeder`, `PracticeBankExpansionSeeder`, `SqlPlaygroundService` |
-| Automated Test Suite | **381/381** passing — `.NET` **342/342** (`AiTutor 16`, `Catalog 17`, `CodeRunner 30`, `Gamification 16`, `Gateway 11`, `Integration 67`, `Mobile 29`, `Unit 156`) + **Flutter `25/25`** + VS Code `node:test` **5/5** + Playwright E2E **9/9** | `dotnet test` + `flutter test` + `npm test` + `npx playwright test` (2026-12-27) |
+| Automated Test Suite | **392/392** passing — `.NET` **350/350** (`AiTutor 16`, `Catalog 17`, `CodeRunner 30`, `Gamification 16`, `Gateway 11`, `Integration 68`, `Mobile 29`, `Unit 163`) + **Flutter `28/28`** + VS Code `node:test` **5/5** + Playwright E2E **9/9** | `dotnet test` + `flutter test` + `npm test` + `npx playwright test` (2026-12-27) |
 | NuGet CVEs (`30/30` non-MAUI `.csproj`s) | **0** vulnerable packages (`MassTransit 8.3.7` Apache 2.0, `Npgsql 10.0.4`, `EF Core 10.0.16`, `YamlDotNet 18.1.2`) | `dotnet list ... --vulnerable --include-transitive` |
 | CSP Policy | Strict enforced nonce CSP with **`script-src-attr 'none'`** | `Program.cs` & Playwright E2E |
 

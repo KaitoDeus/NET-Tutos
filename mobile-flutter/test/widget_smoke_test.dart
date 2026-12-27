@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +13,20 @@ import 'package:net_tutos_mobile/features/sql_sandbox/sql_sandbox_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  late Directory tempDir;
+
+  setUp(() async {
+    tempDir = await Directory.systemTemp.createTemp('net_tutos_smoke_');
+  });
+
+  tearDown(() async {
+    try {
+      if (await tempDir.exists()) {
+        await tempDir.delete(recursive: true);
+      }
+    } catch (_) {}
+  });
+
   Future<SharedPreferences> fakePrefs({String lang = 'en', String theme = 'light'}) async {
     SharedPreferences.setMockInitialValues({
       PrefKeys.baseUrl: 'http://127.0.0.1:5000/api/mobile',
@@ -57,6 +72,7 @@ void main() {
     });
     return NetTutosApiClient(
       httpClient: client,
+      storageDirectory: tempDir,
       initialBaseUrl: 'http://127.0.0.1:5000/api/mobile',
       initialLanguage: 'en',
     );
@@ -116,6 +132,13 @@ void main() {
         ),
       ),
     );
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+      if (find.byType(CircularProgressIndicator).evaluate().isEmpty) {
+        break;
+      }
+    }
     await tester.pumpAndSettle();
     expect(find.text('SQL Sandbox'), findsOneWidget);
     expect(find.text('Select Users'), findsOneWidget);

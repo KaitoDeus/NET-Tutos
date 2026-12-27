@@ -12,6 +12,8 @@ class OfflineTutorialStore {
   File get _categoriesFile => File('${storageDirectory.path}${Platform.pathSeparator}categories.json');
   File get _tutorialsFile => File('${storageDirectory.path}${Platform.pathSeparator}tutorials.json');
   File get _roadmapFile => File('${storageDirectory.path}${Platform.pathSeparator}roadmap.json');
+  File get _sqlSchemaFile => File('${storageDirectory.path}${Platform.pathSeparator}sql_schema.json');
+  File get _sqlChallengesFile => File('${storageDirectory.path}${Platform.pathSeparator}sql_challenges.json');
   Directory get _detailsDir => Directory('${storageDirectory.path}${Platform.pathSeparator}details');
 
   Future<void> _ensureDirs() async {
@@ -138,6 +140,44 @@ class OfflineTutorialStore {
       return decoded
           .whereType<Map<String, dynamic>>()
           .map(RoadmapModule.fromJson)
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> saveSqlSchema(List<SqlTableSchemaItem> schema) async {
+    await _atomicWrite(_sqlSchemaFile, jsonEncode(schema.map((s) => s.toJson()).toList()));
+  }
+
+  Future<List<SqlTableSchemaItem>> loadSqlSchema() async {
+    try {
+      if (!await _sqlSchemaFile.exists()) return [];
+      final raw = await _sqlSchemaFile.readAsString();
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
+      return decoded
+          .whereType<Map<String, dynamic>>()
+          .map(SqlTableSchemaItem.fromJson)
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> saveSqlChallenges(List<SqlChallengeItem> challenges) async {
+    await _atomicWrite(_sqlChallengesFile, jsonEncode(challenges.map((c) => c.toJson()).toList()));
+  }
+
+  Future<List<SqlChallengeItem>> loadSqlChallenges() async {
+    try {
+      if (!await _sqlChallengesFile.exists()) return [];
+      final raw = await _sqlChallengesFile.readAsString();
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
+      return decoded
+          .whereType<Map<String, dynamic>>()
+          .map(SqlChallengeItem.fromJson)
           .toList();
     } catch (_) {
       return [];

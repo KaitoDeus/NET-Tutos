@@ -15,15 +15,18 @@ public class AiTutorService : IAiTutorService
     private readonly HttpClient? _httpClient;
     private readonly string? _remoteServiceUrl;
     private readonly ILogger<AiTutorService>? _logger;
+    private readonly ISemanticCurriculumSearchService? _semanticSearch;
 
     public AiTutorService(
         AppDbContext context,
         IHttpClientFactory? httpClientFactory = null,
         IConfiguration? configuration = null,
-        ILogger<AiTutorService>? logger = null)
+        ILogger<AiTutorService>? logger = null,
+        ISemanticCurriculumSearchService? semanticSearch = null)
     {
         _context = context;
         _logger = logger;
+        _semanticSearch = semanticSearch;
         _remoteServiceUrl = configuration?["Services:AiTutor:Url"]?.TrimEnd('/');
         if (!string.IsNullOrEmpty(_remoteServiceUrl) && httpClientFactory != null)
         {
@@ -60,7 +63,144 @@ public class AiTutorService : IAiTutorService
     {
         var query = (request.Message ?? string.Empty).Trim().ToLowerInvariant();
 
-        // 1. Check for specific topic questions
+        // 1. Check high-frequency .NET topic rules (most specific first)
+        if (query.Contains("span<") || query.Contains("readonlyspan") || query.Contains("memory<") ||
+            (query.Contains("span") && query.Contains("memory")))
+        {
+            var spanMarkdown = isEnglish
+                ? "### 🧠 `Span<T>` vs `Memory<T>` in Modern C#\n\n" +
+                  "Both represent contiguous regions of arbitrary memory without heap allocations, replacing costly `.Substring()` / array copies.\n\n" +
+                  "| Feature | `Span<T>` / `ReadOnlySpan<T>` | `Memory<T>` / `ReadOnlyMemory<T>` |\n" +
+                  "| :--- | :--- | :--- |\n" +
+                  "| **Kind** | `ref struct` (stack-only) | Regular `struct` (heap-safe) |\n" +
+                  "| **Across `await` / `yield`** | ❌ Not allowed | ✅ Allowed |\n" +
+                  "| **Class field / lambda capture** | ❌ Not allowed | ✅ Allowed |\n" +
+                  "| **Best for** | Synchronous parsing & slicing hot paths | Async I/O pipelines (`Pipe`, `Stream.ReadAsync`) |\n\n" +
+                  "```csharp\n" +
+                  "// Synchronous hot path: zero allocations with ReadOnlySpan<char>\n" +
+                  "static int ParseId(ReadOnlySpan<char> token)\n" +
+                  "{\n" +
+                  "    int dash = token.IndexOf('-');\n" +
+                  "    return dash >= 0 ? int.Parse(token[(dash + 1)..]) : 0;\n" +
+                  "}\n\n" +
+                  "// Async path: pass ReadOnlyMemory<char> across await, slice .Span inside\n" +
+                  "static async Task<int> ParseIdAsync(ReadOnlyMemory<char> token, CancellationToken ct)\n" +
+                  "{\n" +
+                  "    await Task.Yield();\n" +
+                  "    return ParseId(token.Span);\n" +
+                  "}\n" +
+                  "```"
+                : "### 🧠 So sánh `Span<T>` và `Memory<T>` trong C# Hiện đại\n\n" +
+                  "Cả hai đều là cửa sổ trỏ vào vùng nhớ liên tiếp mà **không cấp phát thêm bộ nhớ trên Heap**, thay thế hiệu quả cho `.Substring()` hoặc copy mảng.\n\n" +
+                  "| Tiêu chí | `Span<T>` / `ReadOnlySpan<T>` | `Memory<T>` / `ReadOnlyMemory<T>` |\n" +
+                  "| :--- | :--- | :--- |\n" +
+                  "| **Bản chất** | `ref struct` (chỉ sống trên Stack) | `struct` thường (có thể nằm trên Heap) |\n" +
+                  "| **Đi qua `await` / `yield`** | ❌ Không được phép | ✅ Được phép |\n" +
+                  "| **Lưu thành field / capture lambda** | ❌ Không được phép | ✅ Được phép |\n" +
+                  "| **Trường hợp dùng** | Parse/slice đồng bộ trên hot-path | Pipeline bất đồng bộ (`Pipe`, `Stream.ReadAsync`) |\n\n" +
+                  "```csharp\n" +
+                  "// Hot-path đồng bộ: zero allocation với ReadOnlySpan<char>\n" +
+                  "static int ParseId(ReadOnlySpan<char> token)\n" +
+                  "{\n" +
+                  "    int dash = token.IndexOf('-');\n" +
+                  "    return dash >= 0 ? int.Parse(token[(dash + 1)..]) : 0;\n" +
+                  "}\n\n" +
+                  "// Đường dẫn async: truyền ReadOnlyMemory<char>, lấy .Span sau await\n" +
+                  "static async Task<int> ParseIdAsync(ReadOnlyMemory<char> token, CancellationToken ct)\n" +
+                  "{\n" +
+                  "    await Task.Yield();\n" +
+                  "    return ParseId(token.Span);\n" +
+                  "}\n" +
+                  "```";
+
+            return new AiTutorChatResponse
+            {
+                ResponseMarkdown = await AppendRagCitationsAsync(spanMarkdown, request.Message, isEnglish),
+                CodeSnippet = "static int ParseId(ReadOnlySpan<char> s) => int.Parse(s[(s.IndexOf('-') + 1)..]);",
+                ModelUsed = "OfflineEngine+RAG",
+                SuggestedFollowUps = new List<string>()
+            };
+        }
+
+        if (query.Contains("n+1") || query.Contains("n + 1") || (query.Contains("ef core") && query.Contains("include")))
+        {
+            var n1Markdown = isEnglish
+                ? "### 🗄️ Detecting & Fixing EF Core N+1 Queries\n\n" +
+                  "An **N+1 query** runs `1` query to load parent rows and then `N` extra round-trips inside a loop to load each child collection or navigation property.\n\n" +
+                  "#### How to Detect\n" +
+                  "- Enable EF Core SQL logging (`LogTo(Console.WriteLine, LogLevel.Information)`) or MiniProfiler and count repeated `SELECT` statements per request.\n\n" +
+                  "#### 3 Proven Fixes\n" +
+                  "1. **Eager Loading** with `.Include()` (and `.AsSplitQuery()` when joining multiple collections to avoid Cartesian explosion).\n" +
+                  "2. **Projection** with `.Select(...)` — loads only the exact columns needed in a single SQL query.\n" +
+                  "3. **Disable tracking** with `.AsNoTracking()` for read-only endpoints.\n\n" +
+                  "```csharp\n" +
+                  "// ❌ Bad: triggers N+1 queries\n" +
+                  "// var orders = await db.Orders.ToListAsync();\n" +
+                  "// foreach (var o in orders) _ = o.Items.Count;\n\n" +
+                  "// ✅ Good: single projected read-only query\n" +
+                  "var summaries = await db.Orders\n" +
+                  "    .AsNoTracking()\n" +
+                  "    .Select(o => new OrderSummaryDto(o.Id, o.Items.Count))\n" +
+                  "    .ToListAsync(ct);\n" +
+                  "```"
+                : "### 🗄️ Phát hiện & Sửa triệt để lỗi truy vấn N+1 trong EF Core\n\n" +
+                  "Lỗi **N+1** xảy ra khi ứng dụng chạy `1` câu SQL lấy danh sách cha, sau đó lại bắn thêm `N` câu SQL lẻ trong vòng lặp để tải dữ liệu con.\n\n" +
+                  "#### Cách phát hiện\n" +
+                  "- Bật SQL log của EF Core (`LogTo(Console.WriteLine, LogLevel.Information)`) hoặc công cụ profiler để phát hiện các câu `SELECT` lặp lại giống nhau trong 1 request.\n\n" +
+                  "#### 3 Cách sửa chuẩn\n" +
+                  "1. **Eager Loading** bằng `.Include(...)` (kèm `.AsSplitQuery()` nếu có nhiều collection để tránh bùng nổ dữ liệu Cartesian).\n" +
+                  "2. **Projection** bằng `.Select(...)` — chỉ lấy đúng cột cần thiết trong 1 câu SQL duy nhất.\n" +
+                  "3. **Dùng `.AsNoTracking()`** cho các truy vấn chỉ đọc.\n\n" +
+                  "```csharp\n" +
+                  "// ✅ Tốt: 1 câu SQL duy nhất với projection + AsNoTracking\n" +
+                  "var summaries = await db.Orders\n" +
+                  "    .AsNoTracking()\n" +
+                  "    .Select(o => new OrderSummaryDto(o.Id, o.Items.Count))\n" +
+                  "    .ToListAsync(ct);\n" +
+                  "```";
+
+            return new AiTutorChatResponse
+            {
+                ResponseMarkdown = await AppendRagCitationsAsync(n1Markdown, request.Message, isEnglish),
+                CodeSnippet = "var list = await db.Orders.AsNoTracking().Select(o => new { o.Id, Count = o.Items.Count }).ToListAsync(ct);",
+                ModelUsed = "OfflineEngine+RAG",
+                SuggestedFollowUps = new List<string>()
+            };
+        }
+
+        if (query.Contains("value type") || query.Contains("reference type") || query.Contains("boxing"))
+        {
+            var vtMarkdown = isEnglish
+                ? "### 🧱 Value Types vs Reference Types & Boxing in C#\n\n" +
+                  "- **Value Types** (`int`, `bool`, `struct`, `enum`): store data directly inline (on the stack for locals, or embedded inside the containing heap object/array).\n" +
+                  "- **Reference Types** (`class`, `record`, `string`, `array`): allocate the object on the GC Heap and store a reference pointer on the stack.\n" +
+                  "- **Boxing / Unboxing**: assigning a value type to `object` or an interface copies it onto the heap, increasing GC pressure. Avoid boxing in hot loops by using generics (`List<int>` instead of `ArrayList`).\n\n" +
+                  "```csharp\n" +
+                  "int a = 42;\n" +
+                  "int b = a;     // Independent value copy\n" +
+                  "b = 99;        // a is still 42\n" +
+                  "object boxed = a; // Boxing allocation on heap (avoid in hot paths)\n" +
+                  "```"
+                : "### 🧱 Phân biệt Value Type, Reference Type & Boxing trong C#\n\n" +
+                  "- **Value Type** (`int`, `bool`, `struct`, `enum`): lưu trực tiếp giá trị (trên Stack nếu là biến cục bộ, hoặc nằm liền trong object/mảng trên Heap).\n" +
+                  "- **Reference Type** (`class`, `record`, `string`, mảng): dữ liệu nằm trên GC Heap, còn biến giữ địa chỉ tham chiếu.\n" +
+                  "- **Boxing / Unboxing**: gán Value Type sang `object` hoặc interface sẽ tạo bản sao trên Heap gây áp lực cho GC. Luôn ưu tiên generics (`List<int>` thay vì `ArrayList`).\n\n" +
+                  "```csharp\n" +
+                  "int a = 42;\n" +
+                  "int b = a;        // Sao chép độc lập\n" +
+                  "b = 99;           // a vẫn bằng 42\n" +
+                  "object boxed = a; // Boxing lên Heap (tránh trong vòng lặp nóng)\n" +
+                  "```";
+
+            return new AiTutorChatResponse
+            {
+                ResponseMarkdown = await AppendRagCitationsAsync(vtMarkdown, request.Message, isEnglish),
+                CodeSnippet = "int a = 42; int b = a; b = 99; // Value copy keeps a == 42",
+                ModelUsed = "OfflineEngine+RAG",
+                SuggestedFollowUps = new List<string>()
+            };
+        }
+
         if (query.Contains("linq") || query.Contains("deferred execution") || query.Contains("iqueryable"))
         {
             return new AiTutorChatResponse
@@ -101,46 +241,51 @@ public class AiTutorService : IAiTutorService
             };
         }
 
-        if (query.Contains("async") || query.Contains("await") || query.Contains("task") || query.Contains("bất đồng bộ"))
+        if (query.Contains("async") || query.Contains("await") || query.Contains("deadlock") || query.Contains("task") || query.Contains("bất đồng bộ"))
         {
+            var asyncMarkdown = isEnglish
+                ? "### ⚡ Async/Await & Deadlocks in .NET\n\n" +
+                  "Async/Await frees threads while waiting for I/O (DB, HTTP, disk). Deadlocks happen when code **blocks** (`task.Result` / `task.Wait()`) while holding a single-threaded `SynchronizationContext` (UI/legacy ASP.NET) that the awaited continuation needs in order to resume.\n\n" +
+                  "#### 3 Golden Rules\n" +
+                  "1. **Async all the way**: never block with `.Result` or `.Wait()` (causes deadlocks and thread-pool starvation).\n" +
+                  "2. **Return `Task` / `Task<T>`**, avoid `async void` except for UI event handlers.\n" +
+                  "3. **Pass `CancellationToken`** and use `ConfigureAwait(false)` inside reusable libraries.\n\n" +
+                  "```csharp\n" +
+                  "// ❌ Deadlock risk: GetDataAsync().Result;\n" +
+                  "// ✅ Safe non-blocking async call\n" +
+                  "public async Task<TutorialDto?> GetTutorialAsync(int id, CancellationToken ct = default)\n" +
+                  "{\n" +
+                  "    return await _context.Tutorials\n" +
+                  "        .AsNoTracking()\n" +
+                  "        .Where(t => t.Id == id)\n" +
+                  "        .Select(t => new TutorialDto(t.Id, t.Title))\n" +
+                  "        .FirstOrDefaultAsync(ct);\n" +
+                  "}\n" +
+                  "```"
+                : "### ⚡ Async/Await & Nguyên nhân Deadlock trong .NET\n\n" +
+                  "**Async/Await** giải phóng thread khi chờ I/O (DB, HTTP, file). **Deadlock** xảy ra khi code **chặn luồng đồng bộ** bằng `.Result` hoặc `.Wait()` trong khi `SynchronizationContext` (UI hoặc ASP.NET cũ) bị giữ và phần tiếp tục sau `await` lại cần chính context đó để chạy.\n\n" +
+                  "#### 3 Nguyên tắc vàng\n" +
+                  "1. **Async All The Way**: không gọi `.Result` / `.Wait()` để tránh deadlock và ThreadPool starvation.\n" +
+                  "2. **Trả về `Task` / `Task<T>`**, tránh `async void` (trừ UI event handler).\n" +
+                  "3. **Truyền `CancellationToken`** và dùng `ConfigureAwait(false)` trong thư viện dùng chung.\n\n" +
+                  "```csharp\n" +
+                  "// ❌ Dễ deadlock: GetDataAsync().Result;\n" +
+                  "// ✅ Chuẩn non-blocking async\n" +
+                  "public async Task<TutorialDto?> GetTutorialAsync(int id, CancellationToken ct = default)\n" +
+                  "{\n" +
+                  "    return await _context.Tutorials\n" +
+                  "        .AsNoTracking()\n" +
+                  "        .Where(t => t.Id == id)\n" +
+                  "        .Select(t => new TutorialDto(t.Id, t.Title))\n" +
+                  "        .FirstOrDefaultAsync(ct);\n" +
+                  "}\n" +
+                  "```";
+
             return new AiTutorChatResponse
             {
-                ResponseMarkdown = isEnglish
-                    ? "### ⚡ Async/Await and Concurrency in .NET\n\n" +
-                      "Async/Await in C# releases threads while waiting for I/O operations (Database, Web API, File I/O), allowing web servers to handle thousands of concurrent requests.\n\n" +
-                      "#### 3 Golden Rules of Async:\n" +
-                      "1. **Async all the way**: Don't mix sync and async. Never call `.Result` or `.Wait()` on tasks, as this leads to thread-pool starvation and deadlocks.\n" +
-                      "2. **Return `Task` or `Task<T>`, never `async void`** (except for UI event handlers).\n" +
-                      "3. **Use `ValueTask<T>`** for high-throughput paths where the result is often available synchronously.\n\n" +
-                      "```csharp\n" +
-                      "// ✅ Best Practice: Non-blocking asynchronous method\n" +
-                      "public async Task<TutorialDto?> GetTutorialAsync(int id, CancellationToken ct = default)\n" +
-                      "{\n" +
-                      "    return await _context.Tutorials\n" +
-                      "        .AsNoTracking()\n" +
-                      "        .Where(t => t.Id == id)\n" +
-                      "        .Select(t => new TutorialDto(t.Id, t.Title))\n" +
-                      "        .FirstOrDefaultAsync(ct);\n" +
-                      "}\n" +
-                      "```"
-                    : "### ⚡ Lập Trình Bất Đồng Bộ Async / Await trong .NET\n\n" +
-                      "Cơ chế **Async/Await** trong C# giải phóng luồng (thread) xử lý trong thời gian chờ đợi các tác vụ I/O (gọi Database, Web API, đọc file), giúp ASP.NET Core chịu tải hàng nghìn kết nối đồng thời mà không bị nghẽn CPU.\n\n" +
-                      "#### 3 Nguyên Tắc Vàng Cần Nhớ:\n" +
-                      "1. **Async All The Way (Bất đồng bộ xuyên suốt)**: Tuyệt đối không gọi `.Result` hoặc `.Wait()` để ép chạy đồng bộ, vì sẽ dẫn tới deadlock và cạn kiệt ThreadPool.\n" +
-                      "2. **Luôn trả về `Task` hoặc `Task<T>`, không dùng `async void`** (ngoại trừ hàm bắt sự kiện giao diện Button Click).\n" +
-                      "3. **Sử dụng `CancellationToken`** cho các tác vụ tốn thời gian để hỗ trợ hủy request khi client ngắt kết nối.\n\n" +
-                      "```csharp\n" +
-                      "// ✅ Chuẩn Clean Architecture Web API\n" +
-                      "public async Task<TutorialDto?> GetTutorialAsync(int id, CancellationToken cancellationToken = default)\n" +
-                      "{\n" +
-                      "    return await _dbContext.Tutorials\n" +
-                      "        .AsNoTracking()\n" +
-                      "        .Where(t => t.Id == id)\n" +
-                      "        .Select(t => new TutorialDto(t.Id, t.Title))\n" +
-                      "        .FirstOrDefaultAsync(cancellationToken);\n" +
-                      "}\n" +
-                      "```",
+                ResponseMarkdown = await AppendRagCitationsAsync(asyncMarkdown, request.Message, isEnglish),
                 CodeSnippet = "public async Task<List<Item>> GetDataAsync(CancellationToken ct) => await _context.Items.ToListAsync(ct);",
+                ModelUsed = "OfflineEngine+RAG",
                 SuggestedFollowUps = new List<string>()
             };
         }
@@ -203,26 +348,60 @@ public class AiTutorService : IAiTutorService
             };
         }
 
-        // Generic friendly tutor reply
+        // Generic RAG-grounded tutor reply when no specific rule matches
+        var fallbackBase = isEnglish
+            ? "### 🤖 Atus — .NET AI Mentor (Offline RAG)\n\n" +
+              "Hello! I am **Atus**, your interactive .NET 10 & C# 14 AI mentor (combining **A**gent and Tu**tos**). I can help you with:\n\n" +
+              "- 🔍 **Compiler error fixes** (CS0103, CS0029, CS1002, NullReferenceException).\n" +
+              "- 💡 **Core concepts**: `Span<T>` vs `Memory<T>`, `async/await` deadlocks, EF Core N+1, LINQ, DI lifetimes, and `record`/`struct`.\n" +
+              "- ⚡ **Code review & optimization** following .NET 10 best practices.\n\n" +
+              "Feel free to ask a specific question or paste your C# snippet below!"
+            : "### 🤖 Atus — Trợ Lý AI Gia Sư .NET (Offline RAG)\n\n" +
+              "Chào bạn! Tôi là **Atus**, Trợ lý AI chuyên sâu về **C# 14 & .NET 10** (tên kết hợp từ **A**gent và Tu**tos**). Tôi có thể hỗ trợ bạn:\n\n" +
+              "- 🔍 **Giải thích & sửa lỗi biên dịch** (CS0103, CS0029, CS1002, NullReferenceException).\n" +
+              "- 💡 **Chuyên đề trọng tâm**: `Span<T>` vs `Memory<T>`, `async/await` deadlock, EF Core N+1, LINQ, DI lifetimes, `record`/`struct`.\n" +
+              "- ⚡ **Review & tối ưu mã nguồn** theo chuẩn Modern C#.\n\n" +
+              "Bạn hãy đặt câu hỏi cụ thể hoặc dán đoạn mã C# bên dưới nhé!";
+
         return new AiTutorChatResponse
         {
-            ResponseMarkdown = isEnglish
-                ? $"### 🤖 Atus — .NET AI Mentor\n\n" +
-                  $"Hello! I am **Atus**, your interactive .NET 10 & C# 14 AI mentor (combining **A**gent and Tu**tos**). I can help you with:\n\n" +
-                  $"- 🔍 **Explaining compiler errors** like CS0103, CS0029, CS1002 with instant fixes.\n" +
-                  $"- 💡 **Coding challenges hints** and algorithmic approaches.\n" +
-                  $"- ⚡ **Code review & optimization** based on .NET 10 best practices.\n" +
-                  $"- 📚 **In-depth concepts** across ASP.NET Core, EF Core, LINQ, and Clean Architecture.\n\n" +
-                  $"Feel free to ask a question or paste your code snippet below!"
-                : $"### 🤖 Atus — Trợ Lý AI Gia Sư .NET\n\n" +
-                  $"Chào bạn! Tôi là **Atus**, Trợ lý AI chuyên sâu về hệ sinh thái **C# 14 & .NET 10** của NET-Tutos (tên tôi kết hợp từ **A**gent và hậu tố Tu**tos**). Tôi có thể hỗ trợ bạn:\n\n" +
-                  $"- 🔍 **Phân tích và sửa lỗi biên dịch**: Chỉ rõ nguyên nhân và cách khắc phục các lỗi như CS0103, CS0029, NullReferenceException.\n" +
-                  $"- 💡 **Gợi ý giải bài tập**: Cung cấp ý tưởng giải thuật toán theo từng cấp độ mà không làm mất tính tự học.\n" +
-                  $"- ⚡ **Tối ưu hóa mã nguồn (Code Review)**: Nâng cấp code theo chuẩn Clean Code và cú pháp Modern C#.\n" +
-                  $"- 📚 **Giải đáp kiến trúc**: Phân tích chuyên sâu về ASP.NET Core, EF Core, Dependency Injection, LINQ và Async/Await.\n\n" +
-                  $"Bạn hãy đặt câu hỏi hoặc dán đoạn mã nguồn cần hỗ trợ bên dưới nhé!",
+            ResponseMarkdown = await AppendRagCitationsAsync(fallbackBase, request.Message, isEnglish),
+            ModelUsed = _semanticSearch != null ? "OfflineEngine+RAG" : "OfflineEngine",
             SuggestedFollowUps = new List<string>()
         };
+    }
+
+    private async Task<string> AppendRagCitationsAsync(string markdown, string? query, bool isEnglish)
+    {
+        if (_semanticSearch == null || string.IsNullOrWhiteSpace(query))
+        {
+            return markdown;
+        }
+
+        try
+        {
+            var response = await _semanticSearch.SearchAsync(query, isEnglish, 3);
+            if (response?.Hits == null || response.Hits.Count == 0)
+            {
+                return markdown;
+            }
+
+            var sb = new System.Text.StringBuilder(markdown);
+            sb.AppendLine();
+            sb.AppendLine();
+            sb.AppendLine(isEnglish ? "#### 📚 Related Lessons" : "#### 📚 Bài học liên quan");
+            foreach (var hit in response.Hits)
+            {
+                var summary = string.IsNullOrWhiteSpace(hit.Summary) ? string.Empty : $" — {hit.Summary}";
+                sb.AppendLine($"- **{hit.Title}**{summary}");
+            }
+            return sb.ToString().TrimEnd();
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogDebug(ex, "Offline RAG lookup skipped.");
+            return markdown;
+        }
     }
 
     public async Task<AiExplainErrorResponse> ExplainErrorAsync(AiExplainErrorRequest request, bool isEnglish)

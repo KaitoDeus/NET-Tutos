@@ -320,6 +320,124 @@ public class MobileTutorialsController : ControllerBase
         });
     }
 
+    [HttpPost("tutorials/{tutorialId:int}/quiz/submit")]
+    public async Task<IActionResult> SubmitTutorialQuiz(int tutorialId, [FromBody] MobileQuizSubmitRequest? request)
+    {
+        var isEn = IsEnglishRequest();
+        var userId = GetCurrentUserId();
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized(new MobileQuizSubmitResponse
+            {
+                IsSuccess = false,
+                Message = isEn
+                    ? "Please sign in to submit quiz answers and earn XP."
+                    : "Vui lòng đăng nhập để nộp bài quiz và nhận XP."
+            });
+        }
+
+        var tutorial = await _context.Tutorials
+            .Include(t => t.QuizQuestions)
+            .FirstOrDefaultAsync(t => t.Id == tutorialId);
+
+        if (tutorial == null)
+        {
+            return NotFound(new MobileQuizSubmitResponse
+            {
+                IsSuccess = false,
+                Message = isEn ? "Tutorial not found." : "Không tìm thấy bài học."
+            });
+        }
+
+        if (tutorial.QuizQuestions.Count == 0)
+        {
+            return BadRequest(new MobileQuizSubmitResponse
+            {
+                IsSuccess = false,
+                Message = isEn ? "This lesson has no quiz questions." : "Bài học này chưa có câu hỏi quiz."
+            });
+        }
+
+        var submittedMap = (request?.Answers ?? new List<MobileQuizAnswerItem>())
+            .Where(a => a.QuestionId > 0)
+            .GroupBy(a => a.QuestionId)
+            .ToDictionary(g => g.Key, g => (g.Last().SelectedOption ?? string.Empty).Trim().ToUpperInvariant());
+
+        int score = 0;
+        var results = new List<MobileQuizQuestionResultDto>();
+        foreach (var q in tutorial.QuizQuestions.OrderBy(x => x.Id))
+        {
+            var selected = submittedMap.TryGetValue(q.Id, out var val) ? val : string.Empty;
+            var expected = (q.CorrectOption ?? string.Empty).Trim().ToUpperInvariant();
+            var isCorrect = !string.IsNullOrEmpty(selected) && string.Equals(selected, expected, StringComparison.OrdinalIgnoreCase);
+            if (isCorrect) score++;
+
+            results.Add(new MobileQuizQuestionResultDto
+            {
+                QuestionId = q.Id,
+                IsCorrect = isCorrect,
+                SelectedOption = selected,
+                CorrectOption = expected,
+                Explanation = q.GetExplanation(isEn)
+            });
+        }
+
+        int total = results.Count;
+        double scorePct = total > 0 ? Math.Round(score * 100.0 / total, 1) : 0;
+        bool isPassed = scorePct >= 60.0;
+
+        string attemptKey = $"MobileQuiz:{tutorial.Id}";
+        bool alreadyRewarded = await _context.QuizAttempts
+            .AnyAsync(a => a.UserId == userId && a.ExamTitle == attemptKey && a.IsPassed);
+
+        int xpEarned = 0;
+        var user = await _userManager.FindByIdAsync(userId);
+        if (isPassed && !alreadyRewarded && user != null)
+        {
+            xpEarned = 10;
+            user.ExperiencePoints += xpEarned;
+            await _userManager.UpdateAsync(user);
+            await _streakService.RecordLearningActivityStreakAsync(userId);
+        }
+
+        _context.QuizAttempts.Add(new QuizAttempt
+        {
+            UserId = userId,
+            CategoryId = tutorial.CategoryId,
+            ExamTitle = attemptKey,
+            TotalQuestions = total,
+            CorrectAnswers = score,
+            ScorePercentage = scorePct,
+            IsPassed = isPassed,
+            DurationSeconds = 0,
+            StartedAt = DateTime.UtcNow,
+            CompletedAt = DateTime.UtcNow
+        });
+        await _context.SaveChangesAsync();
+
+        var refreshedUser = await _userManager.FindByIdAsync(userId);
+        string message = isPassed
+            ? (xpEarned > 0
+                ? (isEn ? $"Passed {score}/{total} ({scorePct:0.#}%) — +{xpEarned} XP awarded!" : $"Đạt {score}/{total} ({scorePct:0.#}%) — đã cộng +{xpEarned} XP!")
+                : (isEn ? $"Passed {score}/{total} ({scorePct:0.#}%). XP was already claimed earlier." : $"Đạt {score}/{total} ({scorePct:0.#}%). XP quiz đã được nhận trước đó."))
+            : (isEn ? $"Scored {score}/{total} ({scorePct:0.#}%). Reach 60% to earn +10 XP." : $"Đạt {score}/{total} ({scorePct:0.#}%). Cần đạt 60% để nhận +10 XP.");
+
+        return Ok(new MobileQuizSubmitResponse
+        {
+            IsSuccess = true,
+            Message = message,
+            Score = score,
+            TotalQuestions = total,
+            ScorePercentage = scorePct,
+            IsPassed = isPassed,
+            AlreadyRewarded = alreadyRewarded,
+            XpEarned = xpEarned,
+            TotalXp = refreshedUser?.ExperiencePoints ?? user?.ExperiencePoints ?? 0,
+            StreakDays = refreshedUser?.CurrentStreak ?? user?.CurrentStreak ?? 0,
+            Results = results
+        });
+    }
+
     [HttpGet("roadmap")]
     public async Task<IActionResult> GetRoadmap()
     {

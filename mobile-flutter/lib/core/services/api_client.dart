@@ -41,6 +41,7 @@ class NetTutosApiClient {
 
   OfflineTutorialStore? _tutorialStoreVi;
   OfflineTutorialStore? _tutorialStoreEn;
+  OfflineTutorialStore? _sqlStore;
   OfflineFlashcardStore? _flashcardStore;
   TtsCacheService? _ttsCache;
 
@@ -89,6 +90,13 @@ class NetTutosApiClient {
     }
     return _tutorialStoreVi ??=
         OfflineTutorialStore(Directory('${appDir.path}${Platform.pathSeparator}offline_tutorials'));
+  }
+
+  Future<OfflineTutorialStore> _getSqlStore() async {
+    if (_sqlStore != null) return _sqlStore!;
+    final appDir = await _resolveAppDir();
+    return _sqlStore =
+        OfflineTutorialStore(Directory('${appDir.path}${Platform.pathSeparator}offline_sql'));
   }
 
   Future<OfflineFlashcardStore> getFlashcardStore() async {
@@ -321,6 +329,38 @@ class NetTutosApiClient {
       return parsed;
     } catch (e) {
       return CompleteLessonResult(isSuccess: false, message: e.toString());
+    }
+  }
+
+  Future<QuizSubmitResult> submitTutorialQuiz(int tutorialId, Map<int, String> answers) async {
+    if (!isAuthenticated) {
+      return QuizSubmitResult(
+        isSuccess: false,
+        message: language == 'en'
+            ? 'Sign in to submit quizzes and earn +10 XP.'
+            : 'Đăng nhập để nộp quiz lên máy chủ và nhận +10 XP.',
+      );
+    }
+    try {
+      final uri = MobileEndpointResolver.buildApiUri(baseUrl, 'tutorials/$tutorialId/quiz/submit');
+      final res = await _client
+          .post(
+            uri,
+            headers: _headers(json: true),
+            body: jsonEncode({
+              'answers': answers.entries
+                  .map((e) => {'questionId': e.key, 'selectedOption': e.value})
+                  .toList(),
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
+      final parsed = QuizSubmitResult.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+      if (parsed.isSuccess && currentUser != null) {
+        currentUser = currentUser!.copyWith(totalXp: parsed.totalXp, streakDays: parsed.streakDays);
+      }
+      return parsed;
+    } catch (e) {
+      return QuizSubmitResult(isSuccess: false, message: e.toString());
     }
   }
 
@@ -563,31 +603,53 @@ class NetTutosApiClient {
   }
 
   Future<List<SqlTableSchemaItem>> getSqlSchema() async {
+    lastCallUsedCache = false;
+    lastErrorMessage = null;
+    final store = await _getSqlStore();
     try {
       final uri = MobileEndpointResolver.buildRootUri(baseUrl, 'api/sql/schema');
       final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 12));
-      if (res.statusCode < 200 || res.statusCode >= 300) return [];
-      return (jsonDecode(res.body) as List<dynamic>)
-          .whereType<Map<String, dynamic>>()
-          .map(SqlTableSchemaItem.fromJson)
-          .toList();
-    } catch (_) {
-      return [];
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        final items = (jsonDecode(res.body) as List<dynamic>)
+            .whereType<Map<String, dynamic>>()
+            .map(SqlTableSchemaItem.fromJson)
+            .toList();
+        await store.saveSqlSchema(items);
+        return items;
+      }
+      lastErrorMessage = 'HTTP ${res.statusCode}';
+    } catch (e) {
+      lastErrorMessage = e.toString();
     }
+
+    final cached = await store.loadSqlSchema();
+    if (cached.isNotEmpty) lastCallUsedCache = true;
+    return cached;
   }
 
   Future<List<SqlChallengeItem>> getSqlChallenges() async {
+    lastCallUsedCache = false;
+    lastErrorMessage = null;
+    final store = await _getSqlStore();
     try {
       final uri = MobileEndpointResolver.buildRootUri(baseUrl, 'api/sql/challenges');
       final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 12));
-      if (res.statusCode < 200 || res.statusCode >= 300) return [];
-      return (jsonDecode(res.body) as List<dynamic>)
-          .whereType<Map<String, dynamic>>()
-          .map(SqlChallengeItem.fromJson)
-          .toList();
-    } catch (_) {
-      return [];
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        final items = (jsonDecode(res.body) as List<dynamic>)
+            .whereType<Map<String, dynamic>>()
+            .map(SqlChallengeItem.fromJson)
+            .toList();
+        await store.saveSqlChallenges(items);
+        return items;
+      }
+      lastErrorMessage = 'HTTP ${res.statusCode}';
+    } catch (e) {
+      lastErrorMessage = e.toString();
     }
+
+    final cached = await store.loadSqlChallenges();
+    if (cached.isNotEmpty) lastCallUsedCache = true;
+    return cached;
   }
 
   Future<SqlExecutionResult> executeSql(String query, {int? challengeId}) async {

@@ -111,6 +111,41 @@ public class MobileCompleteTutorialResponse
     public int TotalXp { get; set; }
     public int StreakDays { get; set; }
 }
+
+public class MobileQuizAnswerItem
+{
+    public int QuestionId { get; set; }
+    public string SelectedOption { get; set; } = string.Empty;
+}
+
+public class MobileQuizSubmitRequest
+{
+    public List<MobileQuizAnswerItem> Answers { get; set; } = new();
+}
+
+public class MobileQuizQuestionResultDto
+{
+    public int QuestionId { get; set; }
+    public bool IsCorrect { get; set; }
+    public string SelectedOption { get; set; } = string.Empty;
+    public string CorrectOption { get; set; } = string.Empty;
+    public string Explanation { get; set; } = string.Empty;
+}
+
+public class MobileQuizSubmitResponse
+{
+    public bool IsSuccess { get; set; }
+    public string Message { get; set; } = string.Empty;
+    public int Score { get; set; }
+    public int TotalQuestions { get; set; }
+    public double ScorePercentage { get; set; }
+    public bool IsPassed { get; set; }
+    public bool AlreadyRewarded { get; set; }
+    public int XpEarned { get; set; }
+    public int TotalXp { get; set; }
+    public int StreakDays { get; set; }
+    public List<MobileQuizQuestionResultDto> Results { get; set; } = new();
+}
 #endregion
 
 #region Curriculum & Roadmap DTOs

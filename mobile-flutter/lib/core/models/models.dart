@@ -777,6 +777,11 @@ class SqlTableSchemaItem {
         tableName: '${json['tableName'] ?? ''}',
         columns: (json['columns'] as List<dynamic>? ?? []).map((e) => '$e').toList(),
       );
+
+  Map<String, dynamic> toJson() => {
+        'tableName': tableName,
+        'columns': columns,
+      };
 }
 
 class SqlChallengeItem {
@@ -820,6 +825,19 @@ class SqlChallengeItem {
         hintEn: '${json['hintEn'] ?? ''}',
         starterQuery: '${json['starterQuery'] ?? ''}',
       );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'slug': slug,
+        'titleVi': titleVi,
+        'titleEn': titleEn,
+        'difficulty': difficulty,
+        'promptVi': promptVi,
+        'promptEn': promptEn,
+        'hintVi': hintVi,
+        'hintEn': hintEn,
+        'starterQuery': starterQuery,
+      };
 }
 
 class SqlExecutionResult {
@@ -858,6 +876,75 @@ class SqlExecutionResult {
         executionTimeMs: _asInt(json['executionTimeMs']),
         challengePassed: json['challengePassed'] is bool ? json['challengePassed'] as bool : null,
         challengeMessage: json['challengeMessage']?.toString(),
+      );
+}
+
+class QuizQuestionResultItem {
+  const QuizQuestionResultItem({
+    required this.questionId,
+    required this.isCorrect,
+    required this.selectedOption,
+    required this.correctOption,
+    this.explanation = '',
+  });
+
+  final int questionId;
+  final bool isCorrect;
+  final String selectedOption;
+  final String correctOption;
+  final String explanation;
+
+  factory QuizQuestionResultItem.fromJson(Map<String, dynamic> json) => QuizQuestionResultItem(
+        questionId: _asInt(json['questionId']),
+        isCorrect: json['isCorrect'] == true,
+        selectedOption: '${json['selectedOption'] ?? ''}',
+        correctOption: '${json['correctOption'] ?? ''}',
+        explanation: '${json['explanation'] ?? ''}',
+      );
+}
+
+class QuizSubmitResult {
+  const QuizSubmitResult({
+    required this.isSuccess,
+    this.message = '',
+    this.score = 0,
+    this.totalQuestions = 0,
+    this.scorePercentage = 0,
+    this.isPassed = false,
+    this.alreadyRewarded = false,
+    this.xpEarned = 0,
+    this.totalXp = 0,
+    this.streakDays = 0,
+    this.results = const [],
+  });
+
+  final bool isSuccess;
+  final String message;
+  final int score;
+  final int totalQuestions;
+  final double scorePercentage;
+  final bool isPassed;
+  final bool alreadyRewarded;
+  final int xpEarned;
+  final int totalXp;
+  final int streakDays;
+  final List<QuizQuestionResultItem> results;
+
+  factory QuizSubmitResult.fromJson(Map<String, dynamic> json) => QuizSubmitResult(
+        isSuccess: json['isSuccess'] == true,
+        message: '${json['message'] ?? ''}',
+        score: _asInt(json['score']),
+        totalQuestions: _asInt(json['totalQuestions']),
+        scorePercentage: (json['scorePercentage'] is num) ? (json['scorePercentage'] as num).toDouble() : 0,
+        isPassed: json['isPassed'] == true,
+        alreadyRewarded: json['alreadyRewarded'] == true,
+        xpEarned: _asInt(json['xpEarned']),
+        totalXp: _asInt(json['totalXp']),
+        streakDays: _asInt(json['streakDays']),
+        results: (json['results'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(QuizQuestionResultItem.fromJson)
+            .toList(),
       );
 }
 

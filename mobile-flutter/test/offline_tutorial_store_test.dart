@@ -129,4 +129,32 @@ void main() {
     await roadmapFile.writeAsString('{invalid');
     expect(await enStore.loadRoadmap(), isEmpty);
   });
+
+  test('persists SQL schema and challenges atomically and recovers from corrupt JSON', () async {
+    await viStore.saveSqlSchema([
+      const SqlTableSchemaItem(tableName: 'Students', columns: ['Id', 'FullName', 'XpPoints']),
+    ]);
+    await viStore.saveSqlChallenges([
+      const SqlChallengeItem(
+        id: 1,
+        slug: 'top-3-students',
+        titleVi: 'Top 3 học viên',
+        titleEn: 'Top 3 Students',
+        difficulty: 'Beginner',
+        promptVi: 'Truy vấn 3 học viên',
+        promptEn: 'Query top 3 students',
+        hintVi: 'LIMIT 3',
+        hintEn: 'LIMIT 3',
+        starterQuery: 'SELECT * FROM Students LIMIT 3;',
+      ),
+    ]);
+
+    expect((await viStore.loadSqlSchema()).single.tableName, 'Students');
+    expect((await viStore.loadSqlChallenges()).single.titleEn, 'Top 3 Students');
+
+    final challengesFile =
+        File('${tempDir.path}${Platform.pathSeparator}vi${Platform.pathSeparator}sql_challenges.json');
+    await challengesFile.writeAsString('not-json');
+    expect(await viStore.loadSqlChallenges(), isEmpty);
+  });
 }

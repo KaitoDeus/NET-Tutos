@@ -39,6 +39,8 @@ class _TutorialDetailScreenState extends ConsumerState<TutorialDetailScreen> {
 
   final Map<int, String> _selectedOptions = {};
   final Set<int> _checkedQuestions = {};
+  bool _submittingQuiz = false;
+  QuizSubmitResult? _quizSubmitResult;
 
   @override
   void initState() {
@@ -114,6 +116,51 @@ class _TutorialDetailScreenState extends ConsumerState<TutorialDetailScreen> {
         _feedbackIsError = true;
         _feedbackNeedsLogin = !api.isAuthenticated;
       });
+    }
+  }
+
+  Future<void> _submitQuizToServer() async {
+    final detail = _detail;
+    if (detail == null || detail.quizzes.isEmpty || _submittingQuiz) return;
+
+    final api = ref.read(apiClientProvider);
+    final s = ref.read(stringsProvider);
+
+    setState(() {
+      _submittingQuiz = true;
+      _quizSubmitResult = null;
+    });
+
+    final result = await api.submitTutorialQuiz(detail.id, _selectedOptions);
+    if (!mounted) return;
+
+    if (result.isSuccess) {
+      ref.read(authProvider.notifier).syncUserStats(
+            totalXp: result.totalXp,
+            streakDays: result.streakDays,
+          );
+      setState(() {
+        _submittingQuiz = false;
+        _quizSubmitResult = result;
+        for (final q in detail.quizzes) {
+          _checkedQuestions.add(q.id);
+        }
+      });
+    } else {
+      setState(() {
+        _submittingQuiz = false;
+        _quizSubmitResult = result;
+      });
+      if (!api.isAuthenticated) {
+        setState(() {
+          _feedbackMessage = s.t(
+            'Đăng nhập để nộp quiz lên máy chủ và nhận +10 XP.',
+            'Sign in to submit quizzes and earn +10 XP.',
+          );
+          _feedbackIsError = true;
+          _feedbackNeedsLogin = true;
+        });
+      }
     }
   }
 
@@ -550,6 +597,59 @@ class _TutorialDetailScreenState extends ConsumerState<TutorialDetailScreen> {
                   },
                 ),
                 if (i < detail.quizzes.length - 1) const SizedBox(height: 12),
+              ],
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: (_submittingQuiz || _selectedOptions.isEmpty) ? null : _submitQuizToServer,
+                  icon: _submittingQuiz
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : const Icon(Icons.cloud_upload_outlined, size: 18),
+                  label: Text(
+                    s.t('Nộp Quiz đồng bộ XP (+10 XP)', 'Submit Quiz & Sync XP (+10 XP)'),
+                  ),
+                ),
+              ),
+              if (_quizSubmitResult != null) ...[
+                const SizedBox(height: 10),
+                DevCard(
+                  color: (_quizSubmitResult!.isSuccess && _quizSubmitResult!.isPassed)
+                      ? (context.isDark ? _successTintDark : _successTintLight)
+                      : (context.isDark ? _dangerTintDark : _dangerTintLight),
+                  borderColor: (_quizSubmitResult!.isSuccess && _quizSubmitResult!.isPassed)
+                      ? AppTokens.success
+                      : AppTokens.warning,
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      Icon(
+                        (_quizSubmitResult!.isSuccess && _quizSubmitResult!.isPassed)
+                            ? Icons.verified_rounded
+                            : Icons.info_outline_rounded,
+                        size: 18,
+                        color: (_quizSubmitResult!.isSuccess && _quizSubmitResult!.isPassed)
+                            ? AppTokens.success
+                            : AppTokens.warning,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _quizSubmitResult!.message,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: context.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ],
             if (detail.previousTutorial != null || detail.nextTutorial != null) ...[
