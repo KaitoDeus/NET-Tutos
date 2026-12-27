@@ -113,4 +113,39 @@ class AppStrings {
         'Không thể tải dữ liệu từ máy chủ API. Hãy kiểm tra URL trong Cài đặt rồi thử lại.',
         'Could not load data from the API server. Check the server URL in Settings and retry.',
       );
+
+  // Badges catalog localization (keyed by backend BadgeCode)
+  String badgeTitle(String code, String fallback) {
+    final key = code.trim().toUpperCase();
+    return switch (key) {
+      'NEWBIE' => t('Tân binh .NET', '.NET Newbie'),
+      'SCHOLAR' => t('Học giả chăm chỉ', 'Diligent Scholar'),
+      'CODER' => t('Thợ săn thuật toán', 'Algorithm Hunter'),
+      'ALGO_MASTER' => t('Cao thủ thuật toán', 'Algorithm Master'),
+      'CERTIFIED' => t('Bậc thầy chứng chỉ', 'Certified Developer'),
+      'COMMUNITY_HERO' => t('Người truyền lửa', 'Community Hero'),
+      'STREAK_3' => t('Ngọn lửa bền bỉ', '3-Day Streak'),
+      'STREAK_7' => t('Chiến binh kỷ luật', '7-Day Streak'),
+      'STREAK_30' => t('Huyền thoại bất bại', '30-Day Streak'),
+      'ARCHITECT' => t('Kiến trúc sư .NET', '.NET Architect'),
+      _ => fallback.isNotEmpty ? fallback : code,
+    };
+  }
+
+  String badgeCondition(String code, String fallback) {
+    final key = code.trim().toUpperCase();
+    return switch (key) {
+      'NEWBIE' => t('Hoàn thành 1 bài học', 'Complete 1 lesson'),
+      'SCHOLAR' => t('Hoàn thành 5 bài học', 'Complete 5 lessons'),
+      'CODER' => t('Vượt qua 1 thử thách C#', 'Pass 1 coding challenge'),
+      'ALGO_MASTER' => t('Vượt qua 3 thử thách C#', 'Pass 3 coding challenges'),
+      'CERTIFIED' => t('Đạt 1 chứng chỉ', 'Earn 1 certificate'),
+      'COMMUNITY_HERO' => t('3 bình luận hoặc 1 giải pháp đúng', '3 comments or 1 best answer'),
+      'STREAK_3' => t('Duy trì chuỗi 3 ngày', 'Reach a 3-day streak'),
+      'STREAK_7' => t('Duy trì chuỗi 7 ngày', 'Reach a 7-day streak'),
+      'STREAK_30' => t('Duy trì chuỗi 30 ngày', 'Reach a 30-day streak'),
+      'ARCHITECT' => t('Được duyệt 1 đồ án Capstone', 'Get 1 capstone approved'),
+      _ => fallback,
+    };
+  }
 }

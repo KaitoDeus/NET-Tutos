@@ -201,42 +201,330 @@ public class AiTutorService : IAiTutorService
             };
         }
 
-        if (query.Contains("linq") || query.Contains("deferred execution") || query.Contains("iqueryable"))
+        if (query.Contains("middleware") || query.Contains("useauthentication") || query.Contains("useauthorization") || query.Contains("userouting"))
         {
+            var mwMarkdown = isEnglish
+                ? "### 🔁 ASP.NET Core Middleware Pipeline Order\n\n" +
+                  "Requests flow top-to-bottom through registered middleware and responses unwind bottom-to-top, so ordering directly controls security and performance.\n\n" +
+                  "#### Recommended Order (`Program.cs`)\n" +
+                  "1. `UseExceptionHandler` / `UseHsts` (outermost error & TLS guard)\n" +
+                  "2. `UseStaticFiles` / `UseRouting`\n" +
+                  "3. `UseCors` → `UseRateLimiter`\n" +
+                  "4. `UseAuthentication` **before** `UseAuthorization` (populates `HttpContext.User` before policy checks)\n" +
+                  "5. `MapControllers` / `MapGet` endpoints\n\n" +
+                  "```csharp\n" +
+                  "app.UseExceptionHandler(\"/error\");\n" +
+                  "app.UseRouting();\n" +
+                  "app.UseCors(\"default\");\n" +
+                  "app.UseAuthentication();\n" +
+                  "app.UseAuthorization();\n" +
+                  "app.MapControllers();\n" +
+                  "```"
+                : "### 🔁 Thứ tự Pipeline Middleware trong ASP.NET Core\n\n" +
+                  "Request đi từ trên xuống dưới qua từng middleware và response quay ngược lại từ dưới lên, nên sai thứ tự sẽ gây lỗi bảo mật hoặc hiệu năng.\n\n" +
+                  "#### Thứ tự chuẩn trong `Program.cs`\n" +
+                  "1. `UseExceptionHandler` / `UseHsts` (bắt lỗi toàn cục & ép HTTPS)\n" +
+                  "2. `UseStaticFiles` / `UseRouting`\n" +
+                  "3. `UseCors` → `UseRateLimiter`\n" +
+                  "4. `UseAuthentication` **trước** `UseAuthorization` (gắn `HttpContext.User` trước khi xét quyền)\n" +
+                  "5. `MapControllers` / Minimal API endpoints\n\n" +
+                  "```csharp\n" +
+                  "app.UseExceptionHandler(\"/error\");\n" +
+                  "app.UseRouting();\n" +
+                  "app.UseCors(\"default\");\n" +
+                  "app.UseAuthentication();\n" +
+                  "app.UseAuthorization();\n" +
+                  "app.MapControllers();\n" +
+                  "```";
+
             return new AiTutorChatResponse
             {
-                ResponseMarkdown = isEnglish
-                    ? "### 🚀 Understanding LINQ in C#\n\n" +
-                      "**LINQ (Language Integrated Query)** is a powerful query engine in .NET that provides type-safe queries over collections, databases (EF Core), XML, and more.\n\n" +
-                      "#### 1. Deferred vs Immediate Execution\n" +
-                      "- **Deferred Execution**: Methods like `.Where()`, `.Select()`, `.Take()` return an `IEnumerable<T>` that is **only executed when enumerated** (e.g. `foreach` or `.ToList()`).\n" +
-                      "- **Immediate Execution**: Methods like `.ToList()`, `.ToArray()`, `.Count()`, `.First()` execute immediately and materialize the results.\n\n" +
-                      "#### 2. Best Practice Example\n" +
-                      "```csharp\n" +
-                      "// ✅ Good: Filter early before materializing\n" +
-                      "var topLearners = users\n" +
-                      "    .Where(u => u.ExperiencePoints > 500)\n" +
-                      "    .OrderByDescending(u => u.ExperiencePoints)\n" +
-                      "    .Take(10)\n" +
-                      "    .ToList();\n" +
-                      "```\n\n" +
-                      "💡 **Pro Tip**: In Entity Framework Core, keep queries as `IQueryable<T>` until the final step to let SQL Server perform the filtering, avoiding transferring unnecessary rows over the network."
-                    : "### 🚀 Làm chủ LINQ trong C#\n\n" +
-                      "**LINQ (Language Integrated Query)** là công cụ truy vấn mạnh mẽ trong .NET, mang lại cú pháp nhất quán, kiểm tra kiểu tĩnh (type-safe) khi thao tác với Collections, Entity Framework Core, v.v.\n\n" +
-                      "#### 1. Deferred Execution (Thực thi trì hoãn) vs Immediate Execution (Thực thi ngay)\n" +
-                      "- **Deferred Execution**: Các phương thức như `.Where()`, `.Select()`, `.OrderBy()` không chạy ngay lập tức. Chúng chỉ thực thi khi bạn bắt đầu duyệt qua dữ liệu (như vòng lặp `foreach` hoặc gọi `.ToList()`).\n" +
-                      "- **Immediate Execution**: Các phương thức gom nhóm hoặc tổng hợp như `.ToList()`, `.Count()`, `.FirstOrDefault()`, `.Sum()` sẽ thực thi truy vấn ngay tại thời điểm gọi.\n\n" +
-                      "#### 2. Ví dụ chuẩn Modern C#\n" +
-                      "```csharp\n" +
-                      "// ✅ Lọc và sắp xếp tối ưu\n" +
-                      "var topStudents = students\n" +
-                      "    .Where(s => s.ExperiencePoints >= 300)\n" +
-                      "    .OrderByDescending(s => s.CurrentStreak)\n" +
-                      "    .Take(5)\n" +
-                      "    .ToList();\n" +
-                      "```\n\n" +
-                      "💡 **Mẹo của Tech Lead**: Với Entity Framework Core, hãy giữ kiểu `IQueryable<T>` cho đến bước cuối cùng trước khi gọi `.ToListAsync()`, giúp câu lệnh được dịch sang mã SQL tối ưu và chạy trực tiếp trên máy chủ Database.",
+                ResponseMarkdown = await AppendRagCitationsAsync(mwMarkdown, request.Message, isEnglish),
+                CodeSnippet = "app.UseRouting();\napp.UseAuthentication();\napp.UseAuthorization();\napp.MapControllers();",
+                ModelUsed = _semanticSearch != null ? "OfflineEngine+RAG" : "OfflineEngine",
+                SuggestedFollowUps = new List<string>()
+            };
+        }
+
+        if (query.Contains("channel") || query.Contains("boundedchannel") || query.Contains("createbounded") || query.Contains("producer-consumer"))
+        {
+            var chMarkdown = isEnglish
+                ? "### 🚰 `System.Threading.Channels` & Backpressure\n\n" +
+                  "`Channel<T>` is the modern, allocation-friendly async producer-consumer queue replacing `BlockingCollection<T>` in .NET.\n\n" +
+                  "- **Unbounded** (`CreateUnbounded<T>()`): fast, but memory grows endlessly if producers outpace consumers.\n" +
+                  "- **Bounded** (`CreateBounded<T>(options)`): applies **backpressure** via `FullMode` (`Wait`, `DropOldest`, `DropWrite`, `DropNewest`).\n" +
+                  "- Always call `Writer.Complete()` when shutting down so `await foreach` consumers exit cleanly.\n\n" +
+                  "```csharp\n" +
+                  "var channel = Channel.CreateBounded<string>(new BoundedChannelOptions(100)\n" +
+                  "{\n" +
+                  "    FullMode = BoundedChannelFullMode.Wait\n" +
+                  "});\n\n" +
+                  "await channel.Writer.WriteAsync(\"job-1\", ct);\n" +
+                  "await foreach (var job in channel.Reader.ReadAllAsync(ct))\n" +
+                  "    Console.WriteLine(job);\n" +
+                  "```"
+                : "### 🚰 `System.Threading.Channels` & Backpressure trong .NET\n\n" +
+                  "`Channel<T>` là hàng đợi producer-consumer bất đồng bộ hiện đại, nhẹ hơn `BlockingCollection<T>`.\n\n" +
+                  "- **Unbounded** (`CreateUnbounded<T>()`): nhanh nhưng dễ tràn RAM nếu producer ghi nhanh hơn consumer.\n" +
+                  "- **Bounded** (`CreateBounded<T>(options)`): áp dụng **backpressure** qua `FullMode` (`Wait`, `DropOldest`, `DropWrite`, `DropNewest`).\n" +
+                  "- Luôn gọi `Writer.Complete()` khi dừng để consumer `await foreach` kết thúc an toàn.\n\n" +
+                  "```csharp\n" +
+                  "var channel = Channel.CreateBounded<string>(new BoundedChannelOptions(100)\n" +
+                  "{\n" +
+                  "    FullMode = BoundedChannelFullMode.Wait\n" +
+                  "});\n\n" +
+                  "await channel.Writer.WriteAsync(\"job-1\", ct);\n" +
+                  "await foreach (var job in channel.Reader.ReadAllAsync(ct))\n" +
+                  "    Console.WriteLine(job);\n" +
+                  "```";
+
+            return new AiTutorChatResponse
+            {
+                ResponseMarkdown = await AppendRagCitationsAsync(chMarkdown, request.Message, isEnglish),
+                CodeSnippet = "var ch = Channel.CreateBounded<string>(new BoundedChannelOptions(100) { FullMode = BoundedChannelFullMode.Wait });",
+                ModelUsed = _semanticSearch != null ? "OfflineEngine+RAG" : "OfflineEngine",
+                SuggestedFollowUps = new List<string>()
+            };
+        }
+
+        if (query.Contains("outbox") || query.Contains("idempoten") || query.Contains("at-least-once") || query.Contains("exactly-once"))
+        {
+            var outboxMarkdown = isEnglish
+                ? "### 📬 Transactional Outbox Pattern & Idempotency\n\n" +
+                  "Writing to PostgreSQL and publishing to RabbitMQ/Kafka are two separate systems (dual-write problem). If the broker fails after `SaveChangesAsync()`, events vanish.\n\n" +
+                  "#### How Outbox + Idempotency Fix It\n" +
+                  "1. **Outbox**: Save domain entities **and** the outgoing `OutboxMessage` row inside **one database transaction**.\n" +
+                  "2. **Relay Worker**: Poll pending rows and publish to RabbitMQ/Kafka with retries (**at-least-once delivery**).\n" +
+                  "3. **Idempotent Consumer**: Track processed `MessageId` / unique receipt key (e.g., `FlashcardReviewReceipt`) so duplicate deliveries never double-award XP or charge twice.\n\n" +
+                  "```csharp\n" +
+                  "await using var tx = await db.Database.BeginTransactionAsync(ct);\n" +
+                  "db.Orders.Add(order);\n" +
+                  "db.OutboxMessages.Add(OutboxMessage.From(new OrderCreated(order.Id)));\n" +
+                  "await db.SaveChangesAsync(ct);\n" +
+                  "await tx.CommitAsync(ct);\n" +
+                  "```"
+                : "### 📬 Transactional Outbox Pattern & Tính Idempotency\n\n" +
+                  "Ghi PostgreSQL rồi bắn message sang RabbitMQ/Kafka tạo ra **dual-write problem**: nếu broker lỗi sau khi commit DB, event sẽ bị mất.\n\n" +
+                  "#### Cách giải quyết chuẩn Microservices\n" +
+                  "1. **Outbox**: Lưu dữ liệu nghiệp vụ **và** bản ghi `OutboxMessage` trong **cùng 1 transaction DB**.\n" +
+                  "2. **Background Relay**: Đọc các bản ghi chưa gửi và publish lại (**at-least-once delivery**).\n" +
+                  "3. **Idempotent Consumer**: Lưu khóa chống trùng (`MessageId` / unique receipt) để message gửi lại nhiều lần vẫn không cộng XP hai lần hay trừ tiền kép.\n\n" +
+                  "```csharp\n" +
+                  "await using var tx = await db.Database.BeginTransactionAsync(ct);\n" +
+                  "db.Orders.Add(order);\n" +
+                  "db.OutboxMessages.Add(OutboxMessage.From(new OrderCreated(order.Id)));\n" +
+                  "await db.SaveChangesAsync(ct);\n" +
+                  "await tx.CommitAsync(ct);\n" +
+                  "```";
+
+            return new AiTutorChatResponse
+            {
+                ResponseMarkdown = await AppendRagCitationsAsync(outboxMarkdown, request.Message, isEnglish),
+                CodeSnippet = "await using var tx = await db.Database.BeginTransactionAsync(ct);\n// Save entity + OutboxMessage atomically\nawait tx.CommitAsync(ct);",
+                ModelUsed = _semanticSearch != null ? "OfflineEngine+RAG" : "OfflineEngine",
+                SuggestedFollowUps = new List<string>()
+            };
+        }
+
+        if ((query.Contains("postgres") && query.Contains("index")) || query.Contains("btree") || query.Contains("hnsw") || query.Contains("pgvector") || query.Contains("explain analyze"))
+        {
+            var pgMarkdown = isEnglish
+                ? "### 🗂️ PostgreSQL Indexes & Query Plans (`EXPLAIN ANALYZE`)\n\n" +
+                  "Pick the index structure that matches your access pattern, then verify with `EXPLAIN (ANALYZE, BUFFERS)`:\n\n" +
+                  "| Index Type | Best For |\n" +
+                  "| :--- | :--- |\n" +
+                  "| **B-Tree** (default) | Equality (`=`), ranges (`<`, `>`), `ORDER BY`, unique constraints |\n" +
+                  "| **GIN** | `jsonb`, arrays, full-text search (`tsvector`) |\n" +
+                  "| **HNSW (`pgvector`)** | Approximate nearest-neighbor vector similarity (`<=>` cosine distance) |\n" +
+                  "| **Partial Index** | Filtering hot subsets (`WHERE is_processed = false`) |\n\n" +
+                  "```sql\n" +
+                  "CREATE INDEX CONCURRENTLY idx_outbox_pending\n" +
+                  "    ON outbox_messages (created_at)\n" +
+                  "    WHERE processed_at IS NULL;\n\n" +
+                  "EXPLAIN (ANALYZE, BUFFERS)\n" +
+                  "SELECT id FROM outbox_messages WHERE processed_at IS NULL ORDER BY created_at LIMIT 50;\n" +
+                  "```"
+                : "### 🗂️ PostgreSQL Index & Phân tích Query Plan (`EXPLAIN ANALYZE`)\n\n" +
+                  "Chọn đúng loại index theo mẫu truy vấn rồi kiểm chứng bằng `EXPLAIN (ANALYZE, BUFFERS)`:\n\n" +
+                  "| Loại Index | Trường hợp tối ưu |\n" +
+                  "| :--- | :--- |\n" +
+                  "| **B-Tree** (mặc định) | So sánh `=`, khoảng (`<`, `>`), `ORDER BY`, ràng buộc unique |\n" +
+                  "| **GIN** | `jsonb`, mảng, tìm kiếm toàn văn (`tsvector`) |\n" +
+                  "| **HNSW (`pgvector`)** | Tìm kiếm vector gần đúng (`<=>` cosine distance) |\n" +
+                  "| **Partial Index** | Lọc tập con nóng (`WHERE processed_at IS NULL`) |\n\n" +
+                  "```sql\n" +
+                  "CREATE INDEX CONCURRENTLY idx_outbox_pending\n" +
+                  "    ON outbox_messages (created_at)\n" +
+                  "    WHERE processed_at IS NULL;\n\n" +
+                  "EXPLAIN (ANALYZE, BUFFERS)\n" +
+                  "SELECT id FROM outbox_messages WHERE processed_at IS NULL ORDER BY created_at LIMIT 50;\n" +
+                  "```";
+
+            return new AiTutorChatResponse
+            {
+                ResponseMarkdown = await AppendRagCitationsAsync(pgMarkdown, request.Message, isEnglish),
+                CodeSnippet = "EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM tutorials WHERE category_id = 1 ORDER BY order_index;",
+                ModelUsed = _semanticSearch != null ? "OfflineEngine+RAG" : "OfflineEngine",
+                SuggestedFollowUps = new List<string>()
+            };
+        }
+
+        if (query.Contains("minimal api") || query.Contains("typedresults"))
+        {
+            var minApiMarkdown = isEnglish
+                ? "### ⚡ ASP.NET Core 10 Minimal APIs & `TypedResults`\n\n" +
+                  "Minimal APIs eliminate controller boilerplate while keeping full DI, endpoint filters, rate limiting, and OpenAPI support.\n\n" +
+                  "- Prefer **`TypedResults`** (`Ok<T>`, `NotFound`, `Created<T>`) with `Results<Ok<T>, NotFound>` return types so OpenAPI infers schemas automatically and unit tests can assert exact result types.\n" +
+                  "- Group related endpoints with `app.MapGroup(\"/api/v1/items\").RequireAuthorization()`.\n\n" +
+                  "```csharp\n" +
+                  "group.MapGet(\"/{id:int}\", async Task<Results<Ok<ItemDto>, NotFound>> (int id, AppDbContext db, CancellationToken ct) =>\n" +
+                  "{\n" +
+                  "    var item = await db.Items.AsNoTracking()\n" +
+                  "        .Where(x => x.Id == id)\n" +
+                  "        .Select(x => new ItemDto(x.Id, x.Name))\n" +
+                  "        .FirstOrDefaultAsync(ct);\n" +
+                  "    return item is not null ? TypedResults.Ok(item) : TypedResults.NotFound();\n" +
+                  "});\n" +
+                  "```"
+                : "### ⚡ ASP.NET Core 10 Minimal APIs & `TypedResults`\n\n" +
+                  "Minimal APIs giảm boilerplate so với Controller nhưng vẫn đầy đủ DI, endpoint filters, rate limiting và OpenAPI.\n\n" +
+                  "- Ưu tiên **`TypedResults`** kết hợp kiểu trả về `Results<Ok<T>, NotFound>` để OpenAPI tự suy luận schema và unit test assert kiểu mạnh.\n" +
+                  "- Gom nhóm route bằng `app.MapGroup(\"/api/v1/items\").RequireAuthorization()`.\n\n" +
+                  "```csharp\n" +
+                  "group.MapGet(\"/{id:int}\", async Task<Results<Ok<ItemDto>, NotFound>> (int id, AppDbContext db, CancellationToken ct) =>\n" +
+                  "{\n" +
+                  "    var item = await db.Items.AsNoTracking()\n" +
+                  "        .Where(x => x.Id == id)\n" +
+                  "        .Select(x => new ItemDto(x.Id, x.Name))\n" +
+                  "        .FirstOrDefaultAsync(ct);\n" +
+                  "    return item is not null ? TypedResults.Ok(item) : TypedResults.NotFound();\n" +
+                  "});\n" +
+                  "```";
+
+            return new AiTutorChatResponse
+            {
+                ResponseMarkdown = await AppendRagCitationsAsync(minApiMarkdown, request.Message, isEnglish),
+                CodeSnippet = "return item is not null ? TypedResults.Ok(item) : TypedResults.NotFound();",
+                ModelUsed = _semanticSearch != null ? "OfflineEngine+RAG" : "OfflineEngine",
+                SuggestedFollowUps = new List<string>()
+            };
+        }
+
+        if (query.Contains("cancellationtoken") || query.Contains("operationcanceledexception") || query.Contains("linkedtokensource"))
+        {
+            var ctMarkdown = isEnglish
+                ? "### 🛑 `CancellationToken` & Graceful Shutdown in .NET\n\n" +
+                  "Passing `CancellationToken` through controllers, `HttpClient`, and EF Core stops wasted work immediately when clients disconnect or Kubernetes terminates a pod.\n\n" +
+                  "1. Accept `CancellationToken ct` as the last parameter and forward it to every async call.\n" +
+                  "2. Use `CancellationTokenSource.CreateLinkedTokenSource(ct, timeoutCts.Token)` to combine caller abort + local timeout.\n" +
+                  "3. Do **not** swallow `OperationCanceledException` as a `500` error when `ct.IsCancellationRequested` is true.\n\n" +
+                  "```csharp\n" +
+                  "using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));\n" +
+                  "using var linked = CancellationTokenSource.CreateLinkedTokenSource(requestCt, timeout.Token);\n" +
+                  "var rows = await db.Tutorials.AsNoTracking().ToListAsync(linked.Token);\n" +
+                  "```"
+                : "### 🛑 `CancellationToken` & Dừng an toàn (Graceful Shutdown)\n\n" +
+                  "Truyền `CancellationToken` xuyên suốt từ Controller → `HttpClient` → EF Core giúp giải phóng tài nguyên ngay khi client ngắt kết nối hoặc pod dừng.\n\n" +
+                  "1. Nhận `CancellationToken ct` ở tham số cuối và forward xuống mọi hàm async.\n" +
+                  "2. Kết hợp hủy từ client và timeout cục bộ bằng `CancellationTokenSource.CreateLinkedTokenSource(...)`.\n" +
+                  "3. Đừng log `OperationCanceledException` thành lỗi `500` khi `ct.IsCancellationRequested == true`.\n\n" +
+                  "```csharp\n" +
+                  "using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));\n" +
+                  "using var linked = CancellationTokenSource.CreateLinkedTokenSource(requestCt, timeout.Token);\n" +
+                  "var rows = await db.Tutorials.AsNoTracking().ToListAsync(linked.Token);\n" +
+                  "```";
+
+            return new AiTutorChatResponse
+            {
+                ResponseMarkdown = await AppendRagCitationsAsync(ctMarkdown, request.Message, isEnglish),
+                CodeSnippet = "using var linked = CancellationTokenSource.CreateLinkedTokenSource(requestCt, timeoutCts.Token);",
+                ModelUsed = _semanticSearch != null ? "OfflineEngine+RAG" : "OfflineEngine",
+                SuggestedFollowUps = new List<string>()
+            };
+        }
+
+        if (query.Contains("redis") || query.Contains("cache stampede") || query.Contains("allkeys-lru") || query.Contains("distributed cache"))
+        {
+            var redisMarkdown = isEnglish
+                ? "### ⚡ Hybrid L1/L2 Redis Caching & Stampede Protection\n\n" +
+                  "Combining **L1 in-process memory** (`IMemoryCache`) with **L2 Redis 7** (`IDistributedCache` / `StackExchange.Redis`) keeps hot reads sub-millisecond while sharing state across replicas.\n\n" +
+                  "- **Cache Stampede (Thundering Herd)**: when a hot key expires, thousands of requests miss simultaneously. Guard the rebuild with a per-key `SemaphoreSlim` (double-check cache after acquiring the lock).\n" +
+                  "- **Eviction & Resilience**: configure `maxmemory-policy allkeys-lru` on Redis and wrap L2 calls with a short circuit breaker so Redis outages degrade gracefully to DB/L1.\n\n" +
+                  "```csharp\n" +
+                  "await keyLock.WaitAsync(ct);\n" +
+                  "try\n" +
+                  "{\n" +
+                  "    if (cache.TryGetValue(key, out T? hit)) return hit;\n" +
+                  "    var fresh = await factory(ct);\n" +
+                  "    await SetL1AndL2Async(key, fresh, ttl, ct);\n" +
+                  "    return fresh;\n" +
+                  "}\n" +
+                  "finally { keyLock.Release(); }\n" +
+                  "```"
+                : "### ⚡ Hybrid L1/L2 Redis Cache & Chống Cache Stampede\n\n" +
+                  "Kết hợp **L1 Memory** (`IMemoryCache`) và **L2 Redis 7** (`StackExchange.Redis`) giúp đọc dữ liệu dưới 1ms đồng thời chia sẻ cache giữa nhiều replica.\n\n" +
+                  "- **Cache Stampede (Thundering Herd)**: khi key nóng vừa hết hạn, hàng loạt request tràn xuống DB cùng lúc. Chặn bằng `SemaphoreSlim` theo từng key (kiểm tra lại cache sau khi vào lock).\n" +
+                  "- **Eviction & Chịu lỗi**: bật `allkeys-lru` trên Redis và bọc circuit breaker ngắn để hệ thống tự fallback về DB/L1 nếu Redis gián đoạn.\n\n" +
+                  "```csharp\n" +
+                  "await keyLock.WaitAsync(ct);\n" +
+                  "try\n" +
+                  "{\n" +
+                  "    if (cache.TryGetValue(key, out T? hit)) return hit;\n" +
+                  "    var fresh = await factory(ct);\n" +
+                  "    await SetL1AndL2Async(key, fresh, ttl, ct);\n" +
+                  "    return fresh;\n" +
+                  "}\n" +
+                  "finally { keyLock.Release(); }\n" +
+                  "```";
+
+            return new AiTutorChatResponse
+            {
+                ResponseMarkdown = await AppendRagCitationsAsync(redisMarkdown, request.Message, isEnglish),
+                CodeSnippet = "await keyLock.WaitAsync(ct); try { /* double-check L1/L2 then factory */ } finally { keyLock.Release(); }",
+                ModelUsed = _semanticSearch != null ? "OfflineEngine+RAG" : "OfflineEngine",
+                SuggestedFollowUps = new List<string>()
+            };
+        }
+
+        if (query.Contains("linq") || query.Contains("deferred execution") || query.Contains("iqueryable"))
+        {
+            var linqMarkdown = isEnglish
+                ? "### 🚀 Understanding LINQ in C#\n\n" +
+                  "**LINQ (Language Integrated Query)** is a powerful query engine in .NET that provides type-safe queries over collections, databases (EF Core), XML, and more.\n\n" +
+                  "#### 1. Deferred vs Immediate Execution\n" +
+                  "- **Deferred Execution**: Methods like `.Where()`, `.Select()`, `.Take()` return an `IEnumerable<T>` that is **only executed when enumerated** (e.g. `foreach` or `.ToList()`).\n" +
+                  "- **Immediate Execution**: Methods like `.ToList()`, `.ToArray()`, `.Count()`, `.First()` execute immediately and materialize the results.\n\n" +
+                  "#### 2. Best Practice Example\n" +
+                  "```csharp\n" +
+                  "// ✅ Good: Filter early before materializing\n" +
+                  "var topLearners = users\n" +
+                  "    .Where(u => u.ExperiencePoints > 500)\n" +
+                  "    .OrderByDescending(u => u.ExperiencePoints)\n" +
+                  "    .Take(10)\n" +
+                  "    .ToList();\n" +
+                  "```\n\n" +
+                  "💡 **Pro Tip**: In Entity Framework Core, keep queries as `IQueryable<T>` until the final step to let SQL Server perform the filtering, avoiding transferring unnecessary rows over the network."
+                : "### 🚀 Làm chủ LINQ trong C#\n\n" +
+                  "**LINQ (Language Integrated Query)** là công cụ truy vấn mạnh mẽ trong .NET, mang lại cú pháp nhất quán, kiểm tra kiểu tĩnh (type-safe) khi thao tác với Collections, Entity Framework Core, v.v.\n\n" +
+                  "#### 1. Deferred Execution (Thực thi trì hoãn) vs Immediate Execution (Thực thi ngay)\n" +
+                  "- **Deferred Execution**: Các phương thức như `.Where()`, `.Select()`, `.OrderBy()` không chạy ngay lập tức. Chúng chỉ thực thi khi bạn bắt đầu duyệt qua dữ liệu (như vòng lặp `foreach` hoặc gọi `.ToList()`).\n" +
+                  "- **Immediate Execution**: Các phương thức gom nhóm hoặc tổng hợp như `.ToList()`, `.Count()`, `.FirstOrDefault()`, `.Sum()` sẽ thực thi truy vấn ngay tại thời điểm gọi.\n\n" +
+                  "#### 2. Ví dụ chuẩn Modern C#\n" +
+                  "```csharp\n" +
+                  "// ✅ Lọc và sắp xếp tối ưu\n" +
+                  "var topStudents = students\n" +
+                  "    .Where(s => s.ExperiencePoints >= 300)\n" +
+                  "    .OrderByDescending(s => s.CurrentStreak)\n" +
+                  "    .Take(5)\n" +
+                  "    .ToList();\n" +
+                  "```\n\n" +
+                  "💡 **Mẹo của Tech Lead**: Với Entity Framework Core, hãy giữ kiểu `IQueryable<T>` cho đến bước cuối cùng trước khi gọi `.ToListAsync()`, giúp câu lệnh được dịch sang mã SQL tối ưu và chạy trực tiếp trên máy chủ Database.";
+
+            return new AiTutorChatResponse
+            {
+                ResponseMarkdown = await AppendRagCitationsAsync(linqMarkdown, request.Message, isEnglish),
                 CodeSnippet = "var topStudents = students.Where(s => s.Score >= 80).OrderByDescending(s => s.Score).Take(5).ToList();",
+                ModelUsed = _semanticSearch != null ? "OfflineEngine+RAG" : "OfflineEngine",
                 SuggestedFollowUps = new List<string>()
             };
         }
@@ -290,60 +578,66 @@ public class AiTutorService : IAiTutorService
             };
         }
 
-        if (query.Contains("dependency injection") || query.Contains("di") || query.Contains("transient") || query.Contains("scoped") || query.Contains("singleton"))
+        if (query.Contains("dependency injection") || Regex.IsMatch(query, @"\bdi\b") || query.Contains("transient") || query.Contains("scoped") || query.Contains("singleton"))
         {
+            var diMarkdown = isEnglish
+                ? "### 🧩 Service Lifetimes in ASP.NET Core Dependency Injection\n\n" +
+                  "ASP.NET Core has a built-in IoC Container with 3 primary service lifetimes:\n\n" +
+                  "| Lifetime | Creation Frequency | Typical Use Case |\n" +
+                  "| :--- | :--- | :--- |\n" +
+                  "| **Transient** | Created every time it is requested | Lightweight, stateless helper services |\n" +
+                  "| **Scoped** | Created **once per HTTP Request** | `DbContext`, business repositories, unit-of-work |\n" +
+                  "| **Singleton** | Created **once on startup** and reused | In-memory caches, configuration providers |\n\n" +
+                  "⚠️ **Common Trap**: Never inject a `Scoped` service (like `DbContext`) into a `Singleton` service! This causes captive dependencies and concurrency issues."
+                : "### 🧩 3 Vòng Đời Dịch Vụ trong Dependency Injection của ASP.NET Core\n\n" +
+                  "ASP.NET Core tích hợp sẵn bộ quản lý Dependency Injection (IoC Container) với 3 cấp độ vòng đời (Service Lifetimes):\n\n" +
+                  "| Vòng đời | Tần suất khởi tạo | Trường hợp sử dụng điển hình |\n" +
+                  "| :--- | :--- | :--- |\n" +
+                  "| **Transient** (`AddTransient`) | Tạo mới mỗi khi được yêu cầu | Các service xử lý logic nhẹ, không lưu trạng thái (stateless) |\n" +
+                  "| **Scoped** (`AddScoped`) | Tạo duy nhất **1 lần cho mỗi HTTP Request** | `AppDbContext`, Business Services, Repositories |\n" +
+                  "| **Singleton** (`AddSingleton`) | Tạo **1 lần duy nhất** suốt vòng đời ứng dụng | Cache bộ nhớ, dịch vụ cấu hình hệ thống |\n\n" +
+                  "⚠️ **Lỗi phổ biến cần tránh (Captive Dependency)**: Không bao giờ inject một dịch vụ `Scoped` (như `DbContext`) vào trong một dịch vụ `Singleton`. Điều này sẽ khiến DbContext sống mãi mãi và gây lỗi Race Condition khi nhiều user truy cập cùng lúc!";
+
             return new AiTutorChatResponse
             {
-                ResponseMarkdown = isEnglish
-                    ? "### 🧩 Service Lifetimes in ASP.NET Core Dependency Injection\n\n" +
-                      "ASP.NET Core has a built-in IoC Container with 3 primary service lifetimes:\n\n" +
-                      "| Lifetime | Creation Frequency | Typical Use Case |\n" +
-                      "| :--- | :--- | :--- |\n" +
-                      "| **Transient** | Created every time it is requested | Lightweight, stateless helper services |\n" +
-                      "| **Scoped** | Created **once per HTTP Request** | `DbContext`, business repositories, unit-of-work |\n" +
-                      "| **Singleton** | Created **once on startup** and reused | In-memory caches, configuration providers |\n\n" +
-                      "⚠️ **Common Trap**: Never inject a `Scoped` service (like `DbContext`) into a `Singleton` service! This causes captive dependencies and concurrency issues."
-                    : "### 🧩 3 Vòng Đời Dịch Vụ trong Dependency Injection của ASP.NET Core\n\n" +
-                      "ASP.NET Core tích hợp sẵn bộ quản lý Dependency Injection (IoC Container) với 3 cấp độ vòng đời (Service Lifetimes):\n\n" +
-                      "| Vòng đời | Tần suất khởi tạo | Trường hợp sử dụng điển hình |\n" +
-                      "| :--- | :--- | :--- |\n" +
-                      "| **Transient** (`AddTransient`) | Tạo mới mỗi khi được yêu cầu | Các service xử lý logic nhẹ, không lưu trạng thái (stateless) |\n" +
-                      "| **Scoped** (`AddScoped`) | Tạo duy nhất **1 lần cho mỗi HTTP Request** | `AppDbContext`, Business Services, Repositories |\n" +
-                      "| **Singleton** (`AddSingleton`) | Tạo **1 lần duy nhất** suốt vòng đời ứng dụng | Cache bộ nhớ, dịch vụ cấu hình hệ thống |\n\n" +
-                      "⚠️ **Lỗi phổ biến cần tránh (Captive Dependency)**: Không bao giờ inject một dịch vụ `Scoped` (như `DbContext`) vào trong một dịch vụ `Singleton`. Điều này sẽ khiến DbContext sống mãi mãi và gây lỗi Race Condition khi nhiều user truy cập cùng lúc!",
+                ResponseMarkdown = await AppendRagCitationsAsync(diMarkdown, request.Message, isEnglish),
                 CodeSnippet = "builder.Services.AddScoped<ILearningProgressService, LearningProgressService>();",
+                ModelUsed = _semanticSearch != null ? "OfflineEngine+RAG" : "OfflineEngine",
                 SuggestedFollowUps = new List<string>()
             };
         }
 
         if (query.Contains("record") || query.Contains("class") || query.Contains("struct"))
         {
+            var recordMarkdown = isEnglish
+                ? "### 📦 Class vs Record vs Struct in Modern C#\n\n" +
+                  "- **Class**: Reference type. Compares equality by **reference** (memory address). Best for domain entities with mutable lifecycle.\n" +
+                  "- **Record**: Reference type (or `record struct`) with built-in **value-based equality**, concise positional syntax, and non-destructive mutation via `with` expressions. Perfect for DTOs and immutable messages.\n" +
+                  "- **Struct**: Value type stored on the stack (when local). Best for small, short-lived types (under 16 bytes).\n\n" +
+                  "```csharp\n" +
+                  "// ✅ Modern C# Record (Positional syntax)\n" +
+                  "public record StudentDto(string Id, string FullName, int Xp);\n" +
+                  "\n" +
+                  "var s1 = new StudentDto(\"1\", \"Alice\", 100);\n" +
+                  "var s2 = s1 with { Xp = 150 }; // Non-destructive mutation\n" +
+                  "```"
+                : "### 📦 So Sánh Class, Record và Struct trong C# Hiện Đại\n\n" +
+                  "- **Class**: Kiểu tham chiếu (Reference Type). So sánh bằng nhau dựa vào **địa chỉ ô nhớ** (Reference Equality). Phù hợp cho các Entity nghiệp vụ có trạng thái thay đổi theo thời gian.\n" +
+                  "- **Record**: Kiểu tham chiếu đặc biệt có tính bất biến (Immutable), tự động so sánh bằng nhau dựa vào **giá trị thuộc tính** (Value Equality) và hỗ trợ cú pháp biến đổi `with`. Thích hợp cho DTOs, API Requests/Responses.\n" +
+                  "- **Struct**: Kiểu giá trị (Value Type), thường được cấp phát trên Stack. Phù hợp cho các cấu trúc dữ liệu nhỏ (dưới 16 bytes) như tọa độ `Point`, kích thước `Size`.\n\n" +
+                  "```csharp\n" +
+                  "// ✅ Cú pháp Record ngắn gọn trong C#\n" +
+                  "public record StudentDto(string Id, string FullName, int Xp);\n" +
+                  "\n" +
+                  "var student1 = new StudentDto(\"1\", \"Khai\", 100);\n" +
+                  "var student2 = student1 with { Xp = 150 }; // Tạo bản sao với giá trị XP mới\n" +
+                  "```";
+
             return new AiTutorChatResponse
             {
-                ResponseMarkdown = isEnglish
-                    ? "### 📦 Class vs Record vs Struct in Modern C#\n\n" +
-                      "- **Class**: Reference type. Compares equality by **reference** (memory address). Best for domain entities with mutable lifecycle.\n" +
-                      "- **Record**: Reference type (or `record struct`) with built-in **value-based equality**, concise positional syntax, and non-destructive mutation via `with` expressions. Perfect for DTOs and immutable messages.\n" +
-                      "- **Struct**: Value type stored on the stack (when local). Best for small, short-lived types (under 16 bytes).\n\n" +
-                      "```csharp\n" +
-                      "// ✅ Modern C# Record (Positional syntax)\n" +
-                      "public record StudentDto(string Id, string FullName, int Xp);\n" +
-                      "\n" +
-                      "var s1 = new StudentDto(\"1\", \"Alice\", 100);\n" +
-                      "var s2 = s1 with { Xp = 150 }; // Non-destructive mutation\n" +
-                      "```"
-                    : "### 📦 So Sánh Class, Record và Struct trong C# Hiện Đại\n\n" +
-                      "- **Class**: Kiểu tham chiếu (Reference Type). So sánh bằng nhau dựa vào **địa chỉ ô nhớ** (Reference Equality). Phù hợp cho các Entity nghiệp vụ có trạng thái thay đổi theo thời gian.\n" +
-                      "- **Record**: Kiểu tham chiếu đặc biệt có tính bất biến (Immutable), tự động so sánh bằng nhau dựa vào **giá trị thuộc tính** (Value Equality) và hỗ trợ cú pháp biến đổi `with`. Thích hợp cho DTOs, API Requests/Responses.\n" +
-                      "- **Struct**: Kiểu giá trị (Value Type), thường được cấp phát trên Stack. Phù hợp cho các cấu trúc dữ liệu nhỏ (dưới 16 bytes) như tọa độ `Point`, kích thước `Size`.\n\n" +
-                      "```csharp\n" +
-                      "// ✅ Cú pháp Record ngắn gọn trong C#\n" +
-                      "public record StudentDto(string Id, string FullName, int Xp);\n" +
-                      "\n" +
-                      "var student1 = new StudentDto(\"1\", \"Khai\", 100);\n" +
-                      "var student2 = student1 with { Xp = 150 }; // Tạo bản sao với giá trị XP mới\n" +
-                      "```",
+                ResponseMarkdown = await AppendRagCitationsAsync(recordMarkdown, request.Message, isEnglish),
                 CodeSnippet = "public record UserDto(int Id, string Username, string Email);",
+                ModelUsed = _semanticSearch != null ? "OfflineEngine+RAG" : "OfflineEngine",
                 SuggestedFollowUps = new List<string>()
             };
         }

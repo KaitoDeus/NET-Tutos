@@ -28,11 +28,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _showServerEditor = false;
   String? _errorMessage;
   String? _serverSavedMessage;
+  LeaderboardResponse? _rankSnapshot;
+  bool _loadingRank = false;
+  String? _rankError;
 
   @override
   void initState() {
     super.initState();
     _serverUrlCtrl.text = ref.read(serverUrlProvider);
+    Future.microtask(() {
+      if (ref.read(authProvider).isAuthenticated) {
+        _loadRankAndBadges();
+      }
+    });
+  }
+
+  Future<void> _loadRankAndBadges() async {
+    if (!mounted || !ref.read(authProvider).isAuthenticated) return;
+    setState(() {
+      _loadingRank = true;
+      _rankError = null;
+    });
+    final api = ref.read(apiClientProvider);
+    final res = await api.getLeaderboard(limit: 50);
+    if (!mounted) return;
+    setState(() {
+      _rankSnapshot = res;
+      _rankError = res == null ? api.lastErrorMessage : null;
+      _loadingRank = false;
+    });
   }
 
   @override
@@ -84,6 +108,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _passwordCtrl.clear();
       setState(() => _submitting = false);
       ref.read(dataRefreshTickProvider.notifier).state++;
+      await _loadRankAndBadges();
     } else {
       setState(() {
         _submitting = false;
@@ -113,6 +138,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _signOut() async {
     await ref.read(authProvider.notifier).logout();
+    if (mounted) {
+      setState(() {
+        _rankSnapshot = null;
+        _rankError = null;
+      });
+    }
     ref.read(dataRefreshTickProvider.notifier).state++;
   }
 
@@ -144,7 +175,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final streakDays = auth.streak?.currentStreak ?? user.streakDays;
 
     return RefreshIndicator(
-      onRefresh: () => ref.read(authProvider.notifier).refreshProfile(),
+      onRefresh: () async {
+        await ref.read(authProvider.notifier).refreshProfile();
+        await _loadRankAndBadges();
+      },
       child: ListView(
         padding: const EdgeInsets.all(AppTokens.spaceLg),
         children: [
@@ -240,6 +274,50 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
           const SizedBox(height: AppTokens.spaceMd),
           DevCard(
+            onTap: () => context.push('/leaderboard'),
+            child: Row(
+              children: [
+                Icon(Icons.leaderboard_outlined, size: 20, color: AppTokens.warning),
+                const SizedBox(width: AppTokens.spaceMd),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s.t('Bảng xếp hạng', 'Leaderboard'),
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              color: context.textPrimary,
+                            ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _rankSnapshot?.currentUserRank != null
+                            ? s.t(
+                                'Thứ hạng hiện tại: #${_rankSnapshot!.currentUserRank}',
+                                'Current rank: #${_rankSnapshot!.currentUserRank}',
+                              )
+                            : s.t('Xem Top 50 học viên theo XP', 'View Top 50 learners by XP'),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                if (_rankSnapshot?.currentUserRank != null) ...[
+                  DotBadge(
+                    label: '#${_rankSnapshot!.currentUserRank}',
+                    dotColor: AppTokens.primary,
+                    compact: true,
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                Icon(Icons.chevron_right_rounded, color: context.textMuted),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppTokens.spaceMd),
+          _buildBadgesSection(context, s),
+          const SizedBox(height: AppTokens.spaceMd),
+          DevCard(
             onTap: () => context.push('/settings'),
             child: Row(
               children: [
@@ -282,6 +360,141 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildBadgesSection(BuildContext context, AppStrings s) {
+    final catalog = _rankSnapshot?.allBadges ?? const <BadgeItem>[];
+    final earnedCodes = (_rankSnapshot?.currentUserItem?.badges ?? const <BadgeItem>[])
+        .map((b) => b.badgeCode.trim().toUpperCase())
+        .toSet();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              s.t('Huy hiệu đạt được', 'Badges'),
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(color: context.textPrimary),
+            ),
+            const Spacer(),
+            Text(
+              catalog.isNotEmpty ? '${earnedCodes.length}/${catalog.length}' : '—',
+              style: TextStyle(
+                fontFamily: AppTokens.monoFontFamily,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: context.textSecondary,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppTokens.spaceSm),
+        if (_loadingRank && catalog.isEmpty)
+          DevCard(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  s.t('Đang tải huy hiệu...', 'Loading badges...'),
+                  style: TextStyle(fontSize: 13, color: context.textSecondary),
+                ),
+              ],
+            ),
+          )
+        else if (_rankError != null && catalog.isEmpty)
+          DevCard(
+            borderColor: AppTokens.warning,
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                const Icon(Icons.cloud_off_outlined, size: 17, color: AppTokens.warning),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    s.t('Không tải được danh sách huy hiệu.', 'Could not load badges right now.'),
+                    style: TextStyle(fontSize: 12.5, color: context.textSecondary),
+                  ),
+                ),
+                TextButton(
+                  onPressed: _loadRankAndBadges,
+                  child: Text(s.retry),
+                ),
+              ],
+            ),
+          )
+        else if (catalog.isEmpty)
+          DevCard(
+            padding: const EdgeInsets.all(12),
+            child: Text(
+              s.t('Chưa có dữ liệu huy hiệu.', 'No badges available yet.'),
+              style: TextStyle(fontSize: 12.5, color: context.textSecondary),
+            ),
+          )
+        else
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final tileWidth = (constraints.maxWidth - 8) / 2;
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final badge in catalog)
+                    SizedBox(
+                      width: tileWidth,
+                      child: DevCard(
+                        padding: const EdgeInsets.all(10),
+                        borderColor: earnedCodes.contains(badge.badgeCode.trim().toUpperCase())
+                            ? AppTokens.success.withAlpha(140)
+                            : context.borderSubtle,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            DotBadge(
+                              label: earnedCodes.contains(badge.badgeCode.trim().toUpperCase())
+                                  ? s.t('Đã đạt', 'Earned')
+                                  : s.t('Chưa đạt', 'Locked'),
+                              dotColor: earnedCodes.contains(badge.badgeCode.trim().toUpperCase())
+                                  ? AppTokens.success
+                                  : context.textMuted,
+                              compact: true,
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              s.badgeTitle(badge.badgeCode, badge.title),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: earnedCodes.contains(badge.badgeCode.trim().toUpperCase())
+                                    ? context.textPrimary
+                                    : context.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              s.badgeCondition(badge.badgeCode, badge.conditionDescription),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 11.5, color: context.textMuted, height: 1.3),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+      ],
     );
   }
 

@@ -6,6 +6,7 @@ import '../../features/auth/login_screen.dart';
 import '../../features/code_playground/code_playground_screen.dart';
 import '../../features/flashcards/flashcards_screen.dart';
 import '../../features/home/home_screen.dart';
+import '../../features/leaderboard/leaderboard_screen.dart';
 import '../../features/roadmap/roadmap_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/shell/app_shell.dart';
@@ -82,6 +83,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/code-playground',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, __) => const CodePlaygroundScreen(),
+      ),
+      GoRoute(
+        path: '/leaderboard',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const LeaderboardScreen(),
       ),
     ],
   );

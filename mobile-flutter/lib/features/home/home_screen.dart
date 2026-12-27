@@ -459,6 +459,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         accent: AppTokens.warning,
         onTap: () => context.push('/sql-sandbox'),
       ),
+      _QuickActionItem(
+        title: s.t('C# Playground', 'C# Playground'),
+        subtitle: s.t('Chạy thử Roslyn & hỏi Atus', 'Roslyn sandbox & Atus AI'),
+        icon: Icons.code_rounded,
+        accent: _indigoInk(context),
+        onTap: () => context.push('/code-playground'),
+      ),
+      _QuickActionItem(
+        title: s.t('Bảng xếp hạng', 'Leaderboard'),
+        subtitle: s.t('Top 50 XP & huy hiệu', 'Top 50 XP & badges'),
+        icon: Icons.leaderboard_outlined,
+        accent: AppTokens.warning,
+        onTap: () => context.push('/leaderboard'),
+      ),
     ];
 
     return Column(
@@ -485,43 +499,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
         const SizedBox(height: 10),
-        DevCard(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          onTap: () => context.push('/code-playground'),
+        IntrinsicHeight(
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: context.subtleColor,
-                  borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                  border: Border.all(color: context.borderSubtle, width: 1),
-                ),
-                child: Icon(Icons.code_rounded, size: 18, color: _indigoInk(context)),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'C# Code Playground',
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: context.textPrimary,
-                          ),
-                    ),
-                    Text(
-                      s.t('Biên dịch & chạy thử C# 14 trên Roslyn sandbox', 'Compile & run C# 14 on Roslyn sandbox'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12.5, color: context.textSecondary),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right_rounded, color: context.textMuted, size: 20),
+              Expanded(child: _QuickActionCard(item: items[4])),
+              const SizedBox(width: 10),
+              Expanded(child: _QuickActionCard(item: items[5])),
             ],
           ),
         ),

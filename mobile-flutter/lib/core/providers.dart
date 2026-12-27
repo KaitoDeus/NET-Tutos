@@ -15,6 +15,8 @@ abstract final class PrefKeys {
   static const String streakEnabled = 'net_tutos_streak_notif_enabled';
   static const String streakHour = 'net_tutos_streak_notif_hour';
   static const String streakMinute = 'net_tutos_streak_notif_min';
+  static const String playgroundDraftCode = 'net_tutos_playground_draft_code';
+  static const String playgroundDraftTemplate = 'net_tutos_playground_draft_tpl';
 }
 
 final sharedPrefsProvider = Provider<SharedPreferences>((ref) {

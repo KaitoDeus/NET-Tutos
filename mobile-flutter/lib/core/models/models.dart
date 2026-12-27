@@ -972,6 +972,167 @@ class CodeExecutionResult {
       );
 }
 
+class AiExplainErrorResult {
+  const AiExplainErrorResult({
+    required this.success,
+    this.errorCode,
+    this.lineNumber,
+    this.errorTitle = '',
+    this.explanation = '',
+    this.howToFix = '',
+    this.suggestedFixCode,
+    this.proTip,
+  });
+
+  final bool success;
+  final String? errorCode;
+  final int? lineNumber;
+  final String errorTitle;
+  final String explanation;
+  final String howToFix;
+  final String? suggestedFixCode;
+  final String? proTip;
+
+  factory AiExplainErrorResult.fromJson(Map<String, dynamic> json) => AiExplainErrorResult(
+        success: json['success'] != false,
+        errorCode: json['errorCode']?.toString(),
+        lineNumber: json['lineNumber'] == null ? null : _asInt(json['lineNumber']),
+        errorTitle: '${json['errorTitle'] ?? ''}',
+        explanation: '${json['explanation'] ?? ''}',
+        howToFix: '${json['howToFix'] ?? ''}',
+        suggestedFixCode: json['suggestedFixCode']?.toString(),
+        proTip: json['proTip']?.toString(),
+      );
+}
+
+class AiChatResult {
+  const AiChatResult({
+    required this.success,
+    this.responseMarkdown = '',
+    this.codeSnippet,
+    this.modelUsed,
+  });
+
+  final bool success;
+  final String responseMarkdown;
+  final String? codeSnippet;
+  final String? modelUsed;
+
+  factory AiChatResult.fromJson(Map<String, dynamic> json) => AiChatResult(
+        success: json['success'] != false,
+        responseMarkdown: '${json['responseMarkdown'] ?? json['message'] ?? ''}',
+        codeSnippet: json['codeSnippet']?.toString(),
+        modelUsed: json['modelUsed']?.toString(),
+      );
+}
+
+class BadgeItem {
+  const BadgeItem({
+    required this.badgeCode,
+    this.title = '',
+    this.description = '',
+    this.conditionDescription = '',
+    this.iconClass = 'bi-award',
+    this.colorClass = 'primary',
+    this.earnedAt,
+  });
+
+  final String badgeCode;
+  final String title;
+  final String description;
+  final String conditionDescription;
+  final String iconClass;
+  final String colorClass;
+  final DateTime? earnedAt;
+
+  factory BadgeItem.fromJson(Map<String, dynamic> json) => BadgeItem(
+        badgeCode: '${json['badgeCode'] ?? ''}',
+        title: '${json['title'] ?? ''}',
+        description: '${json['description'] ?? ''}',
+        conditionDescription: '${json['conditionDescription'] ?? ''}',
+        iconClass: '${json['iconClass'] ?? 'bi-award'}',
+        colorClass: '${json['colorClass'] ?? 'primary'}',
+        earnedAt: _asDateTime(json['earnedAt']),
+      );
+}
+
+class LeaderboardEntry {
+  const LeaderboardEntry({
+    required this.rank,
+    required this.userId,
+    required this.fullName,
+    this.avatarUrl,
+    this.experiencePoints = 0,
+    this.completedLessonsCount = 0,
+    this.completedChallengesCount = 0,
+    this.certificatesCount = 0,
+    this.helpfulCommentsCount = 0,
+    this.currentStreak = 0,
+    this.longestStreak = 0,
+    this.badges = const [],
+  });
+
+  final int rank;
+  final String userId;
+  final String fullName;
+  final String? avatarUrl;
+  final int experiencePoints;
+  final int completedLessonsCount;
+  final int completedChallengesCount;
+  final int certificatesCount;
+  final int helpfulCommentsCount;
+  final int currentStreak;
+  final int longestStreak;
+  final List<BadgeItem> badges;
+
+  factory LeaderboardEntry.fromJson(Map<String, dynamic> json) => LeaderboardEntry(
+        rank: _asInt(json['rank']),
+        userId: '${json['userId'] ?? ''}',
+        fullName: '${json['fullName'] ?? ''}',
+        avatarUrl: json['avatarUrl']?.toString(),
+        experiencePoints: _asInt(json['experiencePoints']),
+        completedLessonsCount: _asInt(json['completedLessonsCount']),
+        completedChallengesCount: _asInt(json['completedChallengesCount']),
+        certificatesCount: _asInt(json['certificatesCount']),
+        helpfulCommentsCount: _asInt(json['helpfulCommentsCount']),
+        currentStreak: _asInt(json['currentStreak']),
+        longestStreak: _asInt(json['longestStreak']),
+        badges: (json['badges'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(BadgeItem.fromJson)
+            .toList(),
+      );
+}
+
+class LeaderboardResponse {
+  const LeaderboardResponse({
+    this.topUsers = const [],
+    this.allBadges = const [],
+    this.currentUserRank,
+    this.currentUserItem,
+  });
+
+  final List<LeaderboardEntry> topUsers;
+  final List<BadgeItem> allBadges;
+  final int? currentUserRank;
+  final LeaderboardEntry? currentUserItem;
+
+  factory LeaderboardResponse.fromJson(Map<String, dynamic> json) => LeaderboardResponse(
+        topUsers: (json['topUsers'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(LeaderboardEntry.fromJson)
+            .toList(),
+        allBadges: (json['allBadges'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(BadgeItem.fromJson)
+            .toList(),
+        currentUserRank: json['currentUserRank'] == null ? null : _asInt(json['currentUserRank']),
+        currentUserItem: json['currentUserItem'] is Map<String, dynamic>
+            ? LeaderboardEntry.fromJson(json['currentUserItem'] as Map<String, dynamic>)
+            : null,
+      );
+}
+
 class ApiConnectionCheckResult {
   const ApiConnectionCheckResult({
     required this.isSuccess,

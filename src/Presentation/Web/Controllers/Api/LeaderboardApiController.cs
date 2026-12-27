@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using NET_Tutos.Models.ViewModels;
 using NET_Tutos.Services;
 
 namespace NET_Tutos.Controllers.Api;
@@ -31,7 +32,32 @@ public class LeaderboardApiController : ControllerBase
             if (isValid) currentUserId = userId;
         }
 
-        var result = await _leaderboardService.GetLeaderboardAsync(currentUserId, limit);
-        return Ok(result);
+        var clampedLimit = Math.Clamp(limit, 1, 100);
+        var result = await _leaderboardService.GetLeaderboardAsync(currentUserId, clampedLimit);
+
+        // Redact email addresses from the public API payload while keeping MVC Razor views intact.
+        return Ok(new
+        {
+            topUsers = result.TopUsers.Select(MapUser).ToList(),
+            allBadges = result.AllBadges,
+            currentUserRank = result.CurrentUserRank,
+            currentUserItem = result.CurrentUserItem != null ? MapUser(result.CurrentUserItem) : null
+        });
     }
+
+    private static object MapUser(LeaderboardUserItem u) => new
+    {
+        u.Rank,
+        u.UserId,
+        u.FullName,
+        u.AvatarUrl,
+        u.ExperiencePoints,
+        u.CompletedLessonsCount,
+        u.CompletedChallengesCount,
+        u.CertificatesCount,
+        u.HelpfulCommentsCount,
+        u.CurrentStreak,
+        u.LongestStreak,
+        u.Badges
+    };
 }

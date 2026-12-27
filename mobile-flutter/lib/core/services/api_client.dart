@@ -687,6 +687,83 @@ class NetTutosApiClient {
     }
   }
 
+  Future<AiExplainErrorResult> explainCodeError({
+    required String errorMessage,
+    required String sourceCode,
+  }) async {
+    try {
+      final uri = MobileEndpointResolver.buildRootUri(baseUrl, 'api/aitutor/explain-error');
+      final res = await _client
+          .post(
+            uri,
+            headers: _headers(json: true),
+            body: jsonEncode({
+              'errorMessage': errorMessage,
+              'sourceCode': sourceCode,
+            }),
+          )
+          .timeout(const Duration(seconds: 20));
+      final body = jsonDecode(res.body) as Map<String, dynamic>;
+      if (res.statusCode < 200 || res.statusCode >= 300) {
+        return AiExplainErrorResult(
+          success: false,
+          errorTitle: 'HTTP ${res.statusCode}',
+          explanation: '${body['message'] ?? res.body}',
+        );
+      }
+      return AiExplainErrorResult.fromJson(body);
+    } catch (e) {
+      return AiExplainErrorResult(success: false, errorTitle: 'Network error', explanation: e.toString());
+    }
+  }
+
+  Future<AiChatResult> askAiTutor({
+    required String message,
+    String? codeContext,
+    String? errorContext,
+  }) async {
+    try {
+      final uri = MobileEndpointResolver.buildRootUri(baseUrl, 'api/aitutor/chat');
+      final res = await _client
+          .post(
+            uri,
+            headers: _headers(json: true),
+            body: jsonEncode({
+              'message': message,
+              if (codeContext != null && codeContext.isNotEmpty) 'codeContext': codeContext,
+              if (errorContext != null && errorContext.isNotEmpty) 'errorContext': errorContext,
+            }),
+          )
+          .timeout(const Duration(seconds: 25));
+      final body = jsonDecode(res.body) as Map<String, dynamic>;
+      if (res.statusCode < 200 || res.statusCode >= 300) {
+        return AiChatResult(
+          success: false,
+          responseMarkdown: '${body['message'] ?? 'HTTP ${res.statusCode}'}',
+        );
+      }
+      return AiChatResult.fromJson(body);
+    } catch (e) {
+      return AiChatResult(success: false, responseMarkdown: e.toString());
+    }
+  }
+
+  Future<LeaderboardResponse?> getLeaderboard({int limit = 50}) async {
+    lastErrorMessage = null;
+    try {
+      final uri = MobileEndpointResolver.buildRootUri(baseUrl, 'api/leaderboard', {'limit': '$limit'});
+      final res = await _client.get(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        return LeaderboardResponse.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+      }
+      lastErrorMessage = 'HTTP ${res.statusCode}';
+      return null;
+    } catch (e) {
+      lastErrorMessage = e.toString();
+      return null;
+    }
+  }
+
   Future<int> clearTempCache() async {
     var removed = 0;
     try {
