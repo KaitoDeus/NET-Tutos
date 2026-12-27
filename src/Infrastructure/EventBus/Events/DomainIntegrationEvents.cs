@@ -22,3 +22,22 @@ public record ExamPassedIntegrationEvent(
     int ScorePercentage,
     int XpAwarded
 ) : IntegrationEvent;
+
+public record XpAwardedIntegrationEvent(
+    string UserId,
+    int XpAmount,
+    int TotalXp,
+    int CurrentLevel,
+    string Reason
+) : IntegrationEvent;
+
+public record StreakMilestoneReachedIntegrationEvent(
+    string UserId,
+    int StreakDays
+) : IntegrationEvent;
+
+public record BadgeUnlockedIntegrationEvent(
+    string UserId,
+    string BadgeCode,
+    string BadgeName
+) : IntegrationEvent;

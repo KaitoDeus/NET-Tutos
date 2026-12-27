@@ -6,7 +6,7 @@ System: **.NET Tutos - Comprehensive .NET Learning & Assessment Platform**
 Target Framework: **.NET 10 (`net10.0`), C# 14, ASP.NET Core**  
 Architecture Pattern: **Strangler Fig Migration, Domain-Driven Design (DDD), Clean Architecture, Event-Driven Architecture (EDA)**  
 Container Orchestration: **Docker Compose (13 Containers: YARP Gateway, Web BFF, CodeRunner, Gamification, AiTutor, Catalog, PostgreSQL 17 `pgvector`, Redis 7, RabbitMQ 3, Kafka KRaft, Prometheus, Grafana Tempo, Grafana) + `.NET Aspire` AppHost & Kubernetes Helm Chart**  
-Status: **Phase 1 – Phase 28 Implemented & Verified (255/255 Automated Tests Passing)**  
+Status: **Phase 1 – Phase 56A Implemented & Verified (`487/487` Ecosystem Tests Passing • `80.0%` Deduped Line Coverage)**  
 
 ---
 
@@ -22,7 +22,7 @@ To overcome monolithic scaling limitations and eliminate CPU contention caused b
 
 ```mermaid
 flowchart TD
-    Clients["Learners & Mobile Clients\n(Web Browser / .NET MAUI App)"] --> YARP["API Gateway & Reverse Proxy\n(Microsoft YARP / Port 5000)"]
+    Clients["Learners & Mobile Clients\n(Web Browser / VS Code / Flutter Submodule)"] --> YARP["API Gateway & Reverse Proxy\n(Microsoft YARP / Port 5000)"]
     
     subgraph Frontend_BFF["UI Layer (User Interface & BFF)"]
         YARP --> WebApp["Web MVC & Razor Frontend\n(src/Presentation/Web / Port 5000)\n[Fallback: In-Process Roslyn & Local DB]"]
@@ -178,7 +178,7 @@ src/Services/Gamification/
 ├── 📂 NET-Tutos.Gamification.Application/    # Layer 2: Use cases, CQRS Features, DTOs & service interfaces
 │   ├── 📂 Common/
 │   │   ├── 📂 Interfaces/                   # Abstraction interfaces
-│   │   │   ├── 📄 IGamificationDbContext.cs
+│   │   │   ├── 📄 IGamificationRepository.cs
 │   │   │   └── 📄 IDateTimeProvider.cs
 │   │   └── 📂 Exceptions/                   # Application exceptions
 │   │       ├── 📄 GamificationNotFoundException.cs
@@ -230,8 +230,8 @@ src/Services/Gamification/
 | Layer | Project | Role & Responsibilities | Upstream Dependencies |
 | :--- | :--- | :--- | :--- |
 | **Domain** | [`NET-Tutos.Gamification.Domain`](file:///d:/NET-Tutos/src/Services/Gamification/NET-Tutos.Gamification.Domain) | Pure entity models (`UserStreak`, `DailyCheckIn`, `Badge`, `UserBadge`, `UserXpRecord`), Value Objects (`XpValue`, `StreakCount`), Enums (`BadgeTier`, `XpSourceType`), and Domain Events. Contains zero database or transport dependencies. | None |
-| **Application** | [`NET-Tutos.Gamification.Application`](file:///d:/NET-Tutos/src/Services/Gamification/NET-Tutos.Gamification.Application) | Implements `IGamificationService`, CQRS Commands & Queries (`CheckInCommand`, `GetUserStreakQuery`, `GetLeaderboardQuery`), defines `IGamificationDbContext`, and validation exceptions. | `Domain`, `BuildingBlocks.Common` |
-| **Infrastructure** | [`NET-Tutos.Gamification.Infrastructure`](file:///d:/NET-Tutos/src/Services/Gamification/NET-Tutos.Gamification.Infrastructure) | Implements `IGamificationDbContext` via `GamificationDbContext` (applying all `IEntityTypeConfiguration<T>` classes from assembly) and hosts MassTransit integration event consumers. | `Application`, `Domain`, `BuildingBlocks.EventBus` |
+| **Application** | [`NET-Tutos.Gamification.Application`](file:///d:/NET-Tutos/src/Services/Gamification/NET-Tutos.Gamification.Application) | Implements `IGamificationService`, CQRS Commands & Queries (`CheckInCommand`, `GetUserStreakQuery`, `GetLeaderboardQuery`), defines EF-free `IGamificationRepository` port, and enqueues typed `OutboxMessage` events atomically. | `Domain`, `BuildingBlocks.Common`, `BuildingBlocks.EventBus` |
+| **Infrastructure** | [`NET-Tutos.Gamification.Infrastructure`](file:///d:/NET-Tutos/src/Services/Gamification/NET-Tutos.Gamification.Infrastructure) | Implements `IGamificationRepository` via `EfGamificationRepository` + `GamificationDbContext` (PostgreSQL EF migrations), `GamificationOutboxProcessor`, `MassTransitOutboxMessagePublisher`, and MassTransit consumers. | `Application`, `Domain`, `BuildingBlocks.EventBus` |
 | **API** | [`NET-Tutos.Gamification.API`](file:///d:/NET-Tutos/src/Services/Gamification/NET-Tutos.Gamification.API) | Host composition root (`Program.cs`). Configures modular endpoint groups (`StreakEndpoints`, `BadgeEndpoints`, `LeaderboardEndpoints`), installs `GlobalExceptionHandlerMiddleware`, and runs database migrations on startup. | `Application`, `Infrastructure` |
 
 ### 4.2. Event-Driven Architecture (MassTransit Consumers)
@@ -254,7 +254,8 @@ sequenceDiagram
     Gamify-->>DB: Commit Transaction
 ```
 
-- **`ChallengeSolvedConsumer`:** Awards challenge XP and unlocks the `"code-master"` badge upon achieving milestones.
+- **End-to-End Transactional Outbox (`Gamification`):** `GamificationService` (`CheckInTodayAsync`, `AwardXpAsync`) and `ChallengeSolvedConsumer` write typed `OutboxMessage` rows (`XpAwardedIntegrationEvent`, `StreakMilestoneReachedIntegrationEvent`, `BadgeUnlockedIntegrationEvent`) into `OutboxMessages` in the exact same `SaveChangesAsync()` transaction as business state. `GamificationOutboxProcessor` (`BackgroundService`, `MaxRetries=5`) drains pending rows and dispatches typed integration events via `MassTransitOutboxMessagePublisher` (`IPublishEndpoint`).
+- **`ChallengeSolvedConsumer`:** Awards challenge XP and atomically unlocks/enqueues the `"code-master"` badge upon achieving milestones.
 - **`LessonCompletedConsumer`:** Awards tutorial XP and unlocks the `"scholar"` badge upon milestone completions.
 - **`ExamPassedConsumer`:** Awards certification XP and unlocks the `"certified-pro"` badge upon achieving $\ge 80\%$ scores.
 
@@ -341,7 +342,7 @@ To provide unified access control, TLS termination, distributed tracing, and rat
 
 ---
 
-## 6. Docker Compose Multi-Container Orchestration (12 Containers)
+## 6. Docker Compose Multi-Container Orchestration (13 Containers)
 
 The platform is orchestrated via [`docker-compose.yml`](file:///d:/NET-Tutos/docker-compose.yml) on a shared bridge network:
 
@@ -350,15 +351,16 @@ The platform is orchestrated via [`docker-compose.yml`](file:///d:/NET-Tutos/doc
 | **`nettutos-gateway`** | `gateway` | `src/Gateways/Gateway/Dockerfile` | `5000:8080` | Microsoft YARP API Gateway, Rate Limiter & `/metrics` |
 | **`nettutos-web`** | `web` | `src/Presentation/Web/Dockerfile` | `5001:5000` | ASP.NET Core 10 Web BFF, Multi-Source RAG, TTS, IDE Bridge & `/metrics` |
 | **`nettutos-coderunner`** | `coderunner` | `src/Services/CodeRunner/NET-Tutos.CodeRunner.API/Dockerfile` | `5002:8080` | Sandboxed Roslyn script compilation, challenge judge & `/metrics` |
-| **`nettutos-gamification`** | `gamification` | `src/Services/Gamification/NET-Tutos.Gamification.API/Dockerfile` | `5004:8080` | Gamification microservice (`MassTransit.RabbitMQ 8.3.7`) & `/metrics` |
+| **`nettutos-gamification`** | `gamification` | `src/Services/Gamification/NET-Tutos.Gamification.API/Dockerfile` | `5004:8080` | Gamification microservice (`MassTransit.RabbitMQ 8.3.7`, Transactional Outbox) & `/metrics` |
 | **`nettutos-aitutor`** | `aitutor` | `src/Services/AiTutor/NET-Tutos.AiTutor.API/Dockerfile` | `5006:8080` | AI Tutor analysis, technical mock interview microservice & `/metrics` |
 | **`nettutos-catalog`** | `catalog` | `src/Services/Catalog/NET-Tutos.Catalog.API/Dockerfile` | `5008:8080` | Catalog, 7-stage curriculum, exam grading, certification & `/metrics` |
 | **`nettutos-prometheus`** | `prometheus` | `prom/prometheus:latest` | `9090:9090` | Prometheus time-series scraper polling `/metrics` across 7 targets (`5s`) |
+| **`nettutos-tempo`** | `tempo` | `grafana/tempo:latest` | `3200:3200`<br/>`4317:4317` | Distributed OTLP trace receiver (`gRPC :4317`) synced into Grafana |
 | **`nettutos-grafana`** | `grafana` | `grafana/grafana:latest` | `3000:3000` | Pre-provisioned Grafana dashboards (`nettutos-overview`, 12 panels) |
 | **`nettutos-kafka`** | `kafka` | `apache/kafka:latest` | `9092:9092`<br/>`29092:29092` | Apache Kafka KRaft event streaming for AI, Roslyn & Learning telemetry |
 | **`nettutos-redis`** | `redis` | `redis:7-alpine` | `6379:6379` | L2 Distributed Cache (Roslyn SHA-256, Neural TTS, Catalog & SEO Sitemap) |
 | **`nettutos-rabbitmq`** | `rabbitmq` | `rabbitmq:3-management-alpine` | `5672:5672`<br/>`15672:15672` | AMQP Message Broker & Management Web Console |
-| **`nettutos-postgres`** | `postgres` | `postgres:17-alpine` | `5432:5432` | Relational storage for Identity, Web, and Gamification |
+| **`nettutos-postgres`** | `postgres` | `pgvector/pgvector:pg17` | `5432:5432` | Relational & HNSW vector storage (`nettutos_db` & `nettutos_gamification_db`) |
 
 To spin up the entire distributed ecosystem:
 ```powershell
@@ -369,36 +371,39 @@ docker compose up -d --build
 
 ## 7. Verification & Automated Quality Gates
 
-The distributed microservices architecture, `.NET Aspire` AppHost, Kubernetes Helm chart, OTLP tracing, IDE tooling, `.NET MAUI 10` Mobile Core & Phase 28 Freeze Endpoints are verified by **255 automated tests**:
+The distributed microservices architecture, Transactional Outbox, PostgreSQL EF Core migrations, `.NET Aspire` AppHost, Kubernetes Helm chart, OTLP tracing, IDE tooling, and linked Flutter submodule (`KaitoDeus/NET-Tutos-Mobile`) are verified by **487 automated tests**:
 
 ```powershell
-# 1. Run API Gateway routing, distributed rate limiting, OTLP, correlation ID, Prometheus /metrics & Aspire/Helm spec tests (11 tests)
+# 1. API Gateway routing, rate limiting, OTLP, Tempo, Aspire/Helm checks (11 tests)
 dotnet test tests/NET-Tutos.Gateway.Tests/NET-Tutos.Gateway.Tests.csproj
 
-# 2. Run Gamification microservice domain & consumer tests (16 tests)
+# 2. Gamification domain branches, Outbox, MassTransit publisher & API host (37 tests)
 dotnet test tests/NET-Tutos.Gamification.Tests/NET-Tutos.Gamification.Tests.csproj
 
-# 3. Run CodeRunner microservice Roslyn sandbox & guardrail tests (13 tests)
+# 3. CodeRunner sandbox, worker pool, domain branches & API host (47 tests)
 dotnet test tests/NET-Tutos.CodeRunner.Tests/NET-Tutos.CodeRunner.Tests.csproj
 
-# 4. Run AiTutor microservice domain & engine tests (16 tests)
+# 4. AiTutor domain branches, engines & API host (57 tests)
 dotnet test tests/NET-Tutos.AiTutor.Tests/NET-Tutos.AiTutor.Tests.csproj
 
-# 5. Run Catalog & Assessment microservice tests (17 tests)
+# 5. Catalog & Assessment microservice tests (17 tests)
 dotnet test tests/NET-Tutos.Catalog.Tests/NET-Tutos.Catalog.Tests.csproj
 
-# 6. Run Web application unit & service tests (123 tests)
+# 6. Web application unit, architecture boundary & service tests (185 tests)
 dotnet test tests/NET-Tutos.UnitTests/NET-Tutos.UnitTests.csproj
 
-# 7. Run HTTP integration pipeline tests (42 tests)
+# 7. HTTP integration pipeline, Strangler Fig & migration tests (78 tests)
 dotnet test tests/NET-Tutos.IntegrationTests/NET-Tutos.IntegrationTests.csproj
 
-# 8. Run Mobile Core & Offline Sync unit tests (12 tests)
-dotnet test tests/NET-Tutos.Mobile.Tests/NET-Tutos.Mobile.Tests.csproj
-
-# 9. Run VS Code Extension TypeScript unit tests (5 tests)
+# 8. VS Code Extension TypeScript unit tests (6 tests)
 npm --prefix extensions/vscode-atus test
+
+# 9. Playwright E2E live browser tests (10 tests)
+npm --prefix tests/e2e test
+
+# 10. Companion Flutter Mobile repo tests (39 tests in KaitoDeus/NET-Tutos-Mobile)
+flutter test   # inside mobile-flutter/
 ```
 
-**Quality Gate Result:** **255/255 Tests Passing (250 `.NET` across 8 Test Projects + 5 VS Code Node Tests — 0 Failed, 0 Skipped).**  
-All `.NET` test suites are enforced in GitHub Actions continuous delivery via [`.github/workflows/ci.yml`](file:///d:/NET-Tutos/.github/workflows/ci.yml). For the full phase-by-phase roadmap and AI context memory, see [**10. Master Project Roadmap & AI Context Memory**](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md).
+**Quality Gate Result:** **487/487 Ecosystem Tests Passing (`432` `.NET` across 7 test projects + `6` VS Code Node + `10` Playwright E2E + `39` Flutter — 0 Failed, 0 Skipped) • `80.0%` Deduped `.NET` Line Coverage (CI gate `>= 70%`, `**/Migrations/*.cs` excluded).**  
+All `.NET`, VS Code, Helm, and Playwright suites run in GitHub Actions via [`.github/workflows/ci.yml`](file:///d:/NET-Tutos/.github/workflows/ci.yml). For the full phase-by-phase roadmap and AI context memory, see [**PROJECT_ROADMAP_AND_AI_MEMORY.md**](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md).

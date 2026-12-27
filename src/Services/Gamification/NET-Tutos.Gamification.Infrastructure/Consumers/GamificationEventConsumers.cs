@@ -1,3 +1,4 @@
+using System.Text.Json;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -38,11 +39,21 @@ public class ChallengeSolvedConsumer : IConsumer<ChallengeSolvedIntegrationEvent
             bool hasBadge = await _context.UserBadges.AnyAsync(ub => ub.UserId == msg.UserId && ub.BadgeId == badge.Id);
             if (!hasBadge)
             {
+                var unlockedAt = DateTime.UtcNow;
                 _context.UserBadges.Add(new UserBadge
                 {
                     UserId = msg.UserId,
                     BadgeId = badge.Id,
-                    UnlockedAt = DateTime.UtcNow
+                    UnlockedAt = unlockedAt
+                });
+                _context.OutboxMessages.Add(new OutboxMessage
+                {
+                    EventType = nameof(BadgeUnlockedIntegrationEvent),
+                    PayloadJson = JsonSerializer.Serialize(new BadgeUnlockedIntegrationEvent(
+                        msg.UserId,
+                        badge.Code,
+                        badge.Name)),
+                    OccurredAtUtc = unlockedAt
                 });
                 await _context.SaveChangesAsync();
                 _logger.LogInformation("User {UserId} unlocked code-master badge!", msg.UserId);

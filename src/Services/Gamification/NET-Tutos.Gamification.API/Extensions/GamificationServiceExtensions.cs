@@ -29,7 +29,7 @@ public static class GamificationServiceExtensions
         });
 
         services.AddScoped<IGamificationRepository, EfGamificationRepository>();
-        services.AddSingleton<IOutboxMessagePublisher, LoggingOutboxMessagePublisher>();
+        services.AddScoped<IOutboxMessagePublisher, MassTransitOutboxMessagePublisher>();
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
         if (!string.IsNullOrEmpty(postgresConn))
         {

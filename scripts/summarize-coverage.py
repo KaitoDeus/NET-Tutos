@@ -56,6 +56,9 @@ def collect_coverage(results_dir: str) -> tuple[list[AssemblyStats], AssemblySta
             packages_seen.add(pkg_name)
             for cls in pkg.findall("./classes/class"):
                 filename = cls.attrib.get("filename", "")
+                normalized = filename.replace("\\", "/")
+                if "/Migrations/" in normalized:
+                    continue
                 for line in cls.findall("./lines/line"):
                     num = line.attrib.get("number", "")
                     hits = int(line.attrib.get("hits", "0"))

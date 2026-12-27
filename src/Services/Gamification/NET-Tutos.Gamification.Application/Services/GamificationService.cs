@@ -1,4 +1,6 @@
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
+using NET_Tutos.BuildingBlocks.EventBus.Events;
 using NET_Tutos.Gamification.Application.Common.Interfaces;
 using NET_Tutos.Gamification.Application.Contracts;
 using NET_Tutos.Gamification.Domain.Entities;
@@ -109,10 +111,32 @@ public class GamificationService : IGamificationService
             StreakCountAtTime = streak.CurrentStreak
         });
 
-        await AwardXpInternalAsync(userId, totalXpEarned);
+        var progress = await AwardXpInternalAsync(userId, totalXpEarned);
+
+        // Enqueue outbound integration events in the same database transaction.
+        EnqueueOutboxEvent(new XpAwardedIntegrationEvent(
+            userId,
+            totalXpEarned,
+            progress.TotalXp,
+            progress.CurrentLevel,
+            $"Daily Check-In (Streak {streak.CurrentStreak})"));
+
+        if (streak.CurrentStreak is 3 or 7 or 14 or 30)
+        {
+            EnqueueOutboxEvent(new StreakMilestoneReachedIntegrationEvent(
+                userId,
+                streak.CurrentStreak));
+        }
 
         // Check milestone badges
         var unlockedBadges = await CheckAndAwardMilestoneBadgesAsync(userId, streak.CurrentStreak);
+        foreach (var badge in unlockedBadges)
+        {
+            EnqueueOutboxEvent(new BadgeUnlockedIntegrationEvent(
+                userId,
+                badge.Code,
+                badge.Name));
+        }
 
         await _repository.SaveChangesAsync();
 
@@ -129,9 +153,25 @@ public class GamificationService : IGamificationService
     public async Task<UserProgressDto> AwardXpAsync(string userId, int xpAmount, string reason)
     {
         var progress = await AwardXpInternalAsync(userId, xpAmount);
+        EnqueueOutboxEvent(new XpAwardedIntegrationEvent(
+            userId,
+            xpAmount,
+            progress.TotalXp,
+            progress.CurrentLevel,
+            reason));
         await _repository.SaveChangesAsync();
         _logger.LogInformation("Awarded {Amount} XP to User {UserId}. Reason: {Reason}", xpAmount, userId, reason);
         return progress;
+    }
+
+    private void EnqueueOutboxEvent<T>(T integrationEvent) where T : IntegrationEvent
+    {
+        _repository.AddOutboxMessage(new OutboxMessage
+        {
+            EventType = typeof(T).Name,
+            PayloadJson = JsonSerializer.Serialize(integrationEvent),
+            OccurredAtUtc = DateTime.UtcNow
+        });
     }
 
     public async Task<List<BadgeDto>> GetBadgesAsync(string? userId = null)

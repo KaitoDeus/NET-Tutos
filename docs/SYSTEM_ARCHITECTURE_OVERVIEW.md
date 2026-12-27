@@ -3,8 +3,8 @@
 Document Type: Technical Solution Architecture Specification  
 Role: Senior Business Analyst / Enterprise Solution Specialist  
 System: .NET Tutos - Comprehensive .NET Learning & Assessment Platform  
-Version: 3.0  
-Status: Approved (Extended by [09. Microservices Architecture](file:///d:/NET-Tutos/docs/MICROSERVICES_ARCHITECTURE_AND_MIGRATION.md) & [10. Master Roadmap](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md))  
+Version: 3.1  
+Status: Verified (Extended by [MICROSERVICES_ARCHITECTURE_AND_MIGRATION.md](file:///d:/NET-Tutos/docs/MICROSERVICES_ARCHITECTURE_AND_MIGRATION.md) & [PROJECT_ROADMAP_AND_AI_MEMORY.md](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md))  
 
 ---
 
@@ -16,7 +16,7 @@ The **.NET Tutos** ecosystem is architected as an N-tier layered system integrat
 graph TB
     subgraph ClientLayer ["1. Client Presentation Layer"]
         WebBrowser["Web Application Client<br/>(Bootstrap 5, Monaco Editor, Vanilla JS, SignalR Client, PWA)"]
-        MobileClient["Mobile Application Client<br/>(.NET MAUI 10 + NET-Tutos.Mobile.Core<br/>Atus SSE Streaming, Offline Leitner & STT/TTS)"]
+        MobileClient["Mobile Application Client<br/>(Flutter / Dart 3.50 — NET-Tutos-Mobile submodule<br/>Atus SSE, Offline Leitner, C#/SQL & STT/TTS)"]
     end
 
     subgraph GatewayAndApi ["2. Controller & API Layer (ASP.NET Core 10)"]
@@ -62,8 +62,8 @@ graph TB
 | Component | Technology / Framework | Version | Role & Strategic Purpose |
 | :--- | :--- | :--- | :--- |
 | **Backend Framework** | ASP.NET Core MVC | .NET 10 | Central application server providing server-rendered HTML views and exposing RESTful APIs for mobile and background clients. |
-| **Mobile Framework** | .NET MAUI (Multi-platform App UI) | .NET 10 | Native cross-platform mobile application (Android, iOS, Windows) implemented with C# and XAML. |
-| **Data Access / ORM** | Entity Framework Core | 10.0 | Object-relational mapping, database migrations, and high-performance querying using compiled LINQ, `IQueryable`, and `AsNoTracking`. |
+| **Mobile Framework** | Flutter / Dart (linked submodule [`NET-Tutos-Mobile`](https://github.com/KaitoDeus/NET-Tutos-Mobile)) | Flutter 3.50 / Dart 3.14 | Sole cross-platform mobile client (`mobile-flutter/`; legacy `.NET MAUI 10` retired in Phase 50). |
+| **Data Access / ORM** | Entity Framework Core | 10.0.16 | Object-relational mapping, PostgreSQL EF Core migrations (`AppDbContext` + `GamificationDbContext`), SQLite fallback, and `AsNoTracking` read optimization. |
 | **Relational Database** | PostgreSQL 17 (Primary via Docker Compose) / SQLite / SQL Server | 17.x / 3.x / 2022 | Persistent storage for users, curriculum, progress, coding challenges, test cases, and interview records via Npgsql EF Core. |
 | **Containerization** | Docker & Docker Compose / Kubernetes Helm | 29.x / Helm v4 | 13-container orchestration (YARP Gateway, Web BFF, 4 Microservices, PostgreSQL 17 `pgvector`, Redis 7, RabbitMQ 3, Kafka KRaft, Prometheus, Grafana Tempo & Grafana). |
 | **Code Editor** | Microsoft Monaco Editor | 0.45.0 | In-browser code editing engine (VS Code core) providing C# syntax highlighting, shortcut handling (`Ctrl+I`, `Ctrl+Enter`), and code formatting. |
@@ -171,7 +171,7 @@ sequenceDiagram
 sequenceDiagram
     autonumber
     actor Learner as Learner
-    participant Mobile as Mobile App (.NET MAUI)
+    participant Mobile as Mobile App (Flutter / NET-Tutos-Mobile)
     participant MobileApi as MobileAuthController / MobileFlashcardsController / MobileAiTutorController
     participant DB as Unified Database (AppDbContext)
     participant Web as Web Application (ASP.NET Core)

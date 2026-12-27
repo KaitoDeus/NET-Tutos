@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
 using NET_Tutos.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,10 +10,34 @@ public static class DbInitializer
     public static async Task InitializeAsync(
         AppDbContext context,
         UserManager<ApplicationUser> userManager,
-        RoleManager<IdentityRole> roleManager)
+        RoleManager<IdentityRole> roleManager,
+        ILogger? logger = null)
     {
-        // Ensure database is created
-        await context.Database.EnsureCreatedAsync();
+        // Apply versioned EF Core migrations on PostgreSQL; keep EnsureCreated for SQLite dev/test/CI.
+        if (context.Database.ProviderName?.Contains("Npgsql", StringComparison.OrdinalIgnoreCase) == true &&
+            context.Database.GetMigrations().Any())
+        {
+            try
+            {
+                await context.Database.MigrateAsync();
+            }
+            catch (Exception migEx)
+            {
+                // Legacy Docker volumes created via EnsureCreated() lack __EFMigrationsHistory.
+                if (logger != null)
+                {
+                    logger.LogWarning(migEx, "EF Core MigrateAsync skipped on existing PostgreSQL schema; falling back to idempotent table checks.");
+                }
+                else
+                {
+                    Console.Error.WriteLine($"[DbInitializer] EF Core MigrateAsync skipped on existing PostgreSQL schema: {migEx.Message}");
+                }
+            }
+        }
+        else
+        {
+            await context.Database.EnsureCreatedAsync();
+        }
 
         // Ensure newly added LMS Playground tables exist
         await EnsurePlaygroundTablesExistAsync(context);

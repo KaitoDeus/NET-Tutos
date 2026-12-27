@@ -21,6 +21,7 @@ public interface IGamificationRepository
     Task<List<UserBadge>> GetUserBadgesAsync(string userId, CancellationToken cancellationToken = default);
     Task<bool> HasUserBadgeAsync(string userId, int badgeId, CancellationToken cancellationToken = default);
     void AddUserBadge(UserBadge userBadge);
+    void AddOutboxMessage(OutboxMessage message);
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

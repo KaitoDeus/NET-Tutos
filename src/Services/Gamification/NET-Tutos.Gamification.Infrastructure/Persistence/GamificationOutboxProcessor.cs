@@ -1,8 +1,10 @@
 using System.Text.Json;
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using NET_Tutos.BuildingBlocks.EventBus.Events;
 using NET_Tutos.Gamification.Infrastructure.Data;
 
 namespace NET_Tutos.Gamification.Infrastructure.Persistence;
@@ -25,6 +27,43 @@ public sealed class LoggingOutboxMessagePublisher : IOutboxMessagePublisher
     {
         _logger.LogInformation("Outbox dispatched event {EventType} ({Length} bytes).", eventType, payloadJson.Length);
         return Task.CompletedTask;
+    }
+}
+
+/// <summary>
+/// Publishes persisted Outbox events as typed MassTransit integration events via IPublishEndpoint.
+/// </summary>
+public sealed class MassTransitOutboxMessagePublisher : IOutboxMessagePublisher
+{
+    private readonly IPublishEndpoint _publishEndpoint;
+    private readonly ILogger<MassTransitOutboxMessagePublisher> _logger;
+
+    public MassTransitOutboxMessagePublisher(
+        IPublishEndpoint publishEndpoint,
+        ILogger<MassTransitOutboxMessagePublisher> logger)
+    {
+        _publishEndpoint = publishEndpoint;
+        _logger = logger;
+    }
+
+    public async Task PublishAsync(string eventType, string payloadJson, CancellationToken cancellationToken = default)
+    {
+        object message = eventType switch
+        {
+            nameof(XpAwardedIntegrationEvent) =>
+                JsonSerializer.Deserialize<XpAwardedIntegrationEvent>(payloadJson)
+                ?? throw new InvalidOperationException($"Failed to deserialize {eventType} payload."),
+            nameof(StreakMilestoneReachedIntegrationEvent) =>
+                JsonSerializer.Deserialize<StreakMilestoneReachedIntegrationEvent>(payloadJson)
+                ?? throw new InvalidOperationException($"Failed to deserialize {eventType} payload."),
+            nameof(BadgeUnlockedIntegrationEvent) =>
+                JsonSerializer.Deserialize<BadgeUnlockedIntegrationEvent>(payloadJson)
+                ?? throw new InvalidOperationException($"Failed to deserialize {eventType} payload."),
+            _ => throw new InvalidOperationException($"Unsupported outbox event type '{eventType}'.")
+        };
+
+        await _publishEndpoint.Publish(message, message.GetType(), cancellationToken);
+        _logger.LogInformation("Outbox published {EventType} to MassTransit bus.", eventType);
     }
 }
 

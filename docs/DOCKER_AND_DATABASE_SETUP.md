@@ -3,10 +3,10 @@
 Document Type: Infrastructure, Database Architecture & DevOps Specification  
 Author: Senior Solution Architect & DevOps Lead  
 System: **.NET Tutos - Comprehensive .NET Learning & Assessment Platform**  
-Database Engine: **PostgreSQL 17 (Alpine)**  
-ORM Provider: **`Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.3**  
-Container Orchestration: **Docker & Docker Compose**  
-Status: **Production Ready & Verified**
+Database Engine: **PostgreSQL 17 (`pgvector/pgvector:pg17`)**  
+ORM Provider: **`Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.4**  
+Container Orchestration: **Docker & Docker Compose (13 Containers incl. Tempo) + `.NET Aspire` + Kubernetes Helm**  
+Status: **Verified & Local MVP Ready (EF Core PostgreSQL Migrations + `init-databases.sql`)**
 
 ---
 
@@ -87,7 +87,7 @@ The deployment environment orchestrates 13 integrated containers defined in [`do
 ### 3.1. NuGet Dependencies
 The web application project [`src/Presentation/Web/web.csproj`](file:///d:/NET-Tutos/src/Presentation/Web/web.csproj) references the latest PostgreSQL relational provider:
 ```xml
-<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
 ```
 
 ### 3.2. Resilient Provider Auto-Fallback Mechanism
@@ -96,8 +96,8 @@ In [`src/Presentation/Web/Program.cs`](file:///d:/NET-Tutos/src/Presentation/Web
 2. **Resilient Offline Fallback to SQLite**: If the Docker daemon is offline or PostgreSQL is unreachable, the runtime automatically falls back to local SQLite (`dotnet_tutorials.db`). This ensures developers can execute `dotnet run` immediately without setup roadblocks.
 3. **Legacy Timestamp Handling**: The runtime configures `AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true)` to provide full cross-provider compatibility for `DateTime` types (UTC, Local, and Unspecified).
 
-### 3.3. Standardized 31-Table Schema Catalog
-The schema engine manages 31 relational tables within the `public` schema (including `AiConversations` and `AiMessages` for persistent Atus AI chat history):
+### 3.3. Standardized Schema Catalog & EF Core Migrations
+Both `AppDbContext` (`src/Presentation/Web/Data/Migrations/PostgreSql/`) and `GamificationDbContext` (`src/Services/Gamification/NET-Tutos.Gamification.Infrastructure/Persistence/Migrations/`) now maintain versioned PostgreSQL EF Core migrations (`InitialCreate`). Fresh Docker PostgreSQL volumes are initialized via `scripts/postgres/init-databases.sql` (creating `nettutos_db` and `nettutos_gamification_db`) and migrated automatically via `MigrateAsync()`/`Migrate()`. Legacy volumes lacking `__EFMigrationsHistory` safely log a warning and apply idempotent DDL checks (`OutboxMessages`, `pgvector` HNSW `vector(768)` column, etc.), while SQLite local fallback, `IntegrationTests`, and CI `playwright-e2e` continue using `EnsureCreatedAsync()`.
 - **Identity & Access Management (RBAC)**: `AspNetUsers`, `AspNetRoles`, `AspNetUserRoles`, `AspNetUserClaims`, `AspNetUserLogins`, `AspNetUserTokens`, `AspNetRoleClaims`.
 - **LMS Curriculum & Courseware**: `Categories`, `Tutorials`, `QuizQuestions`, `CodeSnippets`, `UserLessonProgresses`, `CourseEnrollments`, `QuizAttempts`, `Certificates`.
 - **Roslyn Sandbox & Challenge Online Judge**: `CodingChallenges`, `CodeTestCases`, `CodeSubmissions`.

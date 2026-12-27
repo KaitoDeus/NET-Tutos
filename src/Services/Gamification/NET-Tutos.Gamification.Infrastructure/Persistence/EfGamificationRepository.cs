@@ -60,6 +60,9 @@ public sealed class EfGamificationRepository : IGamificationRepository
     public void AddUserBadge(UserBadge userBadge)
         => _context.UserBadges.Add(userBadge);
 
+    public void AddOutboxMessage(OutboxMessage message)
+        => _context.OutboxMessages.Add(message);
+
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         => _context.SaveChangesAsync(cancellationToken);
 }

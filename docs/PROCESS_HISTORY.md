@@ -2,7 +2,7 @@
 
 Document Type: Chronological Development History, Wave Log & Verified Snapshot  
 System: **NET-Tutos** — Enterprise Distributed .NET 10 & C# 14 Learning Ecosystem  
-Repository Span: **`2026-09-29` → `2026-12-27` (`242` commits on `main`)**  
+Repository Span: **`2026-09-29` → `2026-12-28` (`243` commits on `main`)**  
 Companion SSOT: [**10. Project Roadmap, Completed Phases & AI Context Memory**](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md)
 
 ---
@@ -199,19 +199,26 @@ flowchart LR
 - **Phase 55 (Repo-Side Resilience)**: Added `OutboxMessage`, `GamificationOutboxProcessor` (`BackgroundService`, `MaxRetries=5`), `GamificationDbContextDesignFactory`, `OutboxProcessorTests`, PostgreSQL EF Core migration `Persistence/Migrations/20261227165828_InitialCreate.cs`, and idempotent legacy `OutboxMessages` DDL fallback in `Gamification.API/Program.cs` (caught `42P01` in live `nettutos-gamification` logs and verified clean poll cycles across 7 tables); pinned `Microsoft.EntityFrameworkCore.Relational 10.0.16` (`0` `MSB3277`).
 - **Verification**: `0` warnings / `0` errors (`Release`), **`361/361`** `.NET` tests (**`416/416`** ecosystem), **`78.5%` line / `40.9%` branch** deduped coverage, **`10/10`** live Playwright E2E + **`9/9`** post-hero smoke tests, `3/3` `ArchitectureBoundaryTests`, and `4/4` screenshots `ALL_OK`.
 
+### Wave 27 — Phase 56A End-to-End Outbox, `AppDbContext` Migrations, Coverage Hygiene & 7-Spec Sync (`2026-12-28`)
+- **Transactional Outbox Wired End-to-End**: Added `XpAwardedIntegrationEvent`, `StreakMilestoneReachedIntegrationEvent`, and `BadgeUnlockedIntegrationEvent` in `BuildingBlocks.EventBus` (inheriting base `OccurredOn`), `IGamificationRepository.AddOutboxMessage`, atomic enqueue in `GamificationService` (`CheckInTodayAsync`, `AwardXpAsync`) + `ChallengeSolvedConsumer`, and scoped `MassTransitOutboxMessagePublisher` (`IPublishEndpoint`) replacing `LoggingOutboxMessagePublisher`.
+- **PostgreSQL EF Core Migrations for `AppDbContext`**: Added `AppDbContextDesignFactory` (`Npgsql.EnableLegacyTimestampBehavior`), generated `src/Presentation/Web/Data/Migrations/PostgreSql/*InitialCreate.cs` (`has-pending-model-changes` clean), updated `DbInitializer.InitializeAsync` to run `MigrateAsync()` on PostgreSQL (with legacy-volume warning fallback) while keeping `EnsureCreatedAsync()` for SQLite dev/test/CI, and added `AppDbContextMigrationTests`.
+- **Clean Coverlet & Domain Branch Coverage**: Added `coverlet.runsettings` (`**/Migrations/*.cs` excluded) wired into `.github/workflows/ci.yml` + path filter in `scripts/summarize-coverage.py` (`Gamification.Infrastructure` **`17.4% → 78.4%`**). Added `AiTutorDomainBranchTests`, `CodeRunnerDomainBranchTests`, and `GamificationDomainBranchTests` — catching & fixing missing `IEquatable<ValueObject>`/`operator ==`/`!=` in `AiTutor.Domain.Common.ValueObject`.
+- **Docs Sync**: Reconciled stale `.NET MAUI`, `12` containers, `255/255`, and migration/outbox notes across all 7 older spec docs (`BUSINESS_OVERVIEW`, `SYSTEM_ARCHITECTURE_OVERVIEW`, `FUNCTIONAL_REQUIREMENTS_BRD`, `NON_FUNCTIONAL_REQUIREMENTS`, `ARCHITECTURE_AND_DESIGN_BLUEPRINT`, `DOCKER_AND_DATABASE_SETUP`, `MICROSERVICES_ARCHITECTURE_AND_MIGRATION`).
+- **Verification**: `0` warnings / `0` errors (`Release`), **`432/432`** `.NET` tests (**`487/487`** ecosystem), **`80.0%` line (`37,471 / 46,817`) / `41.4%` branch**, `AiTutor.Domain` **`92.8%`**, `Gamification.Domain` **`83.3%`**, `CodeRunner.Domain` **`76.7%`**.
+
 ---
 
-## 4. Verified Project Snapshot (as of `2026-12-27`, Phases 53–55 Repo-Side)
+## 4. Verified Project Snapshot (as of `2026-12-28`, Phase 56A)
 
 | Metric | Verified Value | Source |
 | :--- | :--- | :--- |
-| Total Git Commits | **242** (`2026-09-29` → `2026-12-27`) | `git rev-list --count HEAD` |
+| Total Git Commits | **243** (`2026-09-29` → `2026-12-28`) | `git rev-list --count HEAD` |
 | Solution Projects | **29** across 6 folders (`00..05`) + **`mobile-flutter/`** submodule (`KaitoDeus/NET-Tutos-Mobile`) | `NET-Tutos.slnx`, `.gitmodules` |
 | Docker Compose Services | **13** (`postgres`, `redis`, `rabbitmq`, `kafka`, `coderunner`, `gamification`, `aitutor`, `catalog`, `web`, `gateway`, `prometheus`, `grafana`, `tempo`) | `docker-compose.yml` |
 | Helm Templates | **5** (`_helpers.tpl`, `infrastructure.yaml`, `microservices.yaml`, `observability.yaml`, `cert-manager.yaml`) + `dashboards/nettutos-observability.json` | `deploy/helm/nettutos/` |
 | Seeded Learning Catalog | **8** Categories, **101** Active Tutorials (**101/101** EN Markdown bodies & syllabus links), **161** Quiz Questions (VI/EN), **14** Coding Challenges (**56** Test Cases), **30** Flashcards, **12** SQL Challenges, **3** Capstone Projects, **1,000** Users | `DbInitializer`, `CurriculumExpansionSeeder`, `CurriculumQuizExpansionSeeder`, `CoreQuizDepthSeeder`, `DeepDomainQuizSeeder`, `PracticeBankExpansionSeeder`, `SqlPlaygroundService` |
-| Automated Test Suite | **416/416** ecosystem — `NET-Tutos` **377/377** (`.NET` **361/361**: `AiTutor 19`, `Catalog 17`, `CodeRunner 32`, `Gamification 20`, `Gateway 11`, `Integration 77`, `Unit 185`; VS Code `node:test` **6/6**; Playwright E2E **10/10**) + **Flutter `39/39`** in `NET-Tutos-Mobile` | `dotnet test` (Release + Coverage) + `npm test` + Playwright E2E (`:5000`) + `flutter test` (2026-12-27) |
-| Deduplicated Code Coverage | **`78.5%` line** (`37,201 / 47,371`) • **`40.9%` branch** (`5,986 / 14,625`) across 19 assemblies (CI gate: `>= 70%`) | `scripts/summarize-coverage.py` |
+| Automated Test Suite | **487/487** ecosystem — `NET-Tutos` **448/448** (`.NET` **432/432**: `AiTutor 57`, `Catalog 17`, `CodeRunner 47`, `Gamification 37`, `Gateway 11`, `Integration 78`, `Unit 185`; VS Code `node:test` **6/6**; Playwright E2E **10/10**) + **Flutter `39/39`** in `NET-Tutos-Mobile` | `dotnet test` (Release + `coverlet.runsettings`) + `npm test` + Playwright E2E (`:5000`) + `flutter test` (2026-12-28) |
+| Deduplicated Code Coverage | **`80.0%` line** (`37,471 / 46,817`) • **`41.4%` branch** (`6,078 / 14,683`, `**/Migrations/*.cs` excluded, CI gate `>= 70%`) | `scripts/summarize-coverage.py` |
 | Local Benchmark (`:5000`) | Web SSR **`182 RPS`** (p95 `73ms`), Tutorials **`617 RPS`** (p95 `17ms`), SQL **`869 RPS`** (p95 `14ms`), Leaderboard **`510 RPS`** (p95 `21ms`, post-fix `~10×`), `/metrics` **`2,221 RPS`** (p95 `2ms`), Roslyn cold **`p50 951ms / p95 1,139ms`** vs warm Redis **`746 RPS / p50 4ms / p95 8ms`** | `scripts/bench-local.mjs` |
 | NuGet CVEs (`30/30` non-MAUI `.csproj`s) | **0** vulnerable packages (`MassTransit 8.3.7` Apache 2.0, `Npgsql 10.0.4`, `EF Core 10.0.16`, `YamlDotNet 18.1.2`) | `dotnet list ... --vulnerable --include-transitive` |
 | CSP Policy | Strict enforced nonce CSP with **`script-src-attr 'none'`** | `Program.cs` & Playwright E2E |

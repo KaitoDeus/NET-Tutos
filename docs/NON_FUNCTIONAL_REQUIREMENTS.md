@@ -3,8 +3,8 @@
 Document Type: Quality Attributes & Service Level Objectives Specification  
 Role: Senior Business Analyst / Technical Auditor  
 System: .NET Tutos - Comprehensive .NET Learning & Assessment Platform  
-Document Identifier: NFR-NET-TUTOS-2026-V2  
-Status: Approved  
+Document Identifier: NFR-NET-TUTOS-2026-V3  
+Status: Verified (Phase 56A — Strict Nonce CSP `script-src-attr 'none'`, RFC 6238 TOTP MFA, Transactional Outbox, `80.0%` Line Coverage)  
 
 ---
 
@@ -52,8 +52,9 @@ graph TD
    - JWT tokens for the mobile client use HMAC-SHA256 with 256-bit cryptographic secrets, bounded validity intervals, and token revocation mechanisms.
 3. **OWASP Top 10 Vulnerability Defenses:**
    - **SQL Injection:** 100% of database access is mediated through Entity Framework Core parameterized LINQ queries.
-   - **Cross-Site Scripting (XSS):** All user-submitted text (comments, interview answers, feedback) is encoded (`escapeHtml`) prior to client-side presentation.
+   - **Cross-Site Scripting (XSS):** Strict enforced nonce-based `Content-Security-Policy` (`script-src-attr 'none'`), `MarkdownService.DisableHtml()`, and context-aware output encoding.
    - **Cross-Site Request Forgery (CSRF):** All state-modifying POST actions on the Web Application require valid `__RequestVerificationToken` headers.
+   - **Multi-Factor Authentication & Sandboxing:** Optional RFC 6238 TOTP MFA (`Security:RequireAdminMfa`) and out-of-process `NET-Tutos.CodeRunner.Worker` pool with `RoslynSemanticSandbox` syntax + `SemanticModel` allowlist.
 
 ---
 

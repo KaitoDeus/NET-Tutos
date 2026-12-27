@@ -90,6 +90,7 @@ jobs:
           --configuration Release \
           --no-build \
           --verbosity normal \
+          --settings coverlet.runsettings \
           --collect:"XPlat Code Coverage" \
           --results-directory ./TestResults/GatewayTests
 
@@ -99,6 +100,7 @@ jobs:
           --configuration Release \
           --no-build \
           --verbosity normal \
+          --settings coverlet.runsettings \
           --collect:"XPlat Code Coverage" \
           --results-directory ./TestResults/GamificationTests
 
@@ -108,6 +110,7 @@ jobs:
           --configuration Release \
           --no-build \
           --verbosity normal \
+          --settings coverlet.runsettings \
           --collect:"XPlat Code Coverage" \
           --results-directory ./TestResults/CodeRunnerTests
 
@@ -117,6 +120,7 @@ jobs:
           --configuration Release \
           --no-build \
           --verbosity normal \
+          --settings coverlet.runsettings \
           --collect:"XPlat Code Coverage" \
           --results-directory ./TestResults/AiTutorTests
 
@@ -126,6 +130,7 @@ jobs:
           --configuration Release \
           --no-build \
           --verbosity normal \
+          --settings coverlet.runsettings \
           --collect:"XPlat Code Coverage" \
           --results-directory ./TestResults/CatalogTests
 
@@ -135,6 +140,7 @@ jobs:
           --configuration Release \
           --no-build \
           --verbosity normal \
+          --settings coverlet.runsettings \
           --collect:"XPlat Code Coverage" \
           --results-directory ./TestResults/UnitTests
 
@@ -144,6 +150,7 @@ jobs:
           --configuration Release \
           --no-build \
           --verbosity normal \
+          --settings coverlet.runsettings \
           --collect:"XPlat Code Coverage" \
           --results-directory ./TestResults/IntegrationTests
 

@@ -3,9 +3,9 @@
 Document Type: Technical Solution Architecture & UI/UX Specification Suite  
 Author: Senior Solution Architect & Lead Software Engineer  
 System: .NET Tutos - Comprehensive .NET Learning & Assessment Platform  
-Scope: Web Application (ASP.NET Core 10), Mobile Client (.NET MAUI 10), Database ERD, UI/UX Wireframes  
-Version: Release 2.5  
-Status: Verified & Approved for Production (PostgreSQL 17 & Docker Orchestrated)  
+Scope: Web Application (ASP.NET Core 10), Microservices (29 `.NET 10` projects), Linked Flutter Mobile Submodule ([`NET-Tutos-Mobile`](https://github.com/KaitoDeus/NET-Tutos-Mobile)), Database ERD, UI/UX Wireframes  
+Version: Release 3.1 (Phase 56A — Transactional Outbox & PostgreSQL EF Migrations)  
+Status: Verified & Local MVP Ready (13 Docker Containers, `487/487` Ecosystem Tests, `80.0%` Line Coverage)  
 
 ---
 
@@ -27,9 +27,9 @@ d:\NET-Tutos\
 └── 📂 src/                            # [Source Code Root]
     ├── 📂 Gateways/                   # [Gateways Layer - Ingress Reverse Proxy & Traffic Director]
     │   └── 📂 Gateway/                # Microsoft YARP Reverse Proxy, Rate Limiter & Correlation ID Tracing
-    ├── 📂 Presentation/               # [Presentation Layer - Frontends & Clients]
-    │   ├── 📂 Web/                    # ASP.NET Core 10 MVC + RESTful API + SignalR Hubs + Web Dockerfile
-    │   └── 📂 Mobile/                 # Cross-platform .NET MAUI 10 native client application
+    ├── 📂 Presentation/               # [Presentation Layer - Web BFF]
+    │   └── 📂 Web/                    # ASP.NET Core 10 MVC + RESTful API + SignalR Hubs + Web Dockerfile
+    ├── 📂 mobile-flutter/             # [Git Submodule -> KaitoDeus/NET-Tutos-Mobile (Flutter / Dart)]
     ├── 📂 Services/                   # [Services Layer - Decoupled Server Microservices with 4-Layer Clean Architecture]
     │   ├── 📂 CodeRunner/             # Roslyn C# 14 compilation & test judging sandbox microservice
     │   │   ├── 📂 NET-Tutos.CodeRunner.Domain/         # Layer 1: Domain execution constraints & rules
@@ -38,7 +38,7 @@ d:\NET-Tutos\
     │   │   └── 📂 NET-Tutos.CodeRunner.API/            # Layer 4: Minimal APIs, endpoint routing & container host
     │   └── 📂 Gamification/           # Streak, XP curves, badge catalog & leaderboard microservice
     │       ├── 📂 NET-Tutos.Gamification.Domain/       # Layer 1: Domain entities (UserStreak, Badge, UserXpRecord)
-    │       ├── 📂 NET-Tutos.Gamification.Application/  # Layer 2: IGamificationService, DTOs, IGamificationDbContext
+    │       ├── 📂 NET-Tutos.Gamification.Application/  # Layer 2: IGamificationService, DTOs, IGamificationRepository
     │       ├── 📂 NET-Tutos.Gamification.Infrastructure/# Layer 3: EF Core DbContext, PostgreSQL & MassTransit consumers
     │       └── 📂 NET-Tutos.Gamification.API/          # Layer 4: ASP.NET Core API host, endpoint maps & Dockerfile
     └── 📂 Infrastructure/             # [Infrastructure Layer - Shared BuildingBlocks & EventBus]
@@ -118,8 +118,10 @@ web/
 │   └── 📄 *Translations.cs            # Pre-seeded bilingual localization dictionaries
 │
 ├── 📂 Data/                           # [Data Persistence Tier] Database Context & Seeding Pipeline
-│   ├── 📄 AppDbContext.cs             # IdentityDbContext managing 23 entity sets, configurations, and indexes
-│   ├── 📄 DbInitializer.cs            # Schema bootstrap, migrations, and initial seed data for curriculum and users
+│   ├── 📄 AppDbContext.cs             # IdentityDbContext managing ~32+ entity sets, configurations, and indexes
+│   ├── 📄 AppDbContextDesignFactory.cs# Design-time PostgreSQL factory matching runtime Npgsql timestamp behavior
+│   ├── 📂 Migrations/PostgreSql/      # Versioned EF Core PostgreSQL migrations (InitialCreate)
+│   ├── 📄 DbInitializer.cs            # MigrateAsync() on Postgres (legacy fallback) / EnsureCreated() on SQLite + seeders
 │   ├── 📄 InterviewFlashcardSeeder.cs # Pre-seeded technical interview question repository
 │   └── 📄 MockUserSeeder.cs           # Mock learner accounts for the Hall of Fame leaderboard
 │
@@ -156,53 +158,19 @@ web/
 
 ---
 
-### 1.3. Mobile Subsystem Architecture (`mobile/`)
+### 1.3. Mobile Subsystem Architecture (`mobile-flutter/` Submodule)
 
-The mobile client leverages the **MVVM (Model-View-ViewModel)** architectural pattern through `CommunityToolkit.Mvvm`, ensuring strict decoupling between the XAML declarative user interface and business logic.
+The sole mobile client is the **Flutter / Dart** repository **[`KaitoDeus/NET-Tutos-Mobile`](https://github.com/KaitoDeus/NET-Tutos-Mobile)** (extracted in Phase 49 and linked as a Git submodule at `mobile-flutter/`; the legacy `.NET MAUI 10` project was retired in Phase 50). It uses `flutter_riverpod`, `go_router` (4-tab shell), `AppStrings` live VI/EN localization, `docs/DESIGN.md` tokens, atomic offline caches, SSE Atus streaming, STT/TTS Voice Training, SQL Sandbox, C# Code Playground, Coding Challenges Judge, CheatSheet, Certificates, Study Planner, Timed Exams, and Leaderboard + 10 badges.
 
 ```text
-mobile/
-├── 📄 MauiProgram.cs                  # MAUI App Builder, Dependency Injection, and service registrations
-├── 📄 App.xaml / App.xaml.cs          # Application lifecycle handlers and shared Resource Dictionary tokens
-├── 📄 AppShell.xaml / AppShell.xaml.cs# Navigation topology with Shell Flyout/Tab Menu (Home, Tutorials, Roadmap, Flashcards)
-├── 📄 NET_Tutos.Mobile.csproj         # Target framework specifications (Android API 21-36, iOS, Windows)
-│
-├── 📂 Models/                         # Client Data Models
-│   └── 📄 MobileModels.cs             # Client-side definitions: UserProfile, TutorialSummary, FlashcardItem
-│
-├── 📂 Services/                       # Network Communication & Platform Services
-│   ├── 📄 ApiService.cs               # HttpClient wrapper calling Web APIs with Bearer Token management
-│   └── 📄 ThemeService.cs             # Synchronizes dark/light themes with operating system preferences
-│
-├── 📂 ViewModels/                     # Reactive ViewModel Tier (MVVM)
-│   ├── 📄 BaseViewModel.cs            # Root ViewModel providing IsBusy, Title, and INotifyPropertyChanged
-│   ├── 📄 HomeViewModel.cs            # Learner dashboard stats, active streak indicators, featured categories
-│   ├── 📄 TutorialsViewModel.cs       # Search, filtering by category taxonomy, and paginated lesson lists
-│   ├── 📄 TutorialDetailViewModel.cs  # Markdown lesson reader and lesson completion trigger (+20 XP)
-│   ├── 📄 RoadmapViewModel.cs         # Visual learner roadmap progress tracker
-│   ├── 📄 FlashcardsViewModel.cs      # Interactive 3D flip card review session with Leitner ratings
-│   ├── 📄 LoginViewModel.cs           # User authentication and secure token storage via MAUI Preferences
-│   └── 📄 SettingsViewModel.cs        # Theme configuration and configurable API host URL (default: 10.0.2.2)
-│
-├── 📂 Views/                          # Native Declarative XAML User Interface
-│   ├── 📄 HomePage.xaml               # Home dashboard with progress summaries and active course cards
-│   ├── 📄 TutorialsPage.xaml          # Lesson catalog with real-time search and filter controls
-│   ├── 📄 TutorialDetailPage.xaml    # Mobile-optimized Markdown reader with code syntax rendering
-│   ├── 📄 RoadmapPage.xaml            # Step-by-step 4-stage learning path visualization
-│   ├── 📄 FlashcardsPage.xaml         # 3D animated flashcard review interface
-│   ├── 📄 LoginPage.xaml              # Authentication form with 1-click pre-configured demo accounts
-│   └── 📄 SettingsPage.xaml           # Application preferences and backend API endpoint settings
-│
-├── 📂 Platforms/                      # Platform-Specific Native Code & Manifests
-│   ├── 📂 Android/                    # AndroidManifest.xml, MainActivity.cs, API level 36 target
-│   ├── 📂 iOS/                        # Info.plist, AppDelegate.cs
-│   └── 📂 Windows/                    # Package.appxmanifest, App.xaml.cs
-│
-└── 📂 Resources/                      # Multi-Platform Visual & Font Assets
-    ├── 📂 AppIcon/ & 📂 Splash/       # Vector SVG application icons and launch splash screens
-    ├── 📂 Fonts/                      # Embedded typography (OpenSans-Regular, OpenSans-Semibold)
-    ├── 📂 Images/                     # Vector SVG icons for bottom tab navigation
-    └── 📂 Styles/                     # Global styling resources (Colors.xaml, Styles.xaml)
+mobile-flutter/ (Git submodule -> https://github.com/KaitoDeus/NET-Tutos-Mobile)
+├── pubspec.yaml                       # Flutter 3.50 / Dart 3.14 dependencies & app version 1.1.0+2
+├── lib/
+│   ├── main.dart                      # App bootstrap & Riverpod ProviderScope
+│   ├── core/                          # Theme (DESIGN.md tokens), GoRouter, API client, AppStrings, services
+│   └── features/                      # Home, Tutorials, Roadmap, Flashcards, AtusChat, Voice, SQL, Playground,
+│                                      # CodingChallenges, CheatSheet, Certificates, Planner, Exams, Leaderboard, Auth, Settings
+└── test/                              # 39 unit & widget tests (Light/Dark, offline stores, SSE, screens)
 ```
 
 ---
@@ -244,7 +212,7 @@ The solution implements an **N-Tier Distributed Architecture**, combining server
 flowchart TD
     subgraph ClientTier ["1. Client Presentation Tier"]
         WebClient["Web Application (Responsive)<br/>Bootstrap 5.3 + Monaco Editor + Prism.js + PWA"]
-        MobileClient["Mobile Application (.NET MAUI 10)<br/>Android / iOS / Windows (MVVM Toolkit)"]
+        MobileClient["Mobile Application (Flutter / Dart)<br/>NET-Tutos-Mobile submodule (Riverpod + GoRouter)"]
     end
 
     subgraph ApiGatewayTier ["2. Controller & Real-Time Gateway Tier (ASP.NET Core 10)"]
@@ -269,7 +237,7 @@ flowchart TD
         Postgres[("Primary: PostgreSQL 17 (Docker Compose)<br/>nettutos_db:5432")]
         SQLite[("Resilient Fallback: SQLite<br/>dotnet_tutorials.db")]
         SQLServer[("Optional: Microsoft SQL Server<br/>LocalDB")]
-        SecureStore["Client Storage<br/>(MAUI Preferences / Browser LocalStorage)"]
+        SecureStore["Client Storage<br/>(Flutter SecureStorage / SharedPrefs / Browser LocalStorage)"]
     end
 
     WebClient -->|HTTP / HTTPS| MVC
@@ -547,7 +515,7 @@ The Playground interface utilizes a **split-screen IDE layout**, enabling learne
 +---------------------------------------------------------------------------------------------------+
 ```
 
-### 5.3. Mobile Client Layout (.NET MAUI Tab Navigation)
+### 5.3. Mobile Client Layout (Flutter 4-Tab Shell — `NET-Tutos-Mobile`)
 
 ```text
 +-----------------------------------+
@@ -577,7 +545,7 @@ The Playground interface utilizes a **split-screen IDE layout**, enabling learne
 | +-------------------------------+ |
 | [ 🔴 Review Needed ] [ 🟢 Mastered ] |
 +-----------------------------------+
-| [ 🏠 Home | 📚 Lessons | 🗺️ Roadmap | 🎴 Flashcards | ⚙️ Settings ] |
+| [ 🏠 Home | 📚 Lessons | 🗺️ Roadmap | 👤 Account ] |
 +-----------------------------------+
 ```
 
