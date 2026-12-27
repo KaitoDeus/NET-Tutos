@@ -2,7 +2,7 @@
 
 Document Type: Chronological Development History, Wave Log & Verified Snapshot  
 System: **NET-Tutos** — Enterprise Distributed .NET 10 & C# 14 Learning Ecosystem  
-Repository Span: **`2026-09-29` → `2026-12-28` (`243` commits on `main`)**  
+Repository Span: **`2026-09-29` → `2026-12-28` (`245` commits on `main`, tagged `v1.0.0`)**  
 Companion SSOT: [**10. Project Roadmap, Completed Phases & AI Context Memory**](file:///d:/NET-Tutos/docs/PROJECT_ROADMAP_AND_AI_MEMORY.md)
 
 ---
@@ -206,19 +206,25 @@ flowchart LR
 - **Docs Sync**: Reconciled stale `.NET MAUI`, `12` containers, `255/255`, and migration/outbox notes across all 7 older spec docs (`BUSINESS_OVERVIEW`, `SYSTEM_ARCHITECTURE_OVERVIEW`, `FUNCTIONAL_REQUIREMENTS_BRD`, `NON_FUNCTIONAL_REQUIREMENTS`, `ARCHITECTURE_AND_DESIGN_BLUEPRINT`, `DOCKER_AND_DATABASE_SETUP`, `MICROSERVICES_ARCHITECTURE_AND_MIGRATION`).
 - **Verification**: `0` warnings / `0` errors (`Release`), **`432/432`** `.NET` tests (**`487/487`** ecosystem), **`80.0%` line (`37,471 / 46,817`) / `41.4%` branch**, `AiTutor.Domain` **`92.8%`**, `Gamification.Domain` **`83.3%`**, `CodeRunner.Domain` **`76.7%`**.
 
+### Wave 28 — Phase 57 (`v1.0.0`) Mobile TOTP MFA, Flutter Parity, `>=92%` Domain Branches & Partial Splits (`2026-12-28`)
+- **Security Fix — End-to-End Mobile TOTP MFA**: Discovered and closed MFA bypass in `MobileAuthController.Login` (`CheckPasswordSignInAsync` did not check `TwoFactorEnabled`). Added purpose-scoped 5-minute HMAC challenge tokens (`MobileAuthService`), `POST /api/mobile/auth/verify-2fa` (fixed Identity recovery-code hyphen preservation `XXXXX-YYYYY`, brute-force lockout protection), `MobileTwoFactorAuthTests`, and 2-step TOTP / recovery-code UI in Flutter `LoginScreen`.
+- **Flutter Feature Parity (`KaitoDeus/NET-Tutos-Mobile`)**: Added `ProjectsApiController` (`/api/projects`), `ActivityApiController` (`/api/activity`), and Flutter `ArenaScreen` (`/arena`), `ProjectsScreen` (`/projects`), `ActivityScreen` (`/activity`) plus `phase57_mfa_and_parity_test.dart` (`42/42` Flutter tests).
+- **Domain Branch Coverage `>= 92%` & Partial Splits**: Added null-equality & operator branches across `CodeRunner.Domain` (`76.7% → 93.3%`) and `Gamification.Domain` (`83.3% → 97.2%`; `AiTutor.Domain` `92.8%`). Split `DbInitializer.cs` (`DbInitializer.Schema.cs`) and `LocalizationHelper.cs` (`LocalizationHelper.Maps.cs`) cleanly as `partial static class`.
+- **Verification**: `0` warnings / `0` errors (`Release`), **`434/434`** `.NET` tests (**`492/492`** ecosystem), **`80.2%` line (`37,781 / 47,100`) / `41.1%` branch**.
+
 ---
 
-## 4. Verified Project Snapshot (as of `2026-12-28`, Phase 56A)
+## 4. Verified Project Snapshot (as of `2026-12-28`, `v1.0.0` Release)
 
 | Metric | Verified Value | Source |
 | :--- | :--- | :--- |
-| Total Git Commits | **243** (`2026-09-29` → `2026-12-28`) | `git rev-list --count HEAD` |
+| Total Git Commits | **245** (`2026-09-29` → `2026-12-28`) | `git rev-list --count HEAD` |
 | Solution Projects | **29** across 6 folders (`00..05`) + **`mobile-flutter/`** submodule (`KaitoDeus/NET-Tutos-Mobile`) | `NET-Tutos.slnx`, `.gitmodules` |
 | Docker Compose Services | **13** (`postgres`, `redis`, `rabbitmq`, `kafka`, `coderunner`, `gamification`, `aitutor`, `catalog`, `web`, `gateway`, `prometheus`, `grafana`, `tempo`) | `docker-compose.yml` |
 | Helm Templates | **5** (`_helpers.tpl`, `infrastructure.yaml`, `microservices.yaml`, `observability.yaml`, `cert-manager.yaml`) + `dashboards/nettutos-observability.json` | `deploy/helm/nettutos/` |
 | Seeded Learning Catalog | **8** Categories, **101** Active Tutorials (**101/101** EN Markdown bodies & syllabus links), **161** Quiz Questions (VI/EN), **14** Coding Challenges (**56** Test Cases), **30** Flashcards, **12** SQL Challenges, **3** Capstone Projects, **1,000** Users | `DbInitializer`, `CurriculumExpansionSeeder`, `CurriculumQuizExpansionSeeder`, `CoreQuizDepthSeeder`, `DeepDomainQuizSeeder`, `PracticeBankExpansionSeeder`, `SqlPlaygroundService` |
-| Automated Test Suite | **487/487** ecosystem — `NET-Tutos` **448/448** (`.NET` **432/432**: `AiTutor 57`, `Catalog 17`, `CodeRunner 47`, `Gamification 37`, `Gateway 11`, `Integration 78`, `Unit 185`; VS Code `node:test` **6/6**; Playwright E2E **10/10**) + **Flutter `39/39`** in `NET-Tutos-Mobile` | `dotnet test` (Release + `coverlet.runsettings`) + `npm test` + Playwright E2E (`:5000`) + `flutter test` (2026-12-28) |
-| Deduplicated Code Coverage | **`80.0%` line** (`37,471 / 46,817`) • **`41.4%` branch** (`6,078 / 14,683`, `**/Migrations/*.cs` excluded, CI gate `>= 70%`) | `scripts/summarize-coverage.py` |
+| Automated Test Suite | **492/492** ecosystem — `NET-Tutos` **450/450** (`.NET` **434/434**: `AiTutor 57`, `Catalog 17`, `CodeRunner 47`, `Gamification 37`, `Gateway 11`, `Integration 80`, `Unit 185`; VS Code `node:test` **6/6**; Playwright E2E **10/10**) + **Flutter `42/42`** in `NET-Tutos-Mobile` | `dotnet test` (Release + `coverlet.runsettings`) + `npm test` + Playwright E2E (`:5000`) + `flutter test` (2026-12-28) |
+| Deduplicated Code Coverage | **`80.2%` line** (`37,781 / 47,100`) • **`41.1%` branch** (`6,079 / 14,797`, `**/Migrations/*.cs` excluded, CI gate `>= 70%`) | `scripts/summarize-coverage.py` |
 | Local Benchmark (`:5000`) | Web SSR **`182 RPS`** (p95 `73ms`), Tutorials **`617 RPS`** (p95 `17ms`), SQL **`869 RPS`** (p95 `14ms`), Leaderboard **`510 RPS`** (p95 `21ms`, post-fix `~10×`), `/metrics` **`2,221 RPS`** (p95 `2ms`), Roslyn cold **`p50 951ms / p95 1,139ms`** vs warm Redis **`746 RPS / p50 4ms / p95 8ms`** | `scripts/bench-local.mjs` |
 | NuGet CVEs (`30/30` non-MAUI `.csproj`s) | **0** vulnerable packages (`MassTransit 8.3.7` Apache 2.0, `Npgsql 10.0.4`, `EF Core 10.0.16`, `YamlDotNet 18.1.2`) | `dotnet list ... --vulnerable --include-transitive` |
 | CSP Policy | Strict enforced nonce CSP with **`script-src-attr 'none'`** | `Program.cs` & Playwright E2E |

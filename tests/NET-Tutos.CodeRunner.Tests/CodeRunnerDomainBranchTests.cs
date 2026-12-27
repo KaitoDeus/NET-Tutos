@@ -84,5 +84,19 @@ public sealed class CodeRunnerDomainBranchTests
         var ex = new ExecutionTimeoutException(TimeSpan.FromSeconds(3.5));
         ex.Limit.Should().Be(TimeSpan.FromSeconds(3.5));
         ex.Message.Should().Contain($"{3.5:F1}");
+
+        // Cover ValueObject null equality and operator branches.
+        SourceCode? nullA = null;
+        SourceCode? nullB = null;
+        var sample = new SourceCode("x");
+        (nullA == nullB).Should().BeTrue();
+        (nullA == sample).Should().BeFalse();
+        (sample == nullA).Should().BeFalse();
+        (sample != nullA).Should().BeTrue();
+        sample.Equals((NET_Tutos.CodeRunner.Domain.Common.ValueObject?)null).Should().BeFalse();
+
+        var forbiddenEx = new ForbiddenSyntaxException("System.IO.File");
+        forbiddenEx.ForbiddenKeyword.Should().Be("System.IO.File");
+        forbiddenEx.Message.Should().Contain("System.IO.File");
     }
 }

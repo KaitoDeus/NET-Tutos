@@ -85,5 +85,14 @@ public sealed class GamificationDomainBranchTests
         outbox.Id.Should().NotBe(Guid.Empty);
         outbox.RetryCount.Should().Be(0);
         outbox.ProcessedAtUtc.Should().BeNull();
+
+        // Cover ValueObject null equality and operator branches.
+        StreakCount? nullA = null;
+        StreakCount? nullB = null;
+        var active = new StreakCount(5);
+        (nullA == nullB).Should().BeTrue();
+        (nullA == active).Should().BeFalse();
+        (active == nullA).Should().BeFalse();
+        active.Equals((NET_Tutos.Gamification.Domain.Common.ValueObject?)null).Should().BeFalse();
     }
 }

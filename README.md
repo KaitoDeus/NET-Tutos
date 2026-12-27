@@ -3,8 +3,8 @@
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![C# 14](https://img.shields.io/badge/C%23-14.0-239120?logo=csharp)](https://learn.microsoft.com/dotnet/csharp/)
 [![Projects](https://img.shields.io/badge/Solution-29_Projects-512BD4)](NET-Tutos.slnx)
-[![Tests](https://img.shields.io/badge/Tests-487%2F487_Ecosystem-10B981)](#test-suite-summary)
-[![Coverage](https://img.shields.io/badge/Line_Coverage-80.0%25_(CI_%E2%89%A570%25)-10B981)](docs/TESTING_STRATEGY_AND_TEST_CASES.md)
+[![Tests](https://img.shields.io/badge/Tests-492%2F492_Ecosystem-10B981)](#test-suite-summary)
+[![Coverage](https://img.shields.io/badge/Line_Coverage-80.2%25_(CI_%E2%89%A570%25)-10B981)](docs/TESTING_STRATEGY_AND_TEST_CASES.md)
 [![Flutter Submodule](https://img.shields.io/badge/Mobile-NET--Tutos--Mobile_(Flutter)-02569B?logo=flutter&logoColor=white)](https://github.com/KaitoDeus/NET-Tutos-Mobile)
 [![VS Code Extension](https://img.shields.io/badge/VS_Code-Atus_v0.2.0-007ACC?logo=visualstudiocode&logoColor=white)](extensions/vscode-atus)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -116,20 +116,20 @@ See [`KaitoDeus/NET-Tutos-Mobile`](https://github.com/KaitoDeus/NET-Tutos-Mobile
 
 ## Test Suite Summary
 
-**Ecosystem Total: `487 / 487` Automated Tests** (`448` in `NET-Tutos` + `39` in `NET-Tutos-Mobile`) • **Deduplicated `.NET` Line Coverage: `80.0%` (`37,471 / 46,817`, branch `41.4%`, `**/Migrations/*.cs` excluded, CI gate `>= 70%`)**:
+**Ecosystem Total: `492 / 492` Automated Tests** (`450` in `NET-Tutos` + `42` in `NET-Tutos-Mobile`) • **Deduplicated `.NET` Line Coverage: `80.2%` (`37,781 / 47,100`, branch `41.1%`, `**/Migrations/*.cs` excluded, CI gate `>= 70%`)**:
 
 | Suite | Count | Scope |
 | :--- | :---: | :--- |
 | `NET-Tutos.UnitTests` | 185 | Roslyn, AI offline RAG, 101/101 EN translations, 161 quizzes, SQL, Arena, Redis, OTel/Prometheus histograms & alerts, `ArchitectureBoundaryTests`, SEO |
-| `NET-Tutos.IntegrationTests` | 78 | Isolated SQLite HTTP pipeline, OWASP Top 10:2025, MFA/CSP, mobile APIs, leaderboard privacy, judge security, `StranglerFigFallbackTests`, `AppDbContextMigrationTests` |
-| `NET-Tutos.AiTutor.Tests` | 57 | Big-O, compiler diagnostics, xUnit synthesis, interview rubric, `AiTutorApiHostTests` (`78.0%` API host), `AiTutorDomainBranchTests` (`92.8%` domain branch) |
-| `NET-Tutos.CodeRunner.Tests` | 47 | `RoslynSemanticSandbox`, out-of-process worker pool, 16-way concurrency & infinite-loop kill, `CodeRunnerApiHostTests` (`58.7%` API host), `CodeRunnerDomainBranchTests` (`76.7%` domain branch) |
-| `NET-Tutos.Gamification.Tests` | 37 | XP/Streak domain (`83.3%` branch), `IGamificationRepository`, end-to-end Transactional Outbox + `MassTransitOutboxMessagePublisher`, `GamificationApiHostTests` (`53.0%` API host) |
+| `NET-Tutos.IntegrationTests` | 80 | Isolated SQLite HTTP pipeline, OWASP Top 10:2025, MFA/CSP, `MobileTwoFactorAuthTests`, `StranglerFigFallbackTests`, `AppDbContextMigrationTests`, Projects/Activity APIs |
+| `NET-Tutos.AiTutor.Tests` | 57 | Big-O, compiler diagnostics, xUnit synthesis, interview rubric, `AiTutorApiHostTests` (`77.4%` API host), `AiTutorDomainBranchTests` (`92.8%` branch) |
+| `NET-Tutos.CodeRunner.Tests` | 47 | `RoslynSemanticSandbox`, out-of-process worker pool, 16-way concurrency & infinite-loop kill, `CodeRunnerApiHostTests` (`58.7%` API host), `CodeRunnerDomainBranchTests` (`93.3%` branch) |
+| `NET-Tutos.Gamification.Tests` | 37 | XP/Streak domain (`97.2%` branch), `IGamificationRepository`, end-to-end Transactional Outbox + `MassTransitOutboxMessagePublisher`, `GamificationApiHostTests` (`53.0%` API host) |
 | `NET-Tutos.Catalog.Tests` | 17 | DDD value objects, bilingual sections, track estimator, certificate verification |
 | `NET-Tutos.Gateway.Tests` | 11 | YARP routing, distributed rate limits, Aspire, Tempo, Helm template checks |
 | `extensions/vscode-atus` (`node:test`) | 6 | `AtusClient`, SQL/quiz helpers, lesson sync, diagnostic mapper |
 | `tests/e2e` (Playwright) | 10 | Strict nonce CSP, navbar, login/reset, quiz grading, authenticated C#/SQL/leaderboard/metrics E2E, mobile viewport |
-| **`mobile-flutter` (`NET-Tutos-Mobile`)** | **39** | DTOs, VI/EN strings, Leitner/offline stores, SSE parser, widget & screen tests |
+| **`mobile-flutter` (`NET-Tutos-Mobile`)** | **42** | DTOs, VI/EN strings, Leitner/offline stores, SSE parser, TOTP MFA 2-step login, Arena/Projects/Activity, widget & screen tests |
 
 **Measured Local Benchmarks (`http://127.0.0.1:5000`, 13-container Docker Compose, i5-12400F / 31.8 GB RAM):**
 - Gateway `/healthz`: **`866.5 RPS`** (p95 `17.4 ms`) • Web SSR `/?culture=en`: **`182.1 RPS`** (p95 `72.8 ms`) • Tutorials API: **`616.7 RPS`** (p95 `16.7 ms`)
@@ -159,7 +159,7 @@ All architectural specifications, roadmap history, and engineering standards liv
 | [docs/DOCKER_AND_DATABASE_SETUP.md](docs/DOCKER_AND_DATABASE_SETUP.md) | PostgreSQL 17 `pgvector`, Redis, Kafka & Docker Compose guide |
 | [docs/TESTING_STRATEGY_AND_TEST_CASES.md](docs/TESTING_STRATEGY_AND_TEST_CASES.md) | Automated testing matrix & CI/CD quality gates |
 | [docs/PROJECT_ROADMAP_AND_AI_MEMORY.md](docs/PROJECT_ROADMAP_AND_AI_MEMORY.md) | Phases 1–56 roadmap, invariants & AI context memory (SSOT) |
-| [docs/PROCESS_HISTORY.md](docs/PROCESS_HISTORY.md) | Chronological engineering changelog (243 commits) |
+| [docs/PROCESS_HISTORY.md](docs/PROCESS_HISTORY.md) | Chronological engineering changelog (245 commits) |
 | [docs/DESIGN.md](docs/DESIGN.md) | UI design tokens & anti-AI-slop constitution |
 | [docs/AI_SKILLS.md](docs/AI_SKILLS.md) | Cross-machine AI skills & repository hygiene guide |
 | [SECURITY.md](SECURITY.md) | Security policy & vulnerability reporting |

@@ -71,6 +71,105 @@ public class MobileAuthController : ControllerBase
             });
         }
 
+        if (await _userManager.GetTwoFactorEnabledAsync(user))
+        {
+            var challengeToken = _mobileAuthService.GenerateTwoFactorChallengeToken(user);
+            bool isEn = HttpContext.IsEnglish();
+            return Ok(new MobileAuthResponse
+            {
+                IsSuccess = false,
+                RequiresTwoFactor = true,
+                TwoFactorToken = challengeToken,
+                Message = isEn
+                    ? "Enter the 6-digit authenticator code or a recovery code."
+                    : "Vui lòng nhập mã xác thực 6 số từ ứng dụng Authenticator hoặc mã khôi phục."
+            });
+        }
+
+        return Ok(await BuildSuccessAuthResponseAsync(user, "Đăng nhập thành công!"));
+    }
+
+    [HttpPost("verify-2fa")]
+    public async Task<IActionResult> VerifyTwoFactor([FromBody] MobileVerifyTwoFactorRequest request)
+    {
+        bool isEn = HttpContext.IsEnglish();
+        if (string.IsNullOrWhiteSpace(request.TwoFactorToken) || string.IsNullOrWhiteSpace(request.Code))
+        {
+            return BadRequest(new MobileAuthResponse
+            {
+                IsSuccess = false,
+                RequiresTwoFactor = true,
+                Message = isEn ? "Challenge token and verification code are required." : "Thiếu token xác thực hoặc mã 2FA."
+            });
+        }
+
+        var (isValid, userId) = _mobileAuthService.ValidateTwoFactorChallengeToken(request.TwoFactorToken);
+        if (!isValid || string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized(new MobileAuthResponse
+            {
+                IsSuccess = false,
+                Message = isEn ? "Two-factor session expired. Please sign in again." : "Phiên xác thực 2FA đã hết hạn. Vui lòng đăng nhập lại."
+            });
+        }
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null)
+        {
+            return Unauthorized(new MobileAuthResponse
+            {
+                IsSuccess = false,
+                Message = isEn ? "Account not found." : "Không tìm thấy tài khoản."
+            });
+        }
+
+        if (await _userManager.IsLockedOutAsync(user))
+        {
+            return StatusCode(StatusCodes.Status423Locked, new MobileAuthResponse
+            {
+                IsSuccess = false,
+                Message = isEn
+                    ? "Account is temporarily locked due to too many failed attempts."
+                    : "Tài khoản tạm thời bị khóa do nhập sai quá nhiều lần."
+            });
+        }
+
+        bool verified;
+        if (request.IsRecoveryCode)
+        {
+            // ASP.NET Core Identity recovery codes keep their hyphen separator (e.g. XXXXX-YYYYY).
+            var normalizedRecoveryCode = request.Code.Replace(" ", string.Empty).Trim();
+            var redeemResult = await _userManager.RedeemTwoFactorRecoveryCodeAsync(user, normalizedRecoveryCode);
+            verified = redeemResult.Succeeded;
+        }
+        else
+        {
+            var normalizedCode = request.Code.Replace(" ", string.Empty).Replace("-", string.Empty).Trim();
+            verified = await _userManager.VerifyTwoFactorTokenAsync(
+                user,
+                _userManager.Options.Tokens.AuthenticatorTokenProvider,
+                normalizedCode);
+        }
+
+        if (!verified)
+        {
+            await _userManager.AccessFailedAsync(user);
+            return Unauthorized(new MobileAuthResponse
+            {
+                IsSuccess = false,
+                RequiresTwoFactor = true,
+                Message = isEn
+                    ? "Invalid verification or recovery code."
+                    : "Mã xác thực hoặc mã khôi phục không chính xác."
+            });
+        }
+
+        await _userManager.ResetAccessFailedCountAsync(user);
+        return Ok(await BuildSuccessAuthResponseAsync(user, isEn ? "Sign in successful!" : "Đăng nhập thành công!"));
+    }
+
+    private async Task<MobileAuthResponse> BuildSuccessAuthResponseAsync(ApplicationUser user, string message)
+    {
         var token = _mobileAuthService.GenerateToken(user);
         var completedCount = await _context.UserLessonProgresses
             .CountAsync(p => p.UserId == user.Id && p.IsCompleted);
@@ -88,13 +187,13 @@ public class MobileAuthController : ControllerBase
             CompletedLessonsCount = completedCount
         };
 
-        return Ok(new MobileAuthResponse
+        return new MobileAuthResponse
         {
             IsSuccess = true,
-            Message = "Đăng nhập thành công!",
+            Message = message,
             Token = token,
             User = userDto
-        });
+        };
     }
 
     [HttpPost("register")]

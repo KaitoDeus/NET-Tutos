@@ -15,10 +15,19 @@ public class MobileRegisterRequest
     public string FullName { get; set; } = string.Empty;
 }
 
+public class MobileVerifyTwoFactorRequest
+{
+    public string TwoFactorToken { get; set; } = string.Empty;
+    public string Code { get; set; } = string.Empty;
+    public bool IsRecoveryCode { get; set; }
+}
+
 public class MobileAuthResponse
 {
     public bool IsSuccess { get; set; }
     public string Message { get; set; } = string.Empty;
+    public bool RequiresTwoFactor { get; set; }
+    public string? TwoFactorToken { get; set; }
     public string? Token { get; set; }
     public MobileUserDto? User { get; set; }
 }

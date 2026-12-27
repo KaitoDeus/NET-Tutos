@@ -9,6 +9,8 @@ public interface IMobileAuthService
 {
     string GenerateToken(ApplicationUser user);
     (bool IsValid, string? UserId) ValidateToken(string token);
+    string GenerateTwoFactorChallengeToken(ApplicationUser user);
+    (bool IsValid, string? UserId) ValidateTwoFactorChallengeToken(string token);
 }
 
 public class MobileAuthService : IMobileAuthService
@@ -33,22 +35,39 @@ public class MobileAuthService : IMobileAuthService
         }
     }
 
+    private const string AccessPurpose = "access";
+    private const string TwoFactorPurpose = "2fa_challenge";
+
     private class TokenPayload
     {
         public string UserId { get; set; } = string.Empty;
         public string Username { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
+        public string Purpose { get; set; } = AccessPurpose;
         public long ExpiresAt { get; set; }
     }
 
     public string GenerateToken(ApplicationUser user)
+        => IssueSignedToken(user, AccessPurpose, TimeSpan.FromDays(30));
+
+    public string GenerateTwoFactorChallengeToken(ApplicationUser user)
+        => IssueSignedToken(user, TwoFactorPurpose, TimeSpan.FromMinutes(5));
+
+    public (bool IsValid, string? UserId) ValidateToken(string token)
+        => ValidateSignedToken(token, expectedPurpose: AccessPurpose, allowMissingPurpose: true);
+
+    public (bool IsValid, string? UserId) ValidateTwoFactorChallengeToken(string token)
+        => ValidateSignedToken(token, expectedPurpose: TwoFactorPurpose, allowMissingPurpose: false);
+
+    private string IssueSignedToken(ApplicationUser user, string purpose, TimeSpan lifetime)
     {
         var payload = new TokenPayload
         {
             UserId = user.Id,
             Username = user.UserName ?? string.Empty,
             Email = user.Email ?? string.Empty,
-            ExpiresAt = DateTimeOffset.UtcNow.AddDays(30).ToUnixTimeSeconds()
+            Purpose = purpose,
+            ExpiresAt = DateTimeOffset.UtcNow.Add(lifetime).ToUnixTimeSeconds()
         };
 
         var json = JsonSerializer.Serialize(payload);
@@ -62,7 +81,7 @@ public class MobileAuthService : IMobileAuthService
         return $"{payloadBase64}.{signatureBase64}";
     }
 
-    public (bool IsValid, string? UserId) ValidateToken(string token)
+    private (bool IsValid, string? UserId) ValidateSignedToken(string token, string expectedPurpose, bool allowMissingPurpose)
     {
         if (string.IsNullOrWhiteSpace(token))
             return (false, null);
@@ -86,6 +105,12 @@ public class MobileAuthService : IMobileAuthService
             var payload = JsonSerializer.Deserialize<TokenPayload>(json);
 
             if (payload == null || string.IsNullOrEmpty(payload.UserId))
+                return (false, null);
+
+            var actualPurpose = string.IsNullOrEmpty(payload.Purpose) && allowMissingPurpose
+                ? AccessPurpose
+                : payload.Purpose;
+            if (!string.Equals(actualPurpose, expectedPurpose, StringComparison.Ordinal))
                 return (false, null);
 
             var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();

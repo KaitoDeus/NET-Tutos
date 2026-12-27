@@ -5,7 +5,7 @@ System: .NET Tutos - Comprehensive .NET Learning & Assessment Platform
 Scope: Unit Testing, Integration Testing, Sandboxed Execution, CI/CD Automated Quality Gates  
 Target Framework: .NET 10 (`net10.0`), C# 14 & Node.js 22 / TypeScript 5.7 (VS Code Extension)  
 Tooling: xUnit 2.9, FluentAssertions 7.2, Moq 4.20, Coverlet 6.0, Microsoft.AspNetCore.Mvc.Testing 10.0, `node:test`  
-Status: Verified & Integrated in Automated CI Pipeline (**487/487 Ecosystem Tests Passing • 80.0% Line Coverage**)  
+Status: Verified & Integrated in Automated CI Pipeline (**492/492 Ecosystem Tests Passing • 80.2% Line Coverage**)  
 
 ---
 
@@ -179,7 +179,7 @@ flowchart LR
 
 ### CI Quality Thresholds:
 - **Build Quality:** Zero compilation warnings/errors in Release mode.
-- **Test Pass Rate:** **100% Pass Rate required** (`487/487` ecosystem: `432` `.NET` + `6` VS Code + `10` Playwright E2E + `39` Flutter).
+- **Test Pass Rate:** **100% Pass Rate required** (`492/492` ecosystem: `434` `.NET` + `6` VS Code + `10` Playwright E2E + `42` Flutter).
 - **Code Coverage Gate (CI Enforced):** Deduplicated line coverage **`>= 70%`** via `scripts/summarize-coverage.py --min-line-pct 70` across all `7/7` `.NET` test projects (`coverlet.collector 10.1.1` + `coverlet.runsettings` excluding `**/Migrations/*.cs`).
 - **Architecture Boundary Gate:** `ArchitectureBoundaryTests` enforces zero EF Core / Web / persistence leaks in `*.Domain` and `*.Application` projects and byte-level parity between Docker & Helm Grafana dashboards.
 - **Artifact Retention:** 14-day retention for test run logs, Cobertura XMLs, and coverage summaries.
@@ -192,26 +192,26 @@ flowchart LR
 
 | Assembly | Lines Covered / Total | Line % | Branches Covered / Total | Branch % |
 | :--- | :---: | :---: | :---: | :---: |
-| `NET-Tutos.AiTutor.API` | 163 / 209 | **78.0%** | 0 / 8 | 0.0% |
-| `NET-Tutos.AiTutor.Application` | 137 / 172 | **79.7%** | 0 / 0 | 0.0% |
-| `NET-Tutos.AiTutor.Domain` | 98 / 102 | **96.1%** | 77 / 83 | **92.8%** |
-| `NET-Tutos.AiTutor.Infrastructure` | 285 / 449 | **63.5%** | 108 / 283 | 38.2% |
-| `NET-Tutos.BuildingBlocks.Common` | 696 / 850 | **81.9%** | 209 / 328 | 63.7% |
-| `NET-Tutos.BuildingBlocks.EventBus` | 191 / 256 | **74.6%** | 30 / 60 | 50.0% |
+| `NET-Tutos.AiTutor.API` | 171 / 221 | **77.4%** | 0 / 8 | 0.0% |
+| `NET-Tutos.AiTutor.Application` | 137 / 182 | **75.3%** | 0 / 0 | 0.0% |
+| `NET-Tutos.AiTutor.Domain` | 120 / 124 | **96.8%** | 77 / 83 | **92.8%** |
+| `NET-Tutos.AiTutor.Infrastructure` | 320 / 493 | **64.9%** | 113 / 283 | 39.9% |
+| `NET-Tutos.BuildingBlocks.Common` | 702 / 850 | **82.6%** | 215 / 328 | 65.5% |
+| `NET-Tutos.BuildingBlocks.EventBus` | 200 / 256 | **78.1%** | 32 / 60 | 53.3% |
 | `NET-Tutos.Catalog.Application` | 68 / 86 | **79.1%** | 0 / 0 | 0.0% |
 | `NET-Tutos.Catalog.Domain` | 64 / 73 | **87.7%** | 23 / 28 | 82.1% |
 | `NET-Tutos.Catalog.Infrastructure` | 126 / 126 | **100.0%** | 27 / 38 | 71.1% |
 | `NET-Tutos.CodeRunner.API` | 71 / 121 | **58.7%** | 0 / 8 | 0.0% |
 | `NET-Tutos.CodeRunner.Application` | 28 / 47 | **59.6%** | 0 / 0 | 0.0% |
-| `NET-Tutos.CodeRunner.Domain` | 114 / 121 | **94.2%** | 23 / 30 | **76.7%** |
+| `NET-Tutos.CodeRunner.Domain` | 118 / 121 | **97.5%** | 28 / 30 | **93.3%** |
 | `NET-Tutos.CodeRunner.Infrastructure` | 352 / 502 | **70.1%** | 146 / 214 | 68.2% |
 | `NET-Tutos.Gamification.API` | 140 / 264 | **53.0%** | 11 / 42 | 26.2% |
 | `NET-Tutos.Gamification.Application` | 256 / 322 | **79.5%** | 42 / 60 | **70.0%** |
-| `NET-Tutos.Gamification.Domain` | 107 / 120 | **89.2%** | 30 / 36 | **83.3%** |
+| `NET-Tutos.Gamification.Domain` | 110 / 120 | **91.7%** | 35 / 36 | **97.2%** |
 | `NET-Tutos.Gamification.Infrastructure` | 203 / 259 | **78.4%** | 16 / 22 | 72.7% |
 | `NET-Tutos.YarpGateway` | 212 / 271 | **78.2%** | 22 / 68 | 32.4% |
-| `web` | 34,160 / 42,467 | **80.4%** | 5,314 / 13,375 | 39.7% |
-| **TOTAL (deduped)** | **37,471 / 46,817** | **80.0%** | **6,078 / 14,683** | **41.4%** |
+| `web` | 34,383 / 42,662 | **80.6%** | 5,292 / 13,489 | 39.2% |
+| **TOTAL (deduped)** | **37,781 / 47,100** | **80.2%** | **6,079 / 14,797** | **41.1%** |
 
 *(Generated via `python scripts/summarize-coverage.py --results-dir ./TestResults` with `coverlet.runsettings`. Excluding generated `**/Migrations/*.cs` lifted `Gamification.Infrastructure` from `17.4%` back to its true handwritten **`78.4%`** and brought overall deduped line coverage to **`80.0%`**. Domain branch tests lifted `AiTutor.Domain` to **`92.8%`**, `Gamification.Domain` to **`83.3%`**, and `CodeRunner.Domain` to **`76.7%`**, and caught a real missing `IEquatable<ValueObject>`/`operator ==` bug in `AiTutor.Domain.Common.ValueObject`.)*
 
@@ -238,7 +238,7 @@ Measured at **`2026-12-27T17:05:54.081Z`** on **12 vCPU (12th Gen Intel Core i5-
 
 ## 6. Local Developer Execution Guide
 
-Developers can run and measure the full **487-test** ecosystem (`432` `.NET` + `6` VS Code + `10` Playwright E2E + `39` Flutter in `NET-Tutos-Mobile`) locally:
+Developers can run and measure the full **492-test** ecosystem (`434` `.NET` + `6` VS Code + `10` Playwright E2E + `42` Flutter in `NET-Tutos-Mobile`) locally:
 
 ### Run All `.NET 10` Tests with Deduplicated Coverage:
 ```powershell
